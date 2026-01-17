@@ -1,4 +1,4 @@
-package com.mycompany.quanlyhosobenhnhan.Entity.core;
+package com.mycompany.quanlyhosobenhnhan.Entity.auth;
 
 import com.mycompany.quanlyhosobenhnhan.Entity.base.BaseEntity;
 

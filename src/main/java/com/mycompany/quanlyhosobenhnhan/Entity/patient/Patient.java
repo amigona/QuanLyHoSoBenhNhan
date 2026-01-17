@@ -1,4 +1,4 @@
-package com.mycompany.quanlyhosobenhnhan.Entity.core;
+package com.mycompany.quanlyhosobenhnhan.Entity.patient;
 
 import java.time.LocalDate;
 

@@ -1,4 +1,4 @@
-package com.mycompany.quanlyhosobenhnhan.Entity.billing;
+package com.mycompany.quanlyhosobenhnhan.Entity.medical;
 
 import java.math.BigDecimal;
 

@@ -1,40 +1,31 @@
 package com.mycompany.quanlyhosobenhnhan.DAO;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import com.mycompany.quanlyhosobenhnhan.util.DBConnection;
 
 public abstract class BaseDAO {
-
-    // ===============================
-    // CẤU HÌNH KẾT NỐI DATABASE
-    // ===============================
-    protected static final String DB_URL = "YourConnect";
-    protected static final String DB_USER = "YourConnect";
-    protected static final String DB_PASSWORD = "YourConnect";
-
-    // ===============================
-    // LẤY KẾT NỐI
-    // ===============================
-    protected Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-    }
 
     // ===============================
     // EXECUTE INSERT / UPDATE / DELETE
     // ===============================
     protected boolean executeUpdate(String sql, Object... params) {
         try (
-                Connection conn = getConnection();
+                Connection conn = DBConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             setParameters(stmt, params);
             return stmt.executeUpdate() > 0;
+
         } catch (SQLException e) {
-            e.printStackTrace();
+            logError(e);
+            return false;
         }
-        return false;
     }
 
     // ===============================
@@ -60,5 +51,13 @@ public abstract class BaseDAO {
         for (int i = 0; i < params.length; i++) {
             stmt.setObject(i + 1, params[i]);
         }
+    }
+
+    // ===============================
+    // LOG ERROR
+    // ===============================
+    protected void logError(Exception e) {
+        Logger.getLogger(getClass().getName())
+                .log(Level.SEVERE, "Lỗi thao tác DB", e);
     }
 }

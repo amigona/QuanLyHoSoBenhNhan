@@ -22,26 +22,28 @@ Tài liệu này dùng để **thống nhất phạm vi chức năng**, **phân 
 
 - Đăng nhập hệ thống
 - Phân quyền theo Role (Admin / Doctor / Staff)
+- Quản lý Permission và gán Permission cho Role
 - Kích hoạt / vô hiệu hóa tài khoản
 
 **File cần làm**
 
 - GUI:
-
   - `GUI/Login/Login.java`
+  - `GUI/Admin/RoleManagement.java`
 
 - BUS:
-
   - `BUS/UserBUS.java`
+  - `BUS/RoleBUS.java`
 
 - DAO:
-
   - `DAO/UserDAO.java`
+  - `DAO/RoleDAO.java`
 
 - Entity:
-
-  - `Entity/core/User.java`
-  - `Entity/core/Role.java`
+  - `Entity/user/User.java`
+  - `Entity/auth/Role.java`
+  - `Entity/auth/Permission.java`
+  - `Entity/auth/RolePermission.java`
 
 - Util:
   - `util/PermissionUtil.java`
@@ -60,20 +62,16 @@ Tài liệu này dùng để **thống nhất phạm vi chức năng**, **phân 
 **File cần làm**
 
 - GUI:
-
   - `GUI/User/Patient.java`
 
 - BUS:
-
   - `BUS/PatientBUS.java`
 
 - DAO:
-
   - `DAO/PatientDAO.java`
 
 - Entity:
-
-  - `Entity/core/Patient.java`
+  - `Entity/patient/Patient.java`
 
 - DTO:
   - `DTO/PatientDTO.java`
@@ -91,17 +89,15 @@ Tài liệu này dùng để **thống nhất phạm vi chức năng**, **phân 
 **File cần làm**
 
 - BUS:
-
   - `BUS/DoctorBUS.java`
 
 - DAO:
-
   - `DAO/DoctorDAO.java`
 
 - Entity:
-  - `Entity/core/Doctor.java`
-  - `Entity/core/Department.java`
-  - `Entity/core/Specialization.java`
+  - `Entity/user/Doctor.java`
+  - `Entity/organization/Department.java`
+  - `Entity/organization/Specialization.java`
 
 ---
 
@@ -116,16 +112,13 @@ Tài liệu này dùng để **thống nhất phạm vi chức năng**, **phân 
 **File cần làm**
 
 - BUS:
-
-  - `BUS/AppointmentBUS.java` _(tạo mới)_
+  - `BUS/AppointmentBUS.java`
 
 - DAO:
-
-  - `DAO/AppointmentDAO.java` _(tạo mới)_
+  - `DAO/AppointmentDAO.java`
 
 - Entity:
-
-  - `Entity/medical/Appointment.java`
+  - `Entity/patient/Appointment.java`
 
 - Enum:
   - `Entity/enums/AppointmentStatus.java`
@@ -144,19 +137,15 @@ Tài liệu này dùng để **thống nhất phạm vi chức năng**, **phân 
 **File cần làm**
 
 - BUS:
-
-  - `BUS/MedicalRecordBUS.java` _(tạo mới)_
+  - `BUS/MedicalRecordBUS.java`
 
 - DAO:
-
-  - `DAO/MedicalRecordDAO.java` _(tạo mới)_
+  - `DAO/MedicalRecordDAO.java`
 
 - Entity:
-
   - `Entity/medical/MedicalRecord.java`
 
 - DTO:
-
   - `DTO/MedicalRecordDTO.java`
 
 - Enum:
@@ -174,12 +163,10 @@ Tài liệu này dùng để **thống nhất phạm vi chức năng**, **phân 
 **File cần làm**
 
 - BUS:
-
-  - `BUS/DiseaseBUS.java` _(tạo mới)_
+  - `BUS/DiseaseBUS.java`
 
 - DAO:
-
-  - `DAO/DiseaseDAO.java` _(tạo mới)_
+  - `DAO/DiseaseDAO.java`
 
 - Entity:
   - `Entity/medical/Disease.java`
@@ -198,16 +185,13 @@ Tài liệu này dùng để **thống nhất phạm vi chức năng**, **phân 
 **File cần làm**
 
 - BUS:
-
-  - `BUS/PrescriptionBUS.java` _(tạo mới)_
+  - `BUS/PrescriptionBUS.java`
 
 - BUS:
-
-  - `DAO/PrescriptionDAO.java` _(tạo mới)_
-  - `DAO/MedicineDAO.java` _(tạo mới)_
+  - `DAO/PrescriptionDAO.java`
+  - `DAO/MedicineDAO.java`
 
 - Entity:
-
   - `Entity/pharmacy/Prescription.java`
   - `Entity/pharmacy/PrescriptionDetail.java`
   - `Entity/pharmacy/Medicine.java`
@@ -231,18 +215,15 @@ Tài liệu này dùng để **thống nhất phạm vi chức năng**, **phân 
 **File cần làm**
 
 - BUS:
-
-  - `BUS/InvoiceBUS.java` _(tạo mới)_
+  - `BUS/InvoiceBUS.java`
 
 - DAO:
-
-  - `DAO/InvoiceDAO.java` _(tạo mới)_
+  - `DAO/InvoiceDAO.java`
 
 - Entity:
-
   - `Entity/billing/Invoice.java`
   - `Entity/billing/Service.java`
-  - `Entity/billing/MedicalRecordService.java`
+  - `Entity/medical/MedicalRecordService.java`
 
 - Enum:
   - `Entity/enums/InvoiceStatus.java`
@@ -251,10 +232,11 @@ Tài liệu này dùng để **thống nhất phạm vi chức năng**, **phân 
 
 ## III. GỢI Ý PHÂN CHIA NHÂN SỰ
 
-- **1 người**: User + Login + Permission
+- **1 người**: User + Login + Role/Permission
 - **1 người**: Patient + Appointment
 - **1 người**: MedicalRecord + Disease
 - **1 người**: Pharmacy + Invoice
+- **1 người**: GUI login + User + Admin
 
 Mỗi người **chỉ làm BUS + DAO + test logic**, GUI làm sau hoặc phân riêng.
 

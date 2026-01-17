@@ -1,9 +1,9 @@
-package com.mycompany.quanlyhosobenhnhan.Entity.core;
+package com.mycompany.quanlyhosobenhnhan.Entity.user;
 
 import com.mycompany.quanlyhosobenhnhan.Entity.base.BaseEntity;
 
 public class User extends BaseEntity {
-    
+
     private String username;
     private String passwordHash;
     private int roleId;
