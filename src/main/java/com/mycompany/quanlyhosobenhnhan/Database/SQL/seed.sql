@@ -518,3 +518,176 @@ VALUES (
         NOW(),
         FALSE
     );
+INSERT INTO appointments (
+        patient_id,
+        doctor_id,
+        requested_time,
+        confirmed_time,
+        status,
+        note,
+        created_at
+    )
+VALUES (
+        (
+            SELECT id
+            FROM patients
+            WHERE patient_name = 'Nguyen Van A'
+        ),
+        (
+            SELECT id
+            FROM doctors
+            WHERE doctor_name = 'Dr. Nguyen Van Bac Si'
+        ),
+        '2026-01-27 09:00:00',
+        '2026-01-27 09:00:00',
+        'ACCEPTED',
+        'Khám tim mạch định kỳ',
+        NOW()
+    ),
+    (
+        (
+            SELECT id
+            FROM patients
+            WHERE patient_name = 'Tran Thi B'
+        ),
+        (
+            SELECT id
+            FROM doctors
+            WHERE doctor_name = 'Dr. Nguyen Van Bac Si'
+        ),
+        '2026-01-28 10:00:00',
+        NULL,
+        'PENDING',
+        'Khám sức khỏe tổng quát',
+        NOW()
+    );
+INSERT INTO medical_records (
+        patient_id,
+        appointment_id,
+        doctor_id,
+        visit_date,
+        symptoms_note,
+        diagnosis_note,
+        status,
+        created_at
+    )
+VALUES (
+        (
+            SELECT id
+            FROM patients
+            WHERE patient_name = 'Nguyen Van A'
+        ),
+        (
+            SELECT id
+            FROM appointments
+            WHERE note = 'Khám tim mạch định kỳ'
+        ),
+        (
+            SELECT id
+            FROM doctors
+            WHERE doctor_name = 'Dr. Nguyen Van Bac Si'
+        ),
+        '2026-01-27 09:00:00',
+        'Đau ngực, mệt mỏi',
+        'Tăng huyết áp nhẹ',
+        'COMPLETED',
+        NOW()
+    );
+INSERT INTO medical_record_diseases (
+        record_id,
+        disease_id,
+        note
+    )
+VALUES (
+        (
+            SELECT id
+            FROM medical_records
+            WHERE diagnosis_note = 'Tăng huyết áp nhẹ'
+        ),
+        (
+            SELECT id
+            FROM diseases
+            WHERE disease_name = 'Tăng huyết áp'
+        ),
+        'Cần theo dõi huyết áp hàng tuần'
+    );
+INSERT INTO prescriptions (
+        record_id,
+        created_at,
+        note,
+        is_deleted
+    )
+VALUES (
+        (
+            SELECT id
+            FROM medical_records
+            WHERE diagnosis_note = 'Tăng huyết áp nhẹ'
+        ),
+        NOW(),
+        'Thuốc hạ huyết áp',
+        FALSE
+    );
+INSERT INTO prescription_details (
+        prescription_id,
+        medicine_id,
+        quantity,
+        dosage,
+        usage_instruction
+    )
+VALUES (
+        (
+            SELECT id
+            FROM prescriptions
+            WHERE note = 'Thuốc hạ huyết áp'
+        ),
+        (
+            SELECT id
+            FROM medicines
+            WHERE medicine_name = 'Paracetamol'
+        ),
+        30,
+        '1 viên/lần',
+        'Uống 2 lần/ngày sau ăn'
+    );
+INSERT INTO invoices (
+        record_id,
+        service_total,
+        medicine_total,
+        total_amount,
+        payment_status,
+        created_at,
+        is_deleted
+    )
+VALUES (
+        (
+            SELECT id
+            FROM medical_records
+            WHERE diagnosis_note = 'Tăng huyết áp nhẹ'
+        ),
+        200000.00,
+        150000.00,
+        350000.00,
+        'PAID',
+        NOW(),
+        FALSE
+    );
+INSERT INTO medical_record_services (
+        record_id,
+        service_id,
+        quantity,
+        price
+    )
+VALUES (
+        (
+            SELECT id
+            FROM medical_records
+            WHERE diagnosis_note = 'Tăng huyết áp nhẹ'
+        ),
+        (
+            SELECT id
+            FROM services
+            WHERE service_name = 'Khám tổng quát'
+        ),
+        1,
+        200000.00
+    );

@@ -10,10 +10,9 @@
             "server": "localhost",
             "port": 3306,
             "driver": "MySQL",
-            "name": "MySQL Local",
-            "database": "root",
-            "username": "quanlyhosobenhnhan",
-            "askForPassword": true
+            "name": "Local",
+            "database": "quanlyhosobenhnhan",
+            "username": "qlhsbn_user"
         }
     ]
 }
