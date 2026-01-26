@@ -31,8 +31,6 @@ Mục tiêu là giúp **toàn bộ thành viên trong nhóm hiểu đúng, làm 
 
 ### 3.1. Vị trí code tạo bảng
 
-❌ Không đặt trong DAO
-❌ Không đặt trong BUS
 ✔️ Tạo **class riêng chuyên khởi tạo database**
 
 ```

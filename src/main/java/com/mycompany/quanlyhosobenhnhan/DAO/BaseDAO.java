@@ -63,6 +63,28 @@ public abstract class BaseDAO<T> {
         }
     }
 
+    protected List<String> executeQueryForSingleColumn(String sql, Object... params) {
+        List<String> result = new ArrayList<>();
+
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            for (int i = 0; i < params.length; i++) {
+                ps.setObject(i + 1, params[i]);
+            }
+
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                result.add(rs.getString(1)); // cột đầu tiên
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return result;
+    }
+
     protected void logError(Exception e) {
         Logger.getLogger(getClass().getName())
                 .log(Level.SEVERE, "Database error", e);

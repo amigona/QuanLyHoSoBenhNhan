@@ -4,6 +4,9 @@
 
 package com.mycompany.quanlyhosobenhnhan;
 
+import com.mycompany.quanlyhosobenhnhan.GUI.Login.Login;
+import javax.swing.SwingUtilities;
+
 /**
  *
  * @author phamq
@@ -11,6 +14,8 @@ package com.mycompany.quanlyhosobenhnhan;
 public class QuanLyHoSoBenhNhan {
 
     public static void main(String[] args) {
-        System.out.println("Hello World!");
+        SwingUtilities.invokeLater(() -> {
+            new Login().setVisible(true);
+        });
     }
 }

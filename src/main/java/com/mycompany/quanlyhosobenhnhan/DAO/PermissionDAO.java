@@ -10,48 +10,50 @@ public class PermissionDAO extends BaseDAO<Permission> {
 
     @Override
     protected Permission mapResultSet(ResultSet rs) throws SQLException {
-        Permission permission = new Permission();
-        permission.setId(rs.getInt("id"));
-        permission.setPermissionName(rs.getString("permission_name"));
-        return permission;
+        Permission p = new Permission();
+        p.setId(rs.getInt("id"));
+        p.setPermissionCode(rs.getString("permission_code"));
+        p.setDescription(rs.getString("description"));
+        return p;
     }
 
     public boolean insert(Permission permission) {
         String sql = """
-                    INSERT INTO permissions (permission_name)
-                    VALUES (?)
+                    INSERT INTO permissions (permission_code, description)
+                    VALUES (?, ?)
                 """;
         return executeUpdate(
                 sql,
-                permission.getPermissionName());
-    }
-
-    public boolean update(Permission permission) {
-        String sql = """
-                    UPDATE permissions
-                    SET permission_name=?
-                    WHERE id=? AND is_deleted=0
-                """;
-        return executeUpdate(
-                sql,
-                permission.getPermissionName(),
-                permission.getId());
-    }
-
-    public boolean deleteById(int id) {
-        return executeUpdate(
-                "UPDATE permissions SET is_deleted=1 WHERE id=?",
-                id);
+                permission.getPermissionCode(),
+                permission.getDescription());
     }
 
     public Permission findById(int id) {
         return executeQuerySingle(
-                "SELECT * FROM permissions WHERE id=? AND is_deleted=0",
+                "SELECT * FROM permissions WHERE id=?",
                 id);
     }
 
     public List<Permission> findAll() {
         return executeQuery(
-                "SELECT * FROM permissions WHERE is_deleted=0");
+                "SELECT * FROM permissions");
     }
+
+    public List<String> findPermissionCodesByUserId(int userId) {
+        String sql = """
+                    SELECT p.permission_code
+                    FROM users u
+                    JOIN roles r ON u.role_id = r.id
+                    JOIN role_permissions rp ON r.id = rp.role_id
+                    JOIN permissions p ON rp.permission_id = p.id
+                    WHERE u.id = ?
+                      AND (u.is_deleted IS NULL OR u.is_deleted = 0)
+                      AND (r.is_deleted IS NULL OR r.is_deleted = 0)
+                      AND (rp.is_deleted IS NULL OR rp.is_deleted = 0)
+                      AND (p.is_deleted IS NULL OR p.is_deleted = 0)
+                """;
+
+        return executeQueryForSingleColumn(sql, userId);
+    }
+
 }

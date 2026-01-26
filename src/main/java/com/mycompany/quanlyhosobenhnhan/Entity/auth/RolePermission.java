@@ -1,13 +1,10 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.auth;
 
-import com.mycompany.quanlyhosobenhnhan.Entity.base.BaseEntity;
-
-public class RolePermission extends BaseEntity {
+public class RolePermission {
 
     private int roleId;
     private int permissionId;
 
-    // Getter & Setter
     public int getRoleId() {
         return roleId;
     }

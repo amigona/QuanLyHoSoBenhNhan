@@ -15,13 +15,13 @@ public class UserDAO extends BaseDAO<User> {
         user.setUsername(rs.getString("username"));
         user.setPasswordHash(rs.getString("password_hash"));
         user.setRoleId(rs.getInt("role_id"));
-        user.setActive(rs.getBoolean("active"));
+        user.setActive(rs.getBoolean("is_active"));
         return user;
     }
 
     public boolean insert(User user) {
         String sql = """
-                    INSERT INTO users (username, password_hash, role_id, active)
+                    INSERT INTO users (username, password_hash, role_id, is_active)
                     VALUES (?, ?, ?, ?)
                 """;
         return executeUpdate(
@@ -63,4 +63,14 @@ public class UserDAO extends BaseDAO<User> {
         return executeQuery(
                 "SELECT * FROM users WHERE is_deleted=0");
     }
+
+    public User findByUsername(String username) {
+        String sql = """
+                    SELECT * FROM users
+                    WHERE username = ?
+                      AND (is_deleted IS NULL OR is_deleted = 0)
+                """;
+        return executeQuerySingle(sql, username);
+    }
+
 }

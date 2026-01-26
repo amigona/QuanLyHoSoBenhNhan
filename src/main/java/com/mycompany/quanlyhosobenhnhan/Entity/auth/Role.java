@@ -6,8 +6,8 @@ public class Role extends BaseEntity {
 
     private String roleName;
     private String description;
+    private boolean system;
 
-    // Getter & Setter
     public String getRoleName() {
         return roleName;
     }
@@ -22,5 +22,13 @@ public class Role extends BaseEntity {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public boolean isSystem() {
+        return system;
+    }
+
+    public void setSystem(boolean system) {
+        this.system = system;
     }
 }

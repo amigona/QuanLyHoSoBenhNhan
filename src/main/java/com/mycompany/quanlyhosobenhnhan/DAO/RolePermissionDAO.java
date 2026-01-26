@@ -10,51 +10,34 @@ public class RolePermissionDAO extends BaseDAO<RolePermission> {
 
     @Override
     protected RolePermission mapResultSet(ResultSet rs) throws SQLException {
-        RolePermission rolePermission = new RolePermission();
-        rolePermission.setId(rs.getInt("id"));
-        rolePermission.setRoleId(rs.getInt("role_id"));
-        rolePermission.setPermissionId(rs.getInt("permission_id"));
-        return rolePermission;
+        RolePermission rp = new RolePermission();
+        rp.setRoleId(rs.getInt("role_id"));
+        rp.setPermissionId(rs.getInt("permission_id"));
+        return rp;
     }
 
-    public boolean insert(RolePermission rolePermission) {
+    public boolean insert(RolePermission rp) {
         String sql = """
                     INSERT INTO role_permissions (role_id, permission_id)
                     VALUES (?, ?)
                 """;
         return executeUpdate(
                 sql,
-                rolePermission.getRoleId(),
-                rolePermission.getPermissionId());
+                rp.getRoleId(),
+                rp.getPermissionId());
     }
 
-    public boolean update(RolePermission rolePermission) {
+    public boolean delete(int roleId, int permissionId) {
         String sql = """
-                    UPDATE role_permissions
-                    SET role_id=?, permission_id=?
-                    WHERE id=? AND is_deleted=0
+                    DELETE FROM role_permissions
+                    WHERE role_id=? AND permission_id=?
                 """;
-        return executeUpdate(
-                sql,
-                rolePermission.getRoleId(),
-                rolePermission.getPermissionId(),
-                rolePermission.getId());
+        return executeUpdate(sql, roleId, permissionId);
     }
 
-    public boolean deleteById(int id) {
-        return executeUpdate(
-                "UPDATE role_permissions SET is_deleted=1 WHERE id=?",
-                id);
-    }
-
-    public RolePermission findById(int id) {
-        return executeQuerySingle(
-                "SELECT * FROM role_permissions WHERE id=? AND is_deleted=0",
-                id);
-    }
-
-    public List<RolePermission> findAll() {
+    public List<RolePermission> findByRoleId(int roleId) {
         return executeQuery(
-                "SELECT * FROM role_permissions WHERE is_deleted=0");
+                "SELECT * FROM role_permissions WHERE role_id=?",
+                roleId);
     }
 }

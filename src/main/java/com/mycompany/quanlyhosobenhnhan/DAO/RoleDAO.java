@@ -49,12 +49,12 @@ public class RoleDAO extends BaseDAO<Role> {
 
     public Role findById(int id) {
         return executeQuerySingle(
-                "SELECT * FROM roles WHERE id=? AND is_deleted=0",
+                "SELECT * FROM roles WHERE id=? AND (is_deleted IS NULL OR is_deleted=0)",
                 id);
     }
 
     public List<Role> findAll() {
         return executeQuery(
-                "SELECT * FROM roles WHERE is_deleted=0");
+                "SELECT * FROM roles WHERE (is_deleted IS NULL OR is_deleted=0)");
     }
 }

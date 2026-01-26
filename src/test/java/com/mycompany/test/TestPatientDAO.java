@@ -1,4 +1,4 @@
-package com.mycompany.quanlyhosobenhnhan;
+package com.mycompany.test;
 
 import java.time.LocalDate;
 

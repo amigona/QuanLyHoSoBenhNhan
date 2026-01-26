@@ -30,16 +30,94 @@ public class DatabaseInitializer {
                     """);
 
             stmt.executeUpdate("""
-                        CREATE TABLE IF NOT EXISTS roles (
-                            id INT AUTO_INCREMENT PRIMARY KEY,
-                            role_name VARCHAR(50) NOT NULL,
-                            description VARCHAR(255),
-                            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                            updated_at DATETIME,
-                            is_deleted BOOLEAN DEFAULT FALSE,
-                            deleted_at DATETIME
-                        )
+                        INSERT IGNORE INTO roles (role_name, description)
+                        VALUES
+                        ('ADMIN', 'Quản trị hệ thống'),
+                        ('DOCTOR', 'Bác sĩ'),
+                        ('STAFF', 'Nhân viên'),
+                        ('PHARMACIST', 'Dược sĩ')
                     """);
+
+            stmt.executeUpdate("""
+                        INSERT IGNORE INTO permissions (permission_code, description)
+                        VALUES
+                        ('PATIENT_VIEW', 'Xem thông tin bệnh nhân'),
+                        ('PATIENT_CREATE', 'Tạo bệnh nhân mới'),
+                        ('PATIENT_UPDATE', 'Cập nhật thông tin bệnh nhân'),
+                        ('PATIENT_DELETE', 'Xóa bệnh nhân'),
+
+                        ('MEDICAL_RECORD_VIEW', 'Xem hồ sơ bệnh án'),
+                        ('MEDICAL_RECORD_CREATE', 'Tạo hồ sơ bệnh án'),
+                        ('MEDICAL_RECORD_UPDATE', 'Cập nhật hồ sơ bệnh án'),
+                        ('MEDICAL_RECORD_CLOSE', 'Đóng hồ sơ bệnh án'),
+
+                        ('MEDICINE_VIEW', 'Xem thông tin thuốc'),
+                        ('MEDICINE_MANAGE', 'Quản lý thuốc'),
+                        ('PRESCRIPTION_VIEW', 'Xem đơn thuốc'),
+                        ('PRESCRIPTION_CREATE', 'Tạo đơn thuốc'),
+                        ('PRESCRIPTION_DISPENSE', 'Phát thuốc'),
+
+                        ('INVOICE_VIEW', 'Xem hóa đơn'),
+                        ('INVOICE_CREATE', 'Tạo hóa đơn'),
+                        ('INVOICE_PAY', 'Thanh toán hóa đơn'),
+
+                        ('USER_MANAGE', 'Quản lý người dùng'),
+                        ('ROLE_MANAGE', 'Quản lý vai trò'),
+                        ('PERMISSION_MANAGE', 'Quản lý quyền')
+                    """);
+
+            // ADMIN: ALL permissions
+            stmt.executeUpdate("""
+                        INSERT IGNORE INTO role_permissions (role_id, permission_id)
+                        SELECT r.id, p.id
+                        FROM roles r
+                        CROSS JOIN permissions p
+                        WHERE r.role_name = 'ADMIN'
+                    """);
+
+            // DOCTOR: Patient + Medical Record + Prescription Create
+            stmt.executeUpdate(
+                    """
+                                INSERT IGNORE INTO role_permissions (role_id, permission_id)
+                                SELECT r.id, p.id
+                                FROM roles r
+                                CROSS JOIN permissions p
+                                WHERE r.role_name = 'DOCTOR'
+                                AND p.permission_code IN ('PATIENT_VIEW', 'PATIENT_CREATE', 'PATIENT_UPDATE',
+                                                          'MEDICAL_RECORD_VIEW', 'MEDICAL_RECORD_CREATE', 'MEDICAL_RECORD_UPDATE', 'MEDICAL_RECORD_CLOSE',
+                                                          'PRESCRIPTION_CREATE')
+                            """);
+
+            // STAFF: Patient View/Create + Invoice
+            stmt.executeUpdate("""
+                        INSERT IGNORE INTO role_permissions (role_id, permission_id)
+                        SELECT r.id, p.id
+                        FROM roles r
+                        CROSS JOIN permissions p
+                        WHERE r.role_name = 'STAFF'
+                        AND p.permission_code IN ('PATIENT_VIEW', 'PATIENT_CREATE',
+                                                  'INVOICE_VIEW', 'INVOICE_CREATE', 'INVOICE_PAY')
+                    """);
+
+            // PHARMACIST: Medicine + Prescription
+            stmt.executeUpdate("""
+                        INSERT IGNORE INTO role_permissions (role_id, permission_id)
+                        SELECT r.id, p.id
+                        FROM roles r
+                        CROSS JOIN permissions p
+                        WHERE r.role_name = 'PHARMACIST'
+                        AND p.permission_code IN ('MEDICINE_VIEW', 'MEDICINE_MANAGE',
+                                                  'PRESCRIPTION_VIEW', 'PRESCRIPTION_DISPENSE')
+                    """);
+
+            // Create default ADMIN user
+            stmt.executeUpdate(
+                    """
+                                INSERT IGNORE INTO users (username, password_hash, role_id, is_active, created_at)
+                                SELECT 'admin', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', r.id, TRUE, NOW()
+                                FROM roles r
+                                WHERE r.role_name = 'ADMIN'
+                            """);
 
             stmt.executeUpdate("""
                         CREATE TABLE IF NOT EXISTS users (
@@ -52,8 +130,12 @@ public class DatabaseInitializer {
                             updated_at DATETIME,
                             is_deleted BOOLEAN DEFAULT FALSE,
                             deleted_at DATETIME,
-                            FOREIGN KEY (role_id) REFERENCES roles(id)
-                        )
+                            CONSTRAINT fk_user_role
+                                FOREIGN KEY (role_id)
+                                REFERENCES roles(id)
+                                ON DELETE RESTRICT
+                                ON UPDATE CASCADE
+                        );
                     """);
 
             stmt.executeUpdate("""
