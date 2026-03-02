@@ -1,284 +1,293 @@
-// ==========================
-// 1. ROLE & USER
-// ==========================
+Project MediRecord {
+  database_type: "MySQL"
+}
+
+/* =====================================================
+   BASE AUTHENTICATION
+===================================================== */
+
+Table users {
+  id bigint [pk, increment]
+  username varchar(100) [unique, not null]
+  password varchar(255) [not null]
+  full_name varchar(255) [not null]
+  email varchar(255) [unique]
+  phone varchar(20)
+  status varchar(20) [not null] // ACTIVE, INACTIVE
+  created_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
+}
+
 Table roles {
-  id int [pk, increment]
-  role_name varchar [unique, not null]
-  description varchar
-  is_deleted boolean
-  deleted_at datetime
+  id bigint [pk, increment]
+  name varchar(50) [unique, not null] // ADMIN, DOCTOR, STAFF, PHARMACIST
+  description text
 }
 
 Table permissions {
-  id int [pk, increment]
-  permission_code varchar [not null]
-  description varchar
-  is_deleted boolean
-  deleted_at datetime
+  id bigint [pk, increment]
+  name varchar(100) [unique, not null]
+  description text
 }
 
 Table role_permissions {
-  role_id int [not null]
-  permission_id int [not null]
-  is_deleted boolean
-  deleted_at datetime
+  role_id bigint [not null]
+  permission_id bigint [not null]
 
   indexes {
     (role_id, permission_id) [pk]
   }
 }
 
-Ref: role_permissions.role_id > roles.id
-Ref: role_permissions.permission_id > permissions.id
-
-Table users {
-  id int [pk, increment]
-  username varchar [unique, not null]
-  password_hash varchar [not null]
-  role_id int [not null]
-  is_active boolean
-  created_at datetime
-  is_deleted boolean
-  deleted_at datetime
-}
-
-Ref: users.role_id > roles.id
-
-// ==========================
-// 2. STAFF – DOCTOR – DEPARTMENT (KHOA)– SPECIALIZATION (CHUYÊN NGÀNH)
-// ==========================
-Table staffs {
-  id int [pk, increment]
-  user_id int [unique, not null]
-  staff_name varchar [not null]
-  phone varchar
-  email varchar
-  is_deleted boolean
-  deleted_at datetime
-}
-
-Ref: staffs.user_id > users.id
-
-Table departments {
-  id int [pk, increment]
-  department_name varchar [not null]
-  description text
-  is_deleted boolean
-  deleted_at datetime
-}
-
-Table specializations {
-  id int [pk, increment]
-  specialization_name varchar [not null]
-  department_id int [not null]
-  description text
-  is_deleted boolean
-  deleted_at datetime
-}
-
-Ref: specializations.department_id > departments.id
-
-Table doctors {
-  id int [pk, increment]
-  doctor_name varchar [not null]
-  specialization_id int [not null]
-  phone varchar
-  email varchar
-  user_id int [unique, not null]
-  is_deleted boolean
-  deleted_at datetime
-}
-
-
-Ref: doctors.specialization_id > specializations.id
-Ref: doctors.user_id > users.id
-
-// ==========================
-//3. PATIENT
-// ==========================
-
-Table patients {
-  id int [pk, increment]
-  patient_name varchar [not null]
-  date_of_birth date
-  gender varchar
-  phone varchar
-  address varchar
-  created_at datetime
-  status varchar // ACTIVE | INACTIVE
-  is_deleted boolean
-  deleted_at datetime
-}
-
-// ==========================
-// 4. APPOINTMENT (ĐẶT LỊCH)
-// ==========================
-Table appointments {
-  patient_id int [not null]
-  id int [pk, increment]
-  doctor_id int [not null]
-  requested_time datetime [not null]
-  confirmed_time datetime
-  status varchar [not null] // PENDING | ACCEPTED | REJECTED | RESCHEDULED
-  note text
-  created_at datetime
-}
-
-Ref: appointments.patient_id > patients.id
-Ref: appointments.doctor_id > doctors.id
-
-// ==========================
-// 5. MEDICAL RECORD (HỒ SƠ KHÁM BỆNH)
-// ==========================
-Table medical_records {
-  doctor_id int [not null]   // BS chính phụ trách
-  appointment_id int [unique, not null]
-  patient_id int [not null]
-  id int [pk, increment]
-  visit_date datetime
-  symptoms_note text
-  diagnosis_note text
-  status varchar // CREATED | IN_PROGRESS | COMPLETED | CANCELLED
-  created_at datetime
-}
-
-Ref: medical_records.patient_id > patients.id
-Ref: medical_records.appointment_id > appointments.id
-Ref: medical_records.doctor_id > doctors.id
-
-// ==========================
-// 4. DISEASE & MEDICAL_RECORD_DISEASE
-// (BỆNH & HỒ SƠ KHÁM BỆNH)
-// ==========================
-Table diseases {
-  id int [pk, increment]
-  disease_name varchar [not null]
-  description text
-  is_deleted boolean
-  deleted_at datetime
-}
-
-Table medical_record_diseases {
-  record_id int [not null]
-  disease_id int [not null]
-  note text
+Table user_roles {
+  user_id bigint [not null]
+  role_id bigint [not null]
 
   indexes {
-    (record_id, disease_id) [pk]
+    (user_id, role_id) [pk]
   }
 }
 
-Ref: medical_record_diseases.record_id > medical_records.id
-Ref: medical_record_diseases.disease_id > diseases.id
+/* =====================================================
+   ORGANIZATION
+===================================================== */
 
-// ==========================
-// 8. MEDICINE – INVENTORY – SUPPLIER
-// ==========================
-Table suppliers {
-  id int [pk, increment]
-  supplier_name varchar [not null]
-  phone varchar
-  address varchar
-  is_deleted boolean
-  deleted_at datetime
-}
-
-Table medicines {
-  id int [pk, increment]
-  medicine_name varchar [not null]
-  unit varchar
-  price decimal
-  expiration_date date
-  supplier_id int
-  status varchar // AVAILABLE | OUT_OF_STOCK | EXPIRED
-  is_deleted boolean
-  deleted_at datetime
-}
-
-Ref: medicines.supplier_id > suppliers.id
-
-Table inventories {
-  id int [pk, increment]
-  medicine_id int [unique, not null]
-  quantity_in_stock int
-  last_updated datetime
-  is_deleted boolean
-  deleted_at datetime
-}
-
-Ref: inventories.medicine_id > medicines.id
-
-// ==========================
-// 7. PRESCRIPTION & DETAIL & INVOICE
-// (KẾT QUẢ KÊ TOA & CHI TIÉT & HÓA ĐƠN)
-// ==========================
-Table prescriptions {
-  id int [pk, increment]
-  record_id int [unique, not null]
+Table departments {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  description text
   created_at datetime
-  note text
-  is_deleted boolean
-  deleted_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
 }
 
-Ref: prescriptions.record_id > medical_records.id
+/* =====================================================
+   DOCTOR (MANAGED ENTITY)
+===================================================== */
 
-Table prescription_details {
-  prescription_id int [not null]
-  medicine_id int [not null]
-  quantity int
-  dosage varchar
-  usage_instruction varchar
+Table doctors {
+  id bigint [pk, increment]
+  user_id bigint [unique] // nếu là doctor đăng nhập hệ thống
+  department_id bigint
+  full_name varchar(255) [not null]
+  gender varchar(10) // MALE, FEMALE
+  specialization varchar(255)
+  phone varchar(20)
+  email varchar(255)
+  working_start_time time
+  working_end_time time
+  status varchar(20) // ACTIVE, INACTIVE
+  created_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
+}
+
+/* =====================================================
+   PATIENT
+===================================================== */
+
+Table patients {
+  id bigint [pk, increment]
+  full_name varchar(255) [not null]
+  gender varchar(10)
+  date_of_birth date
+  phone varchar(20)
+  address text
+  identity_number varchar(50)
+  created_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
+}
+
+/* =====================================================
+   APPOINTMENT (CREATED BY STAFF)
+===================================================== */
+
+Table appointments {
+  id bigint [pk, increment]
+  patient_id bigint [not null]
+  doctor_id bigint [not null]
+  created_by bigint [not null] // staff user
+  appointment_date datetime [not null]
+  status varchar(20) // SCHEDULED, COMPLETED, CANCELLED
+  note text
+  created_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
+}
+
+/* =====================================================
+   MEDICAL RECORD
+===================================================== */
+
+Table medical_records {
+  id bigint [pk, increment]
+  patient_id bigint [not null]
+  doctor_id bigint [not null]
+  appointment_id bigint
+  visit_date datetime [not null]
+  note text
+  status varchar(20) // OPEN, CLOSED
+  created_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
+}
+
+/* =====================================================
+   DISEASE & SYMPTOM (STANDARDIZED)
+===================================================== */
+
+Table diseases {
+  id bigint [pk, increment]
+  code varchar(50) [unique, not null]
+  name varchar(255) [not null]
+  description text
+  created_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
+}
+
+Table symptoms {
+  id bigint [pk, increment]
+  name varchar(255) [unique, not null]
+  description text
+  created_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
+}
+
+Table disease_symptoms {
+  disease_id bigint [not null]
+  symptom_id bigint [not null]
+
+  indexes {
+    (disease_id, symptom_id) [pk]
+  }
+}
+
+Table medical_record_symptoms {
+  medical_record_id bigint [not null]
+  symptom_id bigint [not null]
+
+  indexes {
+    (medical_record_id, symptom_id) [pk]
+  }
+}
+
+Table medical_record_diseases {
+  medical_record_id bigint [not null]
+  disease_id bigint [not null]
+  is_primary boolean [default: false]
+
+  indexes {
+    (medical_record_id, disease_id) [pk]
+  }
+}
+
+/* =====================================================
+   PRESCRIPTION
+===================================================== */
+
+Table prescriptions {
+  id bigint [pk, increment]
+  medical_record_id bigint [not null]
+  created_at datetime
+  status varchar(20) // PENDING, DISPENSED
+  note text
+}
+
+Table prescription_items {
+  prescription_id bigint [not null]
+  medicine_id bigint [not null]
+  quantity int [not null]
+  dosage varchar(255)
+  instructions text
 
   indexes {
     (prescription_id, medicine_id) [pk]
   }
 }
 
-Ref: prescription_details.prescription_id > prescriptions.id
-Ref: prescription_details.medicine_id > medicines.id
+/* =====================================================
+   PHARMACY
+===================================================== */
+
+Table medicines {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  unit varchar(50)
+  price decimal(15,2)
+  stock_quantity int [default: 0]
+  created_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
+}
+
+Table medicine_batches {
+  id bigint [pk, increment]
+  medicine_id bigint [not null]
+  batch_number varchar(100)
+  expiry_date date
+  quantity int [not null]
+}
 
 Table invoices {
-  id int [pk, increment]
-  record_id int [unique, not null]
-
-  service_total decimal
-  medicine_total decimal
-  total_amount decimal
-
-  payment_status varchar // UNPAID | PAID | CANCELLED
+  id bigint [pk, increment]
+  prescription_id bigint
+  pharmacist_id bigint [not null]
+  total_amount decimal(15,2)
+  status varchar(20) // UNPAID, PAID
   created_at datetime
-
-  is_deleted boolean
-  deleted_at datetime
 }
 
-Ref: invoices.record_id > medical_records.id
-
-// ==========================
-// 7. SERVICE ̃& MEDICAL_RECORD_SERVICE
-// ==========================
-Table services {
-  id int [pk, increment]
-  service_name varchar [not null]
-  price decimal [not null]   // giá niêm yết
-  description text
-  is_active boolean
-  is_deleted boolean
-  deleted_at datetime
-}
-
-
-Table medical_record_services {
-  record_id int [not null]
-  service_id int [not null]
-  quantity int [default: 1]
-  price decimal   // giá chốt tại thời điểm khám
+Table invoice_items {
+  invoice_id bigint [not null]
+  medicine_id bigint [not null]
+  quantity int [not null]
+  price decimal(15,2)
 
   indexes {
-    (record_id, service_id) [pk]
+    (invoice_id, medicine_id) [pk]
   }
 }
 
-Ref: medical_record_services.record_id > medical_records.id
-Ref: medical_record_services.service_id > services.id
+/* =====================================================
+   RELATIONS
+===================================================== */
+
+Ref: user_roles.user_id > users.id
+Ref: user_roles.role_id > roles.id
+Ref: role_permissions.role_id > roles.id
+Ref: role_permissions.permission_id > permissions.id
+
+Ref: doctors.user_id > users.id
+Ref: doctors.department_id > departments.id
+
+Ref: appointments.patient_id > patients.id
+Ref: appointments.doctor_id > doctors.id
+Ref: appointments.created_by > users.id
+
+Ref: medical_records.patient_id > patients.id
+Ref: medical_records.doctor_id > doctors.id
+Ref: medical_records.appointment_id > appointments.id
+
+Ref: disease_symptoms.disease_id > diseases.id
+Ref: disease_symptoms.symptom_id > symptoms.id
+
+Ref: medical_record_symptoms.medical_record_id > medical_records.id
+Ref: medical_record_symptoms.symptom_id > symptoms.id
+
+Ref: medical_record_diseases.medical_record_id > medical_records.id
+Ref: medical_record_diseases.disease_id > diseases.id
+
+Ref: prescriptions.medical_record_id > medical_records.id
+Ref: prescription_items.prescription_id > prescriptions.id
+Ref: prescription_items.medicine_id > medicines.id
+
+Ref: medicine_batches.medicine_id > medicines.id
+
+Ref: invoices.prescription_id > prescriptions.id
+Ref: invoices.pharmacist_id > users.id
+Ref: invoice_items.invoice_id > invoices.id
+Ref: invoice_items.medicine_id > medicines.id

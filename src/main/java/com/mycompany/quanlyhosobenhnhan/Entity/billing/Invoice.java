@@ -1,11 +1,17 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.billing;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
-import com.mycompany.quanlyhosobenhnhan.Entity.base.BaseEntity;
-import com.mycompany.quanlyhosobenhnhan.Entity.enums.InvoiceStatus;
+import com.mycompany.quanlyhosobenhnhan.enums.InvoiceStatus;
 
-public class Invoice extends BaseEntity {
+public class Invoice {
+
+    private int id;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    private boolean isDeleted;
+    private LocalDateTime deletedAt;
 
     private int recordId;
 
@@ -18,7 +24,48 @@ public class Invoice extends BaseEntity {
     public Invoice() {
     }
 
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public boolean isDeleted() {
+        return isDeleted;
+    }
+
+    public void setIsDeleted(boolean isDeleted) {
+        this.isDeleted = isDeleted;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
+    }
+
     // Getter & Setter
+
     public int getRecordId() {
         return recordId;
     }

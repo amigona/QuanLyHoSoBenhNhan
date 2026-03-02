@@ -1,9 +1,6 @@
 package com.mycompany.quanlyhosobenhnhan.DAO;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -15,12 +12,18 @@ public abstract class BaseDAO<T> {
 
     protected abstract T mapResultSet(ResultSet rs) throws SQLException;
 
+    /*
+     * =====================================================
+     * QUERY - MULTIPLE
+     * =====================================================
+     */
+
     protected List<T> executeQuery(String sql, Object... params) {
         List<T> list = new ArrayList<>();
 
-        try (
-                Connection conn = DBConnection.getConnection();
+        try (Connection conn = DBConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             setParameters(stmt, params);
 
             try (ResultSet rs = stmt.executeQuery()) {
@@ -30,38 +33,78 @@ public abstract class BaseDAO<T> {
             }
 
         } catch (SQLException e) {
-            logError(e);
+            logError(e, sql, params);
         }
 
         return list;
     }
+
+    /*
+     * =====================================================
+     * QUERY - SINGLE
+     * =====================================================
+     */
 
     protected T executeQuerySingle(String sql, Object... params) {
         List<T> list = executeQuery(sql, params);
         return list.isEmpty() ? null : list.get(0);
     }
 
+    /*
+     * =====================================================
+     * UPDATE / DELETE / SOFT DELETE
+     * =====================================================
+     */
+
     protected boolean executeUpdate(String sql, Object... params) {
-        try (
-                Connection conn = DBConnection.getConnection();
+        try (Connection conn = DBConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             setParameters(stmt, params);
             return stmt.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            logError(e);
+            logError(e, sql, params);
             return false;
         }
     }
 
-    private void setParameters(PreparedStatement stmt, Object... params)
-            throws SQLException {
-        if (params == null)
-            return;
-        for (int i = 0; i < params.length; i++) {
-            stmt.setObject(i + 1, params[i]);
+    /*
+     * =====================================================
+     * INSERT WITH GENERATED KEY
+     * =====================================================
+     */
+
+    protected Long executeInsertAndReturnId(String sql, Object... params) {
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            setParameters(stmt, params);
+            int affectedRows = stmt.executeUpdate();
+
+            if (affectedRows == 0) {
+                throw new SQLException("Insert failed, no rows affected.");
+            }
+
+            try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
+                if (generatedKeys.next()) {
+                    return generatedKeys.getLong(1);
+                } else {
+                    throw new SQLException("Insert failed, no ID obtained.");
+                }
+            }
+
+        } catch (SQLException e) {
+            logError(e, sql, params);
+            return null;
         }
     }
+
+    /*
+     * =====================================================
+     * SINGLE COLUMN QUERY (FOR JOIN TABLE)
+     * =====================================================
+     */
 
     protected List<String> executeQueryForSingleColumn(String sql, Object... params) {
         List<String> result = new ArrayList<>();
@@ -69,24 +112,99 @@ public abstract class BaseDAO<T> {
         try (Connection conn = DBConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            for (int i = 0; i < params.length; i++) {
-                ps.setObject(i + 1, params[i]);
+            if (params != null) {
+                setParameters(ps, params);
             }
 
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                result.add(rs.getString(1)); // cột đầu tiên
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    result.add(rs.getString(1));
+                }
             }
 
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            logError(e, sql, params);
         }
 
         return result;
     }
 
-    protected void logError(Exception e) {
-        Logger.getLogger(getClass().getName())
-                .log(Level.SEVERE, "Database error", e);
+    /*
+     * =====================================================
+     * TRANSACTION SUPPORT
+     * =====================================================
+     */
+
+    protected interface TransactionOperation {
+        void execute(Connection conn) throws SQLException;
+    }
+
+    protected boolean executeTransaction(TransactionOperation operation) {
+        Connection conn = null;
+
+        try {
+            conn = DBConnection.getConnection();
+            conn.setAutoCommit(false);
+
+            operation.execute(conn);
+
+            conn.commit();
+            return true;
+
+        } catch (Exception e) {
+            if (conn != null) {
+                try {
+                    conn.rollback();
+                } catch (SQLException ex) {
+                    logError(ex, "ROLLBACK", null);
+                }
+            }
+            logError(e, "TRANSACTION", null);
+            return false;
+
+        } finally {
+            if (conn != null) {
+                try {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                } catch (SQLException e) {
+                    logError(e, "CLOSE CONNECTION", null);
+                }
+            }
+        }
+    }
+
+    /*
+     * =====================================================
+     * UTIL METHODS
+     * =====================================================
+     */
+
+    private void setParameters(PreparedStatement stmt, Object... params)
+            throws SQLException {
+
+        if (params == null)
+            return;
+
+        for (int i = 0; i < params.length; i++) {
+            stmt.setObject(i + 1, params[i]);
+        }
+    }
+
+    protected void logError(Exception e, String sql, Object... params) {
+        Logger logger = Logger.getLogger(getClass().getName());
+
+        logger.log(Level.SEVERE, "Database error");
+        logger.log(Level.SEVERE, "SQL: " + sql);
+
+        if (params != null) {
+            StringBuilder sb = new StringBuilder("Params: ");
+            for (Object param : params) {
+                sb.append(param).append(", ");
+            }
+            logger.log(Level.SEVERE, sb.toString());
+        }
+
+        logger.log(Level.SEVERE, "Exception:", e);
     }
 }

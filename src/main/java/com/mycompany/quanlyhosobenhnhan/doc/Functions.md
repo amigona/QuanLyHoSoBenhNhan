@@ -36,8 +36,8 @@ Tài liệu này dùng để **thống nhất phạm vi chức năng**, **phân 
   - `BUS/RoleBUS.java`
 
 - DAO:
-  - `DAO/UserDAO.java`
-  - `DAO/RoleDAO.java`
+  - `DAO/user/UserDAO.java`
+  - `DAO/auth/RoleDAO.java`
 
 - Entity:
   - `Entity/user/User.java`
@@ -68,7 +68,7 @@ Tài liệu này dùng để **thống nhất phạm vi chức năng**, **phân 
   - `BUS/PatientBUS.java`
 
 - DAO:
-  - `DAO/PatientDAO.java`
+  - `DAO/patient/PatientDAO.java`
 
 - Entity:
   - `Entity/patient/Patient.java`
@@ -92,7 +92,7 @@ Tài liệu này dùng để **thống nhất phạm vi chức năng**, **phân 
   - `BUS/DoctorBUS.java`
 
 - DAO:
-  - `DAO/DoctorDAO.java`
+  - `DAO/user/DoctorDAO.java`
 
 - Entity:
   - `Entity/user/Doctor.java`
@@ -115,7 +115,7 @@ Tài liệu này dùng để **thống nhất phạm vi chức năng**, **phân 
   - `BUS/AppointmentBUS.java`
 
 - DAO:
-  - `DAO/AppointmentDAO.java`
+  - `DAO/patient/AppointmentDAO.java`
 
 - Entity:
   - `Entity/patient/Appointment.java`
@@ -140,7 +140,7 @@ Tài liệu này dùng để **thống nhất phạm vi chức năng**, **phân 
   - `BUS/MedicalRecordBUS.java`
 
 - DAO:
-  - `DAO/MedicalRecordDAO.java`
+  - `DAO/medical/MedicalRecordDAO.java`
 
 - Entity:
   - `Entity/medical/MedicalRecord.java`
@@ -166,7 +166,7 @@ Tài liệu này dùng để **thống nhất phạm vi chức năng**, **phân 
   - `BUS/DiseaseBUS.java`
 
 - DAO:
-  - `DAO/DiseaseDAO.java`
+  - `DAO/medical/DiseaseDAO.java`
 
 - Entity:
   - `Entity/medical/Disease.java`
@@ -188,8 +188,8 @@ Tài liệu này dùng để **thống nhất phạm vi chức năng**, **phân 
   - `BUS/PrescriptionBUS.java`
 
 - BUS:
-  - `DAO/PrescriptionDAO.java`
-  - `DAO/MedicineDAO.java`
+  - `DAO/pharmacy/PrescriptionDAO.java`
+  - `DAO/pharmacy/MedicineDAO.java`
 
 - Entity:
   - `Entity/pharmacy/Prescription.java`
@@ -218,7 +218,7 @@ Tài liệu này dùng để **thống nhất phạm vi chức năng**, **phân 
   - `BUS/InvoiceBUS.java`
 
 - DAO:
-  - `DAO/InvoiceDAO.java`
+  - `DAO/billing/InvoiceDAO.java`
 
 - Entity:
   - `Entity/billing/Invoice.java`

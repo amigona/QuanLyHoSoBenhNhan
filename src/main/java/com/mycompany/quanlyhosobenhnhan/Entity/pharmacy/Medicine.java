@@ -2,11 +2,17 @@ package com.mycompany.quanlyhosobenhnhan.Entity.pharmacy;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
-import com.mycompany.quanlyhosobenhnhan.Entity.base.BaseEntity;
-import com.mycompany.quanlyhosobenhnhan.Entity.enums.MedicineStatus;
+import com.mycompany.quanlyhosobenhnhan.enums.MedicineStatus;
 
-public class Medicine extends BaseEntity {
+public class Medicine {
+
+    private int id;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    private boolean isDeleted;
+    private LocalDateTime deletedAt;
 
     private String medicineName;
     private String unit;
@@ -18,6 +24,48 @@ public class Medicine extends BaseEntity {
 
     public Medicine() {
     }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public boolean isDeleted() {
+        return isDeleted;
+    }
+
+    public void setIsDeleted(boolean isDeleted) {
+        this.isDeleted = isDeleted;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
+    }
+
+    // Getter & Setter
 
     public String getMedicineName() {
         return medicineName;

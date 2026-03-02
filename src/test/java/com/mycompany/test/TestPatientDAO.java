@@ -3,14 +3,13 @@ package com.mycompany.test;
 import java.time.LocalDate;
 
 import com.mycompany.infrastructure.DatabaseInitializer;
-import com.mycompany.quanlyhosobenhnhan.DAO.PatientDAO;
-import com.mycompany.quanlyhosobenhnhan.Entity.enums.PatientStatus;
+import com.mycompany.quanlyhosobenhnhan.DAO.patient.PatientDAO;
 import com.mycompany.quanlyhosobenhnhan.Entity.patient.Patient;
+import com.mycompany.quanlyhosobenhnhan.enums.PatientStatus;
 
 public class TestPatientDAO {
 
     public static void main(String[] args) {
-        DatabaseInitializer.init();
 
         PatientDAO dao = new PatientDAO();
 

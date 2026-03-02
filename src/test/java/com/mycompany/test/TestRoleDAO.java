@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.mycompany.infrastructure.DatabaseInitializer;
 import com.mycompany.infrastructure.DatabaseReset;
-import com.mycompany.quanlyhosobenhnhan.DAO.RoleDAO;
+import com.mycompany.quanlyhosobenhnhan.DAO.auth.RoleDAO;
 import com.mycompany.quanlyhosobenhnhan.Entity.auth.Role;
 
 public class TestRoleDAO {

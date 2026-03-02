@@ -7,8 +7,8 @@ import java.util.Scanner;
 
 import com.mycompany.infrastructure.DatabaseReset;
 import com.mycompany.quanlyhosobenhnhan.BUS.AuthBUS;
-import com.mycompany.quanlyhosobenhnhan.DAO.PermissionDAO;
-import com.mycompany.quanlyhosobenhnhan.DAO.RoleDAO;
+import com.mycompany.quanlyhosobenhnhan.DAO.auth.PermissionDAO;
+import com.mycompany.quanlyhosobenhnhan.DAO.auth.RoleDAO;
 import com.mycompany.quanlyhosobenhnhan.Entity.auth.Role;
 import com.mycompany.quanlyhosobenhnhan.Entity.user.User;
 import com.mycompany.quanlyhosobenhnhan.util.DBConnection;
@@ -41,7 +41,7 @@ public class TestPermissionByRole {
         if (loginOk && user != null) {
 
             Role role = roleDAO.findById(user.getRoleId());
-            List<String> permissions = permissionDAO.findPermissionCodesByUserId(user.getId());
+            List<String> permissions = permissionDAO.findPermissionNamesByUserId(user.getId());
 
             System.out.println("\nUser Info:");
             System.out.println("  ID: " + user.getId());
@@ -50,12 +50,12 @@ public class TestPermissionByRole {
             System.out.println("  Permissions: " + permissions);
 
             System.out.println("\nPermission Check:");
-            System.out.println("USER_MANAGE: " +
-                    SessionContext.hasPermission(PermissionUtil.USER_MANAGE));
-            System.out.println("PATIENT_CREATE: " +
-                    SessionContext.hasPermission(PermissionUtil.PATIENT_CREATE));
-            System.out.println("MEDICINE_MANAGE: " +
-                    SessionContext.hasPermission(PermissionUtil.MEDICINE_MANAGE));
+            System.out.println("MANAGE_USER: " +
+                    SessionContext.hasPermission(PermissionUtil.MANAGE_USER));
+            System.out.println("MANAGE_PATIENT: " +
+                    SessionContext.hasPermission(PermissionUtil.MANAGE_PATIENT));
+            System.out.println("MANAGE_PHARMACY: " +
+                    SessionContext.hasPermission(PermissionUtil.MANAGE_PHARMACY));
         } else {
             System.out.println("Login failed or user not found.");
         }
@@ -110,11 +110,11 @@ public class TestPermissionByRole {
         System.out.println("All Permissions:");
         List<com.mycompany.quanlyhosobenhnhan.Entity.auth.Permission> permissions = permissionDAO.findAll();
         for (com.mycompany.quanlyhosobenhnhan.Entity.auth.Permission perm : permissions) {
-            System.out.println("  " + perm.getId() + ": " + perm.getPermissionCode());
+            System.out.println("  " + perm.getId() + ": " + perm.getName());
         }
 
         System.out.println("Permissions for admin user (id = 1):");
-        List<String> adminPerms = permissionDAO.findPermissionCodesByUserId(1);
+        List<String> adminPerms = permissionDAO.findPermissionNamesByUserId(1);
         System.out.println("  " + adminPerms);
     }
 

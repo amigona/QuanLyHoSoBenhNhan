@@ -2,10 +2,15 @@ package com.mycompany.quanlyhosobenhnhan.Entity.medical;
 
 import java.time.LocalDateTime;
 
-import com.mycompany.quanlyhosobenhnhan.Entity.base.BaseEntity;
-import com.mycompany.quanlyhosobenhnhan.Entity.enums.MedicalRecordStatus;
+import com.mycompany.quanlyhosobenhnhan.enums.MedicalRecordStatus;
 
-public class MedicalRecord extends BaseEntity {
+public class MedicalRecord {
+
+    private int id;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    private boolean isDeleted;
+    private LocalDateTime deletedAt;
 
     private int appointmentId;
     private int patientId;
@@ -21,7 +26,48 @@ public class MedicalRecord extends BaseEntity {
     public MedicalRecord() {
     }
 
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public boolean isDeleted() {
+        return isDeleted;
+    }
+
+    public void setIsDeleted(boolean isDeleted) {
+        this.isDeleted = isDeleted;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
+    }
+
     // Getter & Setter
+
     public int getAppointmentId() {
         return appointmentId;
     }

@@ -25,7 +25,7 @@ public class TestResetDatabase {
             stmt.executeUpdate("TRUNCATE TABLE permissions");
 
             // ================= CORE / USER =================
-            stmt.executeUpdate("TRUNCATE TABLE staffs");
+            // doctors table only, staffs removed
             stmt.executeUpdate("TRUNCATE TABLE doctors");
 
             // ================= PATIENT =================
@@ -33,24 +33,24 @@ public class TestResetDatabase {
             stmt.executeUpdate("TRUNCATE TABLE patients");
 
             // ================= MEDICAL =================
-            stmt.executeUpdate("TRUNCATE TABLE medical_record_services");
             stmt.executeUpdate("TRUNCATE TABLE medical_record_diseases");
+            stmt.executeUpdate("TRUNCATE TABLE medical_record_symptoms");
             stmt.executeUpdate("TRUNCATE TABLE medical_records");
             stmt.executeUpdate("TRUNCATE TABLE diseases");
+            stmt.executeUpdate("TRUNCATE TABLE symptoms");
 
             // ================= PHARMACY =================
-            stmt.executeUpdate("TRUNCATE TABLE prescription_details");
+            stmt.executeUpdate("TRUNCATE TABLE prescription_items");
             stmt.executeUpdate("TRUNCATE TABLE prescriptions");
-            stmt.executeUpdate("TRUNCATE TABLE inventories");
+            stmt.executeUpdate("TRUNCATE TABLE medicine_batches");
             stmt.executeUpdate("TRUNCATE TABLE medicines");
             stmt.executeUpdate("TRUNCATE TABLE suppliers");
 
             // ================= BILLING =================
+            stmt.executeUpdate("TRUNCATE TABLE invoice_items");
             stmt.executeUpdate("TRUNCATE TABLE invoices");
-            stmt.executeUpdate("TRUNCATE TABLE services");
 
             // ================= ORGANIZATION =================
-            stmt.executeUpdate("TRUNCATE TABLE specializations");
             stmt.executeUpdate("TRUNCATE TABLE departments");
 
             // 2. Bật khóa ngoại
@@ -58,6 +58,12 @@ public class TestResetDatabase {
 
             // 3. Khởi tạo lại dữ liệu mặc định
             DatabaseInitializer.init();
+            // verify seed by counting roles
+            try (var rs = stmt.executeQuery("SELECT COUNT(*) FROM roles")) {
+                if (rs.next()) {
+                    System.out.println("Roles after seed: " + rs.getInt(1));
+                }
+            }
 
             System.out.println("=== RESET DATABASE SUCCESS ===");
 

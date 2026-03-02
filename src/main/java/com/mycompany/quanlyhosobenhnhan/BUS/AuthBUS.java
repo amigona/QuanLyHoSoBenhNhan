@@ -3,8 +3,8 @@ package com.mycompany.quanlyhosobenhnhan.BUS;
 import java.util.HashSet;
 import java.util.List;
 
-import com.mycompany.quanlyhosobenhnhan.DAO.PermissionDAO;
-import com.mycompany.quanlyhosobenhnhan.DAO.UserDAO;
+import com.mycompany.quanlyhosobenhnhan.DAO.auth.PermissionDAO;
+import com.mycompany.quanlyhosobenhnhan.DAO.user.UserDAO;
 import com.mycompany.quanlyhosobenhnhan.Entity.user.User;
 import com.mycompany.quanlyhosobenhnhan.util.PasswordUtil;
 import com.mycompany.quanlyhosobenhnhan.util.SessionContext;
@@ -27,9 +27,9 @@ public class AuthBUS {
 
         SessionContext.setUser(user);
 
-        List<String> permissionCodes = permissionDAO.findPermissionCodesByUserId(user.getId());
+        List<String> permissionNames = permissionDAO.findPermissionNamesByUserId(user.getId());
 
-        SessionContext.setPermissions(new HashSet<>(permissionCodes));
+        SessionContext.setPermissions(new HashSet<>(permissionNames));
 
         return true;
     }
