@@ -1,4 +1,13 @@
-package com.mycompany.quanlyhosobenhnhan.DAO;
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package DAO;
+
+/**
+ *
+ * @author HOANG DUY
+ */
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -34,7 +43,7 @@ public class SpecializationDAO extends BaseDAO<Specialization> {
         String sql = """
                     UPDATE specializations
                     SET specialization_name=?, department_id=?, description=?
-                    WHERE id=? AND is_deleted=0
+                    WHERE id=? AND (is_deleted=0 OR is_deleted IS NULL)
                 """;
         return executeUpdate(
                 sql,
@@ -52,12 +61,12 @@ public class SpecializationDAO extends BaseDAO<Specialization> {
 
     public Specialization findById(int id) {
         return executeQuerySingle(
-                "SELECT * FROM specializations WHERE id=? AND is_deleted=0",
+                "SELECT * FROM specializations WHERE id=? AND (is_deleted=0 OR is_deleted IS NULL)",
                 id);
     }
 
     public List<Specialization> findAll() {
         return executeQuery(
-                "SELECT * FROM specializations WHERE is_deleted=0");
+                "SELECT * FROM specializations WHERE (is_deleted=0 OR is_deleted IS NULL)");
     }
 }

@@ -1,4 +1,13 @@
-package com.mycompany.quanlyhosobenhnhan.DAO;
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package DAO;
+
+/**
+ *
+ * @author HOANG DUY
+ */
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -36,7 +45,7 @@ public class UserDAO extends BaseDAO<User> {
         String sql = """
                     UPDATE users
                     SET username=?, password_hash=?, role_id=?, active=?
-                    WHERE id=? AND is_deleted=0
+                    WHERE id=? AND (is_deleted=0 OR is_deleted IS NULL)
                 """;
         return executeUpdate(
                 sql,
@@ -55,13 +64,13 @@ public class UserDAO extends BaseDAO<User> {
 
     public User findById(int id) {
         return executeQuerySingle(
-                "SELECT * FROM users WHERE id=? AND is_deleted=0",
+                "SELECT * FROM users WHERE id=? AND (is_deleted=0 OR is_deleted IS NULL)",
                 id);
     }
 
     public List<User> findAll() {
         return executeQuery(
-                "SELECT * FROM users WHERE is_deleted=0");
+                "SELECT * FROM users WHERE (is_deleted=0 OR is_deleted IS NULL)");
     }
 
     public User findByUsername(String username) {

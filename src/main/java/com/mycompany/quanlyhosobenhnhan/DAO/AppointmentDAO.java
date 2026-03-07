@@ -1,9 +1,17 @@
-package com.mycompany.quanlyhosobenhnhan.DAO;
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package DAO;
+
+/**
+ *
+ * @author HOANG DUY
+ */
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
-
 import com.mycompany.quanlyhosobenhnhan.Entity.enums.AppointmentStatus;
 import com.mycompany.quanlyhosobenhnhan.Entity.patient.Appointment;
 
@@ -15,7 +23,7 @@ public class AppointmentDAO extends BaseDAO<Appointment> {
         appointment.setId(rs.getInt("id"));
         appointment.setPatientId(rs.getInt("patient_id"));
         appointment.setDoctorId(rs.getInt("doctor_id"));
-        appointment.setRequestedTime(rs.getTimestamp("requested_time").toLocalDateTime());
+        appointment.setRequestedTime(rs.getTimestamp("requested_time") != null ? rs.getTimestamp("requested_time").toLocalDateTime() : null);
         appointment.setConfirmedTime(
                 rs.getTimestamp("confirmed_time") != null ? rs.getTimestamp("confirmed_time").toLocalDateTime() : null);
         appointment.setStatus(AppointmentStatus.valueOf(rs.getString("status")));
@@ -42,7 +50,7 @@ public class AppointmentDAO extends BaseDAO<Appointment> {
         String sql = """
                     UPDATE appointments
                     SET patient_id=?, doctor_id=?, requested_time=?, confirmed_time=?, status=?, note=?
-                    WHERE id=? AND is_deleted=0
+                    WHERE id=? AND (is_deleted = 0 OR is_deleted IS NULL)
                 """;
         return executeUpdate(
                 sql,
@@ -63,12 +71,12 @@ public class AppointmentDAO extends BaseDAO<Appointment> {
 
     public Appointment findById(int id) {
         return executeQuerySingle(
-                "SELECT * FROM appointments WHERE id=? AND is_deleted=0",
+                "SELECT * FROM appointments WHERE id=? AND (is_deleted = 0 OR is_deleted IS NULL)",
                 id);
     }
 
     public List<Appointment> findAll() {
         return executeQuery(
-                "SELECT * FROM appointments WHERE is_deleted=0");
+                "SELECT * FROM appointments WHERE (is_deleted = 0 OR is_deleted IS NULL)");
     }
 }

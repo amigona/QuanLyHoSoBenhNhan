@@ -1,5 +1,13 @@
-package com.mycompany.quanlyhosobenhnhan.DAO;
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package DAO;
 
+/**
+ *
+ * @author HOANG DUY
+ */
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -38,7 +46,7 @@ public class DoctorDAO extends BaseDAO<Doctor> {
         String sql = """
                     UPDATE doctors
                     SET doctor_name=?, specialization_id=?, phone=?, email=?, user_id=?
-                    WHERE id=? AND is_deleted=0
+                    WHERE id=? AND (is_deleted=0 OR is_deleted IS NULL)
                 """;
         return executeUpdate(
                 sql,
@@ -58,12 +66,19 @@ public class DoctorDAO extends BaseDAO<Doctor> {
 
     public Doctor findById(int id) {
         return executeQuerySingle(
-                "SELECT * FROM doctors WHERE id=? AND is_deleted=0",
+                "SELECT * FROM doctors WHERE id=? AND (is_deleted=0 OR is_deleted IS NULL)",
                 id);
     }
 
     public List<Doctor> findAll() {
         return executeQuery(
-                "SELECT * FROM doctors WHERE is_deleted=0");
+                "SELECT * FROM doctors WHERE (is_deleted=0 OR is_deleted IS NULL)");
+    }
+    
+    public List<Doctor> findByName(String name) {
+        return executeQuery(
+            "SELECT * FROM doctors WHERE doctor_name LIKE ? AND (is_deleted = 0 OR is_deleted IS NULL)",
+            "%" + name + "%"
+        );
     }
 }
