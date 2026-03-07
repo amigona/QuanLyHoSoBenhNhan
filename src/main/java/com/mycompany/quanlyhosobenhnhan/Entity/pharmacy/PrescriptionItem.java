@@ -4,14 +4,34 @@ import java.math.BigDecimal;
 
 public class PrescriptionItem {
 
+    private int id;
     private int prescriptionId;
     private int medicineId;
 
     private int quantity;
+    private BigDecimal price;
     private String dosage;
-    private String instructions;
+    private String instruction;
 
     public PrescriptionItem() {
+    }
+
+    public PrescriptionItem(int prescriptionId, int medicineId, int quantity, BigDecimal price,
+            String dosage, String instruction) {
+        this.prescriptionId = prescriptionId;
+        this.medicineId = medicineId;
+        this.quantity = quantity;
+        this.price = price;
+        this.dosage = dosage;
+        this.instruction = instruction;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public int getPrescriptionId() {
@@ -38,6 +58,14 @@ public class PrescriptionItem {
         this.quantity = quantity;
     }
 
+    public BigDecimal getPrice() {
+        return price;
+    }
+
+    public void setPrice(BigDecimal price) {
+        this.price = price;
+    }
+
     public String getDosage() {
         return dosage;
     }
@@ -46,12 +74,24 @@ public class PrescriptionItem {
         this.dosage = dosage;
     }
 
-    public String getInstructions() {
-        return instructions;
+    public String getInstruction() {
+        return instruction;
     }
 
-    public void setInstructions(String instructions) {
-        this.instructions = instructions;
+    public void setInstruction(String instruction) {
+        this.instruction = instruction;
     }
 
+    @Override
+    public String toString() {
+        return "PrescriptionItem{" +
+                "id=" + id +
+                ", prescriptionId=" + prescriptionId +
+                ", medicineId=" + medicineId +
+                ", quantity=" + quantity +
+                ", price=" + price +
+                ", dosage='" + dosage + '\'' +
+                ", instruction='" + instruction + '\'' +
+                '}';
+    }
 }

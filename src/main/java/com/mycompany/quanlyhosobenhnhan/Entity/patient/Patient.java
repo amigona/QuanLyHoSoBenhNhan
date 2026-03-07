@@ -1,72 +1,35 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.patient;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
-import com.mycompany.quanlyhosobenhnhan.enums.PatientStatus;
+import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
 
-public class Patient {
+public class Patient extends BaseEntity {
 
-    private int id;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
-    private boolean isDeleted;
-    private LocalDateTime deletedAt;
-
-    private String patientName;
+    private String fullName;
     private LocalDate dateOfBirth;
     private String gender;
     private String phone;
     private String address;
-    private PatientStatus status;
 
-    public int getId() {
-        return id;
+    public Patient() {
     }
 
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public boolean isDeleted() {
-        return isDeleted;
-    }
-
-    public void setIsDeleted(boolean isDeleted) {
-        this.isDeleted = isDeleted;
-    }
-
-    public LocalDateTime getDeletedAt() {
-        return deletedAt;
-    }
-
-    public void setDeletedAt(LocalDateTime deletedAt) {
-        this.deletedAt = deletedAt;
+    public Patient(String fullName, String gender, LocalDate dateOfBirth, String phone, String address) {
+        this.fullName = fullName;
+        this.gender = gender;
+        this.dateOfBirth = dateOfBirth;
+        this.phone = phone;
+        this.address = address;
     }
 
     // Getter & Setter
-    public String getPatientName() {
-        return patientName;
+    public String getFullName() {
+        return fullName;
     }
 
-    public void setPatientName(String patientName) {
-        this.patientName = patientName;
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
     }
 
     public LocalDate getDateOfBirth() {
@@ -101,11 +64,19 @@ public class Patient {
         this.address = address;
     }
 
-    public PatientStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(PatientStatus status) {
-        this.status = status;
+    @Override
+    public String toString() {
+        return "Patient{" +
+                "id=" + id +
+                ", fullName='" + fullName + '\'' +
+                ", gender='" + gender + '\'' +
+                ", dateOfBirth=" + dateOfBirth +
+                ", phone='" + phone + '\'' +
+                ", address='" + address + '\'' +
+                ", createdAt=" + createdAt +
+                ", updatedAt=" + updatedAt +
+                ", isDeleted=" + isDeleted +
+                ", deletedAt=" + deletedAt +
+                '}';
     }
 }

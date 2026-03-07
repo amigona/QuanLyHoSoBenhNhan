@@ -1,29 +1,33 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.medical;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-import com.mycompany.quanlyhosobenhnhan.enums.MedicalRecordStatus;
-
 public class MedicalRecord {
-
     private int id;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
-    private boolean isDeleted;
-    private LocalDateTime deletedAt;
-
     private int appointmentId;
     private int patientId;
-    private int doctorId; // BS chính
-
-    private LocalDateTime visitDate;
-
-    private String symptomsNote;
-    private String diagnosisNote;
-
-    private MedicalRecordStatus status;
+    private int doctorId;
+    private String symptoms;
+    private String diagnosis;
+    private String notes;
+    private BigDecimal totalAmount;
+    private BigDecimal paidAmount;
+    private LocalDateTime createdAt;
 
     public MedicalRecord() {
+    }
+
+    public MedicalRecord(int appointmentId, int patientId, int doctorId, String symptoms,
+            String diagnosis, String notes) {
+        this.appointmentId = appointmentId;
+        this.patientId = patientId;
+        this.doctorId = doctorId;
+        this.symptoms = symptoms;
+        this.diagnosis = diagnosis;
+        this.notes = notes;
+        this.totalAmount = BigDecimal.ZERO;
+        this.paidAmount = BigDecimal.ZERO;
     }
 
     public int getId() {
@@ -33,40 +37,6 @@ public class MedicalRecord {
     public void setId(int id) {
         this.id = id;
     }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public boolean isDeleted() {
-        return isDeleted;
-    }
-
-    public void setIsDeleted(boolean isDeleted) {
-        this.isDeleted = isDeleted;
-    }
-
-    public LocalDateTime getDeletedAt() {
-        return deletedAt;
-    }
-
-    public void setDeletedAt(LocalDateTime deletedAt) {
-        this.deletedAt = deletedAt;
-    }
-
-    // Getter & Setter
 
     public int getAppointmentId() {
         return appointmentId;
@@ -92,35 +62,67 @@ public class MedicalRecord {
         this.doctorId = doctorId;
     }
 
-    public LocalDateTime getVisitDate() {
-        return visitDate;
+    public String getSymptoms() {
+        return symptoms;
     }
 
-    public void setVisitDate(LocalDateTime visitDate) {
-        this.visitDate = visitDate;
+    public void setSymptoms(String symptoms) {
+        this.symptoms = symptoms;
     }
 
-    public String getSymptomsNote() {
-        return symptomsNote;
+    public String getDiagnosis() {
+        return diagnosis;
     }
 
-    public void setSymptomsNote(String symptomsNote) {
-        this.symptomsNote = symptomsNote;
+    public void setDiagnosis(String diagnosis) {
+        this.diagnosis = diagnosis;
     }
 
-    public String getDiagnosisNote() {
-        return diagnosisNote;
+    public String getNotes() {
+        return notes;
     }
 
-    public void setDiagnosisNote(String diagnosisNote) {
-        this.diagnosisNote = diagnosisNote;
+    public void setNotes(String notes) {
+        this.notes = notes;
     }
 
-    public MedicalRecordStatus getStatus() {
-        return status;
+    public BigDecimal getTotalAmount() {
+        return totalAmount;
     }
 
-    public void setStatus(MedicalRecordStatus status) {
-        this.status = status;
+    public void setTotalAmount(BigDecimal totalAmount) {
+        this.totalAmount = totalAmount;
+    }
+
+    public BigDecimal getPaidAmount() {
+        return paidAmount;
+    }
+
+    public void setPaidAmount(BigDecimal paidAmount) {
+        this.paidAmount = paidAmount;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    @Override
+    public String toString() {
+        return "MedicalRecord{" +
+                "id=" + id +
+                ", appointmentId=" + appointmentId +
+                ", patientId=" + patientId +
+                ", doctorId=" + doctorId +
+                ", symptoms='" + symptoms + '\'' +
+                ", diagnosis='" + diagnosis + '\'' +
+                ", notes='" + notes + '\'' +
+                ", totalAmount=" + totalAmount +
+                ", paidAmount=" + paidAmount +
+                ", createdAt=" + createdAt +
+                '}';
     }
 }

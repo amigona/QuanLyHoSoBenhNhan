@@ -1,22 +1,18 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.organization;
 
-import java.time.LocalDateTime;
-import com.mycompany.quanlyhosobenhnhan.enums.DoctorStatus;
-
 public class Doctor {
-
     private int id;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
-    private boolean isDeleted;
-    private LocalDateTime deletedAt;
+    private int departmentId;
+    private String licenseNumber;
 
-    private String doctorName;
-    private int specializationId;
-    private String phone;
-    private String email;
-    private int userId;
-    private DoctorStatus status;
+    public Doctor() {
+    }
+
+    public Doctor(int id, int departmentId, String licenseNumber) {
+        this.id = id;
+        this.departmentId = departmentId;
+        this.licenseNumber = licenseNumber;
+    }
 
     public int getId() {
         return id;
@@ -26,84 +22,28 @@ public class Doctor {
         this.id = id;
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
+    public int getDepartmentId() {
+        return departmentId;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
+    public void setDepartmentId(int departmentId) {
+        this.departmentId = departmentId;
     }
 
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
+    public String getLicenseNumber() {
+        return licenseNumber;
     }
 
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
+    public void setLicenseNumber(String licenseNumber) {
+        this.licenseNumber = licenseNumber;
     }
 
-    public boolean isDeleted() {
-        return isDeleted;
-    }
-
-    public void setIsDeleted(boolean isDeleted) {
-        this.isDeleted = isDeleted;
-    }
-
-    public LocalDateTime getDeletedAt() {
-        return deletedAt;
-    }
-
-    public void setDeletedAt(LocalDateTime deletedAt) {
-        this.deletedAt = deletedAt;
-    }
-
-    // Getter & Setter
-    public String getDoctorName() {
-        return doctorName;
-    }
-
-    public void setDoctorName(String doctorName) {
-        this.doctorName = doctorName;
-    }
-
-    public int getSpecializationId() {
-        return specializationId;
-    }
-
-    public void setSpecializationId(int specializationId) {
-        this.specializationId = specializationId;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public int getUserId() {
-        return userId;
-    }
-
-    public void setUserId(int userId) {
-        this.userId = userId;
-    }
-
-    public com.mycompany.quanlyhosobenhnhan.enums.DoctorStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(com.mycompany.quanlyhosobenhnhan.enums.DoctorStatus status) {
-        this.status = status;
+    @Override
+    public String toString() {
+        return "Doctor{" +
+                "id=" + id +
+                ", departmentId=" + departmentId +
+                ", licenseNumber='" + licenseNumber + '\'' +
+                '}';
     }
 }

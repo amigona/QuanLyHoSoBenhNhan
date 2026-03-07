@@ -1,71 +1,30 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.pharmacy;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-
-import com.mycompany.quanlyhosobenhnhan.enums.MedicineStatus;
 
 public class Medicine {
 
     private int id;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
-    private boolean isDeleted;
-    private LocalDateTime deletedAt;
-
     private String medicineName;
     private String unit;
-    private BigDecimal price;
-    private LocalDate expirationDate;
+    private BigDecimal currentPrice;
+    private String description;
 
-    private int supplierId;
-    private MedicineStatus status;
-
-    public Medicine() {
+    public Medicine(int id, String medicineName, String unit, BigDecimal currentPrice, String description) {
+        this.id = id;
+        this.medicineName = medicineName;
+        this.unit = unit;
+        this.currentPrice = currentPrice;
+        this.description = description;
     }
 
     public int getId() {
-        return id;
+        return this.id;
     }
 
     public void setId(int id) {
         this.id = id;
     }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public boolean isDeleted() {
-        return isDeleted;
-    }
-
-    public void setIsDeleted(boolean isDeleted) {
-        this.isDeleted = isDeleted;
-    }
-
-    public LocalDateTime getDeletedAt() {
-        return deletedAt;
-    }
-
-    public void setDeletedAt(LocalDateTime deletedAt) {
-        this.deletedAt = deletedAt;
-    }
-
-    // Getter & Setter
 
     public String getMedicineName() {
         return medicineName;
@@ -83,35 +42,19 @@ public class Medicine {
         this.unit = unit;
     }
 
-    public BigDecimal getPrice() {
-        return price;
+    public BigDecimal getCurrentPrice() {
+        return currentPrice;
     }
 
-    public void setPrice(BigDecimal price) {
-        this.price = price;
+    public void setCurrentPrice(BigDecimal currentPrice) {
+        this.currentPrice = currentPrice;
     }
 
-    public LocalDate getExpirationDate() {
-        return expirationDate;
+    public String getDescription() {
+        return description;
     }
 
-    public void setExpirationDate(LocalDate expirationDate) {
-        this.expirationDate = expirationDate;
-    }
-
-    public int getSupplierId() {
-        return supplierId;
-    }
-
-    public void setSupplierId(int supplierId) {
-        this.supplierId = supplierId;
-    }
-
-    public MedicineStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(MedicineStatus status) {
-        this.status = status;
+    public void setDescription(String description) {
+        this.description = description;
     }
 }

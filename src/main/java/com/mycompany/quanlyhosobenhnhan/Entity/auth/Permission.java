@@ -3,9 +3,7 @@ package com.mycompany.quanlyhosobenhnhan.Entity.auth;
 public class Permission {
 
     private int id;
-
-    private String name;
-    private String description;
+    private String permissionName;
 
     public int getId() {
         return id;
@@ -17,19 +15,19 @@ public class Permission {
 
     // Getter & Setter
 
-    public String getName() {
-        return name;
+    public String getPermissionName() {
+        return permissionName;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setPermissionName(String permissionName) {
+        this.permissionName = permissionName;
     }
 
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
+    @Override
+    public String toString() {
+        return "Permission{" +
+                "id=" + id +
+                ", permissionName='" + permissionName + '\'' +
+                '}';
     }
 }

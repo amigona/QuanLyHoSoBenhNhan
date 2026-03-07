@@ -1,6 +1,8 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.pharmacy;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class MedicineBatch {
 
@@ -9,6 +11,8 @@ public class MedicineBatch {
     private String batchNumber;
     private LocalDate expiryDate;
     private int quantity;
+    private BigDecimal importPrice;
+    private LocalDateTime createdAt;
 
     public MedicineBatch() {
     }
@@ -51,5 +55,34 @@ public class MedicineBatch {
 
     public void setQuantity(int quantity) {
         this.quantity = quantity;
+    }
+
+    public BigDecimal getImportPrice() {
+        return importPrice;
+    }
+
+    public void setImportPrice(BigDecimal importPrice) {
+        this.importPrice = importPrice;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    @Override
+    public String toString() {
+        return "MedicineBatch{" +
+                "id=" + id +
+                ", medicineId=" + medicineId +
+                ", batchNumber='" + batchNumber + '\'' +
+                ", expiryDate=" + expiryDate +
+                ", quantity=" + quantity +
+                ", importPrice=" + importPrice +
+                ", createdAt=" + createdAt +
+                '}';
     }
 }

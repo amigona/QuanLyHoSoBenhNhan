@@ -1,47 +1,70 @@
 package com.mycompany.quanlyhosobenhnhan.DAO.pharmacy;
 
-import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
-import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.PrescriptionItem;
-
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
+import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
+import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.PrescriptionItem;
+
 public class PrescriptionItemDAO extends BaseDAO<PrescriptionItem> {
+
+    private static final String TABLE = "prescription_items";
 
     @Override
     protected PrescriptionItem mapResultSet(ResultSet rs) throws SQLException {
         PrescriptionItem item = new PrescriptionItem();
+        item.setId(rs.getInt("id"));
         item.setPrescriptionId(rs.getInt("prescription_id"));
         item.setMedicineId(rs.getInt("medicine_id"));
         item.setQuantity(rs.getInt("quantity"));
+        item.setPrice(rs.getBigDecimal("price"));
         item.setDosage(rs.getString("dosage"));
-        item.setInstructions(rs.getString("instructions"));
+        item.setInstruction(rs.getString("instruction"));
         return item;
     }
 
-    public boolean insert(PrescriptionItem item) {
-        String sql = "INSERT INTO prescription_items (prescription_id, medicine_id, quantity, dosage, instructions) VALUES (?, ?, ?, ?, ?)";
-        return executeUpdate(sql, item.getPrescriptionId(), item.getMedicineId(), item.getQuantity(), item.getDosage(),
-                item.getInstructions());
+    public PrescriptionItem findById(int id) throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " WHERE id = ?";
+        return executeQuerySingle(sql, id);
     }
 
-    public boolean update(PrescriptionItem item) {
-        String sql = "UPDATE prescription_items SET quantity=?, dosage=?, instructions=? WHERE prescription_id=? AND medicine_id=?";
-        return executeUpdate(sql, item.getQuantity(), item.getDosage(), item.getInstructions(),
-                item.getPrescriptionId(), item.getMedicineId());
+    public List<PrescriptionItem> findByPrescriptionId(int prescriptionId) throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " WHERE prescription_id = ?";
+        return executeQuery(sql, prescriptionId);
     }
 
-    public boolean delete(PrescriptionItem item) {
-        return executeUpdate("DELETE FROM prescription_items WHERE prescription_id=? AND medicine_id=?",
-                item.getPrescriptionId(), item.getMedicineId());
+    public List<PrescriptionItem> findAll() throws SQLException {
+        String sql = "SELECT * FROM " + TABLE;
+        return executeQuery(sql);
     }
 
-    public List<PrescriptionItem> findByPrescription(int prescriptionId) {
-        return executeQuery("SELECT * FROM prescription_items WHERE prescription_id=?", prescriptionId);
+    public int insert(PrescriptionItem item) throws SQLException {
+        String sql = "INSERT INTO " + TABLE +
+                " (prescription_id, medicine_id, quantity, price, dosage, instruction) " +
+                "VALUES (?, ?, ?, ?, ?, ?)";
+        return Math.toIntExact(executeInsertAndReturnId(sql,
+                item.getPrescriptionId(),
+                item.getMedicineId(),
+                item.getQuantity(),
+                item.getPrice(),
+                item.getDosage(),
+                item.getInstruction()));
     }
 
-    public List<PrescriptionItem> findAll() {
-        return executeQuery("SELECT * FROM prescription_items");
+    public void update(PrescriptionItem item) throws SQLException {
+        String sql = "UPDATE " + TABLE +
+                " SET quantity = ?, price = ?, dosage = ?, instruction = ? WHERE id = ?";
+        executeUpdate(sql,
+                item.getQuantity(),
+                item.getPrice(),
+                item.getDosage(),
+                item.getInstruction(),
+                item.getId());
+    }
+
+    public void delete(int id) throws SQLException {
+        String sql = "DELETE FROM " + TABLE + " WHERE id = ?";
+        executeUpdate(sql, id);
     }
 }

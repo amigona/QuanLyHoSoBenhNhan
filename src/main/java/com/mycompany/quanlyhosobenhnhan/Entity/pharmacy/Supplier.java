@@ -1,14 +1,8 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.pharmacy;
 
-import java.time.LocalDateTime;
+import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
 
-public class Supplier {
-
-    private int id;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
-    private boolean isDeleted;
-    private LocalDateTime deletedAt;
+public class Supplier extends BaseEntity {
 
     private String supplierName;
     private String phone;
@@ -17,47 +11,11 @@ public class Supplier {
     public Supplier() {
     }
 
-    public int getId() {
-        return id;
+    public Supplier(String supplierName, String phone, String address) {
+        this.supplierName = supplierName;
+        this.phone = phone;
+        this.address = address;
     }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public boolean isDeleted() {
-        return isDeleted;
-    }
-
-    public void setIsDeleted(boolean isDeleted) {
-        this.isDeleted = isDeleted;
-    }
-
-    public LocalDateTime getDeletedAt() {
-        return deletedAt;
-    }
-
-    public void setDeletedAt(LocalDateTime deletedAt) {
-        this.deletedAt = deletedAt;
-    }
-
-    // Getter & Setter
 
     public String getSupplierName() {
         return supplierName;
@@ -81,5 +39,19 @@ public class Supplier {
 
     public void setAddress(String address) {
         this.address = address;
+    }
+
+    @Override
+    public String toString() {
+        return "Supplier{" +
+                "id=" + id +
+                ", supplierName='" + supplierName + '\'' +
+                ", phone='" + phone + '\'' +
+                ", address='" + address + '\'' +
+                ", createdAt=" + createdAt +
+                ", updatedAt=" + updatedAt +
+                ", isDeleted=" + isDeleted +
+                ", deletedAt=" + deletedAt +
+                '}';
     }
 }

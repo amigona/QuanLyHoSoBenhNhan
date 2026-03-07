@@ -9,52 +9,43 @@ import com.mycompany.quanlyhosobenhnhan.Entity.auth.Permission;
 
 public class PermissionDAO extends BaseDAO<Permission> {
 
+    private static final String TABLE = "permissions";
+
     @Override
     protected Permission mapResultSet(ResultSet rs) throws SQLException {
         Permission p = new Permission();
         p.setId(rs.getInt("id"));
-        p.setName(rs.getString("permission_code"));
-        p.setDescription(rs.getString("description"));
+        p.setPermissionName(rs.getString("permission_name"));
         return p;
     }
 
-    public boolean insert(Permission permission) {
-        String sql = """
-                    INSERT INTO permissions (permission_code, description)
-                    VALUES (?, ?)
-                """;
-        return executeUpdate(
-                sql,
-                permission.getName(),
-                permission.getDescription());
+    public Permission findById(int id) throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " WHERE id = ?";
+        return executeQuerySingle(sql, id);
     }
 
-    public Permission findById(int id) {
-        return executeQuerySingle(
-                "SELECT * FROM permissions WHERE id=?",
-                id);
+    public Permission findByName(String permissionName) throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " WHERE permission_name = ?";
+        return executeQuerySingle(sql, permissionName);
     }
 
-    public List<Permission> findAll() {
-        return executeQuery(
-                "SELECT * FROM permissions");
+    public List<Permission> findAll() throws SQLException {
+        String sql = "SELECT * FROM " + TABLE;
+        return executeQuery(sql);
     }
 
-    public List<String> findPermissionNamesByUserId(int userId) {
-        String sql = """
-                    SELECT p.permission_code
-                    FROM users u
-                    JOIN roles r ON u.role_id = r.id
-                    JOIN role_permissions rp ON r.id = rp.role_id
-                    JOIN permissions p ON rp.permission_id = p.id
-                    WHERE u.id = ?
-                      AND (u.is_deleted IS NULL OR u.is_deleted = 0)
-                      AND (r.is_deleted IS NULL OR r.is_deleted = 0)
-                      AND (rp.is_deleted IS NULL OR rp.is_deleted = 0)
-                      AND (p.is_deleted IS NULL OR p.is_deleted = 0)
-                """;
+    public int insert(Permission permission) throws SQLException {
+        String sql = "INSERT INTO " + TABLE + " (permission_name) VALUES (?)";
+        return Math.toIntExact(executeInsertAndReturnId(sql, permission.getPermissionName()));
+    }
 
+    public List<String> findPermissionNamesByUserId(int userId) throws SQLException {
+        String sql = "SELECT p.permission_name " +
+                "FROM users u " +
+                "JOIN user_roles ur ON u.id = ur.user_id " +
+                "JOIN role_permissions rp ON ur.role_id = rp.role_id " +
+                "JOIN permissions p ON rp.permission_id = p.id " +
+                "WHERE u.id = ? AND u.is_deleted = false";
         return executeQueryForSingleColumn(sql, userId);
     }
-
 }

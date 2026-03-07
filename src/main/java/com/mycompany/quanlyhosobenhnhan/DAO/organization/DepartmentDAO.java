@@ -9,53 +9,53 @@ import com.mycompany.quanlyhosobenhnhan.Entity.organization.Department;
 
 public class DepartmentDAO extends BaseDAO<Department> {
 
+    private static final String TABLE = "departments";
+
     @Override
     protected Department mapResultSet(ResultSet rs) throws SQLException {
         Department department = new Department();
         department.setId(rs.getInt("id"));
         department.setDepartmentName(rs.getString("department_name"));
-        department.setDescription(rs.getString("description"));
+        department.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+        if (rs.getTimestamp("updated_at") != null) {
+            department.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());
+        }
+        department.setIsDeleted(rs.getBoolean("is_deleted"));
+        if (rs.getTimestamp("deleted_at") != null) {
+            department.setDeletedAt(rs.getTimestamp("deleted_at").toLocalDateTime());
+        }
         return department;
     }
 
-    public boolean insert(Department department) {
-        String sql = """
-                    INSERT INTO departments (department_name, description)
-                    VALUES (?, ?)
-                """;
-        return executeUpdate(
-                sql,
-                department.getDepartmentName(),
-                department.getDescription());
+    public Department findById(int id) throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " WHERE id = ? AND is_deleted = false";
+        return executeQuerySingle(sql, id);
     }
 
-    public boolean update(Department department) {
-        String sql = """
-                    UPDATE departments
-                    SET department_name=?, description=?
-                    WHERE id=? AND is_deleted=0
-                """;
-        return executeUpdate(
-                sql,
-                department.getDepartmentName(),
-                department.getDescription(),
-                department.getId());
+    public Department findByName(String departmentName) throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " WHERE department_name = ? AND is_deleted = false";
+        return executeQuerySingle(sql, departmentName);
     }
 
-    public boolean deleteById(int id) {
-        return executeUpdate(
-                "UPDATE departments SET is_deleted=1 WHERE id=?",
-                id);
+    public List<Department> findAll() throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " WHERE is_deleted = false ORDER BY id";
+        return executeQuery(sql);
     }
 
-    public Department findById(int id) {
-        return executeQuerySingle(
-                "SELECT * FROM departments WHERE id=? AND is_deleted=0",
-                id);
+    public int insert(Department department) throws SQLException {
+        String sql = "INSERT INTO " + TABLE +
+                " (department_name, created_at, is_deleted) VALUES (?, NOW(), false)";
+        return Math.toIntExact(executeInsertAndReturnId(sql, department.getDepartmentName()));
     }
 
-    public List<Department> findAll() {
-        return executeQuery(
-                "SELECT * FROM departments WHERE is_deleted=0");
+    public void update(Department department) throws SQLException {
+        String sql = "UPDATE " + TABLE +
+                " SET department_name = ?, updated_at = NOW() WHERE id = ?";
+        executeUpdate(sql, department.getDepartmentName(), department.getId());
+    }
+
+    public void softDelete(int id) throws SQLException {
+        String sql = "UPDATE " + TABLE + " SET is_deleted = true, deleted_at = NOW() WHERE id = ?";
+        executeUpdate(sql, id);
     }
 }

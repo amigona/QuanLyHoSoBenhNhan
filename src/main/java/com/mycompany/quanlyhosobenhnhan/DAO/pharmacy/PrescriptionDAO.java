@@ -1,68 +1,62 @@
 package com.mycompany.quanlyhosobenhnhan.DAO.pharmacy;
 
-import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
-import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.Prescription;
-import com.mycompany.quanlyhosobenhnhan.enums.PrescriptionStatus;
-
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
+import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
+import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.Prescription;
+
 public class PrescriptionDAO extends BaseDAO<Prescription> {
+
+    private static final String TABLE = "prescriptions";
 
     @Override
     protected Prescription mapResultSet(ResultSet rs) throws SQLException {
         Prescription prescription = new Prescription();
         prescription.setId(rs.getInt("id"));
-        prescription.setRecordId(rs.getInt("record_id"));
-        String st = rs.getString("status");
-        if (st != null) {
-            prescription.setStatus(PrescriptionStatus.valueOf(st));
-        }
-        prescription.setNote(rs.getString("note"));
+        prescription.setMedicalRecordId(rs.getInt("medical_record_id"));
+        prescription.setStatus(rs.getString("status"));
+        prescription.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
         return prescription;
     }
 
-    public boolean insert(Prescription prescription) {
-        String sql = """
-                    INSERT INTO prescriptions (record_id, status, note)
-                    VALUES (?, ?, ?)
-                """;
-        return executeUpdate(
-                sql,
-                prescription.getRecordId(),
-                prescription.getStatus() != null ? prescription.getStatus().name() : null,
-                prescription.getNote());
+    public Prescription findById(int id) throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " WHERE id = ?";
+        return executeQuerySingle(sql, id);
     }
 
-    public boolean update(Prescription prescription) {
-        String sql = """
-                    UPDATE prescriptions
-                    SET record_id=?, status=?, note=?
-                    WHERE id=? AND is_deleted=0
-                """;
-        return executeUpdate(
-                sql,
-                prescription.getRecordId(),
-                prescription.getStatus() != null ? prescription.getStatus().name() : null,
-                prescription.getNote(),
-                prescription.getId());
+    public List<Prescription> findByMedicalRecordId(int medicalRecordId) throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " WHERE medical_record_id = ? ORDER BY created_at DESC";
+        return executeQuery(sql, medicalRecordId);
     }
 
-    public boolean deleteById(int id) {
-        return executeUpdate(
-                "UPDATE prescriptions SET is_deleted=1 WHERE id=?",
-                id);
+    public List<Prescription> findByStatus(String status) throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " WHERE status = ? ORDER BY created_at DESC";
+        return executeQuery(sql, status);
     }
 
-    public Prescription findById(int id) {
-        return executeQuerySingle(
-                "SELECT * FROM prescriptions WHERE id=? AND is_deleted=0",
-                id);
+    public List<Prescription> findAll() throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " ORDER BY created_at DESC";
+        return executeQuery(sql);
     }
 
-    public List<Prescription> findAll() {
-        return executeQuery(
-                "SELECT * FROM prescriptions WHERE is_deleted=0");
+    public int insert(Prescription prescription) throws SQLException {
+        String sql = "INSERT INTO " + TABLE +
+                " (medical_record_id, status, created_at) " +
+                "VALUES (?, ?, NOW())";
+        return Math.toIntExact(executeInsertAndReturnId(sql,
+                prescription.getMedicalRecordId(),
+                prescription.getStatus()));
+    }
+
+    public void updateStatus(int id, String status) throws SQLException {
+        String sql = "UPDATE " + TABLE + " SET status = ? WHERE id = ?";
+        executeUpdate(sql, status, id);
+    }
+
+    public void delete(int id) throws SQLException {
+        String sql = "DELETE FROM " + TABLE + " WHERE id = ?";
+        executeUpdate(sql, id);
     }
 }

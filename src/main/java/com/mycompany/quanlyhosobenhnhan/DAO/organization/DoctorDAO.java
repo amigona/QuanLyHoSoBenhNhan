@@ -6,72 +6,56 @@ import java.util.List;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Doctor;
-import com.mycompany.quanlyhosobenhnhan.enums.DoctorStatus;
 
 public class DoctorDAO extends BaseDAO<Doctor> {
+
+    private static final String TABLE = "doctors";
 
     @Override
     protected Doctor mapResultSet(ResultSet rs) throws SQLException {
         Doctor doctor = new Doctor();
         doctor.setId(rs.getInt("id"));
-        doctor.setDoctorName(rs.getString("doctor_name"));
-        doctor.setSpecializationId(rs.getInt("specialization_id"));
-        doctor.setPhone(rs.getString("phone"));
-        doctor.setEmail(rs.getString("email"));
-        doctor.setUserId(rs.getInt("user_id"));
-        String status = rs.getString("status");
-        if (status != null) {
-            doctor.setStatus(DoctorStatus.valueOf(status));
-        }
+        doctor.setDepartmentId(rs.getInt("department_id"));
+        doctor.setLicenseNumber(rs.getString("license_number"));
         return doctor;
     }
 
-    public boolean insert(Doctor doctor) {
-        String sql = """
-                    INSERT INTO doctors (doctor_name, specialization_id, phone, email, user_id, status)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                """;
-        return executeUpdate(
-                sql,
-                doctor.getDoctorName(),
-                doctor.getSpecializationId(),
-                doctor.getPhone(),
-                doctor.getEmail(),
-                doctor.getUserId(),
-                doctor.getStatus() != null ? doctor.getStatus().name() : null);
+    public Doctor findById(int id) throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " WHERE id = ?";
+        return executeQuerySingle(sql, id);
     }
 
-    public boolean update(Doctor doctor) {
-        String sql = """
-                    UPDATE doctors
-                    SET doctor_name=?, specialization_id=?, phone=?, email=?, user_id=?, status=?
-                    WHERE id=? AND is_deleted=0
-                """;
-        return executeUpdate(
-                sql,
-                doctor.getDoctorName(),
-                doctor.getSpecializationId(),
-                doctor.getPhone(),
-                doctor.getEmail(),
-                doctor.getUserId(),
-                doctor.getStatus() != null ? doctor.getStatus().name() : null,
+    public List<Doctor> findByDepartmentId(int departmentId) throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " WHERE department_id = ?";
+        return executeQuery(sql, departmentId);
+    }
+
+    public List<Doctor> findAll() throws SQLException {
+        String sql = "SELECT * FROM " + TABLE;
+        return executeQuery(sql);
+    }
+
+    public int insert(Doctor doctor) throws SQLException {
+        String sql = "INSERT INTO " + TABLE +
+                " (id, department_id, license_number) " +
+                "VALUES (?, ?, ?)";
+        return Math.toIntExact(executeInsertAndReturnId(sql,
+                doctor.getId(),
+                doctor.getDepartmentId(),
+                doctor.getLicenseNumber()));
+    }
+
+    public void update(Doctor doctor) throws SQLException {
+        String sql = "UPDATE " + TABLE +
+                " SET department_id = ?, license_number = ? WHERE id = ?";
+        executeUpdate(sql,
+                doctor.getDepartmentId(),
+                doctor.getLicenseNumber(),
                 doctor.getId());
     }
 
-    public boolean deleteById(int id) {
-        return executeUpdate(
-                "UPDATE doctors SET is_deleted=1 WHERE id=?",
-                id);
-    }
-
-    public Doctor findById(int id) {
-        return executeQuerySingle(
-                "SELECT * FROM doctors WHERE id=? AND is_deleted=0",
-                id);
-    }
-
-    public List<Doctor> findAll() {
-        return executeQuery(
-                "SELECT * FROM doctors WHERE is_deleted=0");
+    public void delete(int id) throws SQLException {
+        String sql = "DELETE FROM " + TABLE + " WHERE id = ?";
+        executeUpdate(sql, id);
     }
 }

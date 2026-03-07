@@ -6,69 +6,73 @@ import java.util.List;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
 import com.mycompany.quanlyhosobenhnhan.Entity.patient.Patient;
-import com.mycompany.quanlyhosobenhnhan.enums.PatientStatus;
 
 public class PatientDAO extends BaseDAO<Patient> {
+
+    private static final String TABLE = "patients";
 
     @Override
     protected Patient mapResultSet(ResultSet rs) throws SQLException {
         Patient patient = new Patient();
         patient.setId(rs.getInt("id"));
-        patient.setPatientName(rs.getString("patient_name"));
-        patient.setDateOfBirth(rs.getDate("date_of_birth").toLocalDate());
+        patient.setFullName(rs.getString("full_name"));
         patient.setGender(rs.getString("gender"));
+        patient.setDateOfBirth(rs.getDate("date_of_birth").toLocalDate());
         patient.setPhone(rs.getString("phone"));
         patient.setAddress(rs.getString("address"));
-        patient.setStatus(PatientStatus.valueOf(rs.getString("status")));
+        patient.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+        if (rs.getTimestamp("updated_at") != null) {
+            patient.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());
+        }
+        patient.setIsDeleted(rs.getBoolean("is_deleted"));
+        if (rs.getTimestamp("deleted_at") != null) {
+            patient.setDeletedAt(rs.getTimestamp("deleted_at").toLocalDateTime());
+        }
         return patient;
     }
 
-    public boolean insert(Patient patient) {
-        String sql = """
-                    INSERT INTO patients (patient_name, gender, date_of_birth, phone, address, status)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                """;
-        return executeUpdate(
-                sql,
-                patient.getPatientName(),
-                patient.getGender(),
-                patient.getDateOfBirth(),
-                patient.getPhone(),
-                patient.getAddress(),
-                patient.getStatus().name());
+    public Patient findById(int id) throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " WHERE id = ? AND is_deleted = false";
+        return executeQuerySingle(sql, id);
     }
 
-    public boolean update(Patient patient) {
-        String sql = """
-                    UPDATE patients
-                    SET patient_name=?, gender=?, date_of_birth=?, phone=?, address=?, status=?
-                    WHERE id=? AND is_deleted=0
-                """;
-        return executeUpdate(
-                sql,
-                patient.getPatientName(),
+    public List<Patient> findAll() throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " WHERE is_deleted = false ORDER BY id";
+        return executeQuery(sql);
+    }
+
+    public List<Patient> findByGender(String gender) throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " WHERE gender = ? AND is_deleted = false ORDER BY id";
+        return executeQuery(sql, gender);
+    }
+
+    public int insert(Patient patient) throws SQLException {
+        String sql = "INSERT INTO " + TABLE +
+                " (full_name, gender, date_of_birth, phone, address, created_at, is_deleted) " +
+                "VALUES (?, ?, ?, ?, ?, NOW(), false)";
+        return Math.toIntExact(executeInsertAndReturnId(sql,
+                patient.getFullName(),
+                patient.getGender(),
+                patient.getDateOfBirth(),
+                patient.getPhone(),
+                patient.getAddress()));
+    }
+
+    public void update(Patient patient) throws SQLException {
+        String sql = "UPDATE " + TABLE +
+                " SET full_name = ?, gender = ?, date_of_birth = ?, phone = ?, address = ?, updated_at = NOW() " +
+                "WHERE id = ?";
+        executeUpdate(sql,
+                patient.getFullName(),
                 patient.getGender(),
                 patient.getDateOfBirth(),
                 patient.getPhone(),
                 patient.getAddress(),
-                patient.getStatus().name(),
                 patient.getId());
     }
 
-    public boolean deleteById(int id) {
-        return executeUpdate(
-                "UPDATE patients SET is_deleted=1 WHERE id=?",
-                id);
-    }
-
-    public Patient findById(int id) {
-        return executeQuerySingle(
-                "SELECT * FROM patients WHERE id=? AND is_deleted=0",
-                id);
-    }
-
-    public List<Patient> findAll() {
-        return executeQuery(
-                "SELECT * FROM patients WHERE is_deleted=0");
+    public void softDelete(int id) throws SQLException {
+        String sql = "UPDATE " + TABLE + " SET is_deleted = true, deleted_at = NOW() WHERE id = ?";
+        executeUpdate(sql, id);
     }
 }

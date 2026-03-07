@@ -12,8 +12,8 @@ import com.mycompany.quanlyhosobenhnhan.util.DBConnection;
 public class DatabaseInitializer {
 
     public static void init() {
-        executeSqlFile("db/schema.sql", false);
-        executeSqlFile("db/seed.sql", true);
+        executeSqlFile("db/schema.sql", false); // schema không rollback toàn bộ
+        executeSqlFile("db/seed.sql", true); // seed cần transaction
     }
 
     private static void executeSqlFile(String resourcePath, boolean useTransaction) {

@@ -9,14 +9,9 @@ public class TestDB {
     public static void main(String[] args) {
         DatabaseInitializer.init();
         try {
-            // UserDAO dao = new UserDAO();
             System.out.println(DBConnection.getConnection());
             System.out.println("Kết nối DB thành công");
 
-            // dao.findAll().forEach(
-            //         pt -> System.out
-            //                 .println(pt.getId() + " - " + pt.getUsername() + " - " + pt.getPasswordHash() + " - "
-            //                         + pt.getRoleId()));
         } catch (SQLException e) {
             System.out.println(e);
         }

@@ -1,67 +1,26 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.patient;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
-import com.mycompany.quanlyhosobenhnhan.enums.AppointmentStatus;
+import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
 
-public class Appointment {
-
-    private int id;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
-    private boolean isDeleted;
-    private LocalDateTime deletedAt;
+public class Appointment extends BaseEntity {
 
     private int patientId;
     private int doctorId;
-
-    private LocalDateTime requestedTime;
-    private LocalDateTime confirmedTime;
-
-    private AppointmentStatus status;
-    private String note;
+    private LocalDate appointmentDate;
+    private String status;
+    private int createdBy;
 
     public Appointment() {
     }
 
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public boolean isDeleted() {
-        return isDeleted;
-    }
-
-    public void setIsDeleted(boolean isDeleted) {
-        this.isDeleted = isDeleted;
-    }
-
-    public LocalDateTime getDeletedAt() {
-        return deletedAt;
-    }
-
-    public void setDeletedAt(LocalDateTime deletedAt) {
-        this.deletedAt = deletedAt;
+    public Appointment(int patientId, int doctorId, LocalDate appointmentDate, String status, int createdBy) {
+        this.patientId = patientId;
+        this.doctorId = doctorId;
+        this.appointmentDate = appointmentDate;
+        this.status = status;
+        this.createdBy = createdBy;
     }
 
     // Getter & Setter
@@ -81,35 +40,43 @@ public class Appointment {
         this.doctorId = doctorId;
     }
 
-    public LocalDateTime getRequestedTime() {
-        return requestedTime;
+    public LocalDate getAppointmentDate() {
+        return appointmentDate;
     }
 
-    public void setRequestedTime(LocalDateTime requestedTime) {
-        this.requestedTime = requestedTime;
+    public void setAppointmentDate(LocalDate appointmentDate) {
+        this.appointmentDate = appointmentDate;
     }
 
-    public LocalDateTime getConfirmedTime() {
-        return confirmedTime;
-    }
-
-    public void setConfirmedTime(LocalDateTime confirmedTime) {
-        this.confirmedTime = confirmedTime;
-    }
-
-    public AppointmentStatus getStatus() {
+    public String getStatus() {
         return status;
     }
 
-    public void setStatus(AppointmentStatus status) {
+    public void setStatus(String status) {
         this.status = status;
     }
 
-    public String getNote() {
-        return note;
+    public int getCreatedBy() {
+        return createdBy;
     }
 
-    public void setNote(String note) {
-        this.note = note;
+    public void setCreatedBy(int createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    @Override
+    public String toString() {
+        return "Appointment{" +
+                "id=" + id +
+                ", patientId=" + patientId +
+                ", doctorId=" + doctorId +
+                ", appointmentDate=" + appointmentDate +
+                ", status='" + status + '\'' +
+                ", createdBy=" + createdBy +
+                ", createdAt=" + createdAt +
+                ", updatedAt=" + updatedAt +
+                ", isDeleted=" + isDeleted +
+                ", deletedAt=" + deletedAt +
+                '}';
     }
 }

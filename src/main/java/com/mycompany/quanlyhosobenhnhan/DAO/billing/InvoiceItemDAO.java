@@ -1,14 +1,15 @@
 package com.mycompany.quanlyhosobenhnhan.DAO.billing;
 
-import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
-import com.mycompany.quanlyhosobenhnhan.Entity.billing.InvoiceItem;
-
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
-import java.math.BigDecimal;
+
+import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
+import com.mycompany.quanlyhosobenhnhan.Entity.billing.InvoiceItem;
 
 public class InvoiceItemDAO extends BaseDAO<InvoiceItem> {
+
+    private static final String TABLE = "invoice_items";
 
     @Override
     protected InvoiceItem mapResultSet(ResultSet rs) throws SQLException {
@@ -20,26 +21,33 @@ public class InvoiceItemDAO extends BaseDAO<InvoiceItem> {
         return item;
     }
 
-    public boolean insert(InvoiceItem item) {
-        String sql = "INSERT INTO invoice_items (invoice_id, medicine_id, quantity, price) VALUES (?, ?, ?, ?)";
-        return executeUpdate(sql, item.getInvoiceId(), item.getMedicineId(), item.getQuantity(), item.getPrice());
+    public InvoiceItem findByInvoiceAndMedicine(int invoiceId, int medicineId) throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " WHERE invoice_id = ? AND medicine_id = ?";
+        return executeQuerySingle(sql, invoiceId, medicineId);
     }
 
-    public boolean update(InvoiceItem item) {
-        String sql = "UPDATE invoice_items SET quantity=?, price=? WHERE invoice_id=? AND medicine_id=?";
-        return executeUpdate(sql, item.getQuantity(), item.getPrice(), item.getInvoiceId(), item.getMedicineId());
+    public List<InvoiceItem> findByInvoiceId(int invoiceId) throws SQLException {
+        String sql = "SELECT * FROM " + TABLE + " WHERE invoice_id = ?";
+        return executeQuery(sql, invoiceId);
     }
 
-    public boolean delete(InvoiceItem item) {
-        return executeUpdate("DELETE FROM invoice_items WHERE invoice_id=? AND medicine_id=?", item.getInvoiceId(),
-                item.getMedicineId());
+    public List<InvoiceItem> findAll() throws SQLException {
+        String sql = "SELECT * FROM " + TABLE;
+        return executeQuery(sql);
     }
 
-    public List<InvoiceItem> findByInvoice(int invoiceId) {
-        return executeQuery("SELECT * FROM invoice_items WHERE invoice_id=?", invoiceId);
+    public void insert(InvoiceItem item) throws SQLException {
+        String sql = "INSERT INTO " + TABLE + " (invoice_id, medicine_id, quantity, price) VALUES (?, ?, ?, ?)";
+        executeUpdate(sql, item.getInvoiceId(), item.getMedicineId(), item.getQuantity(), item.getPrice());
     }
 
-    public List<InvoiceItem> findAll() {
-        return executeQuery("SELECT * FROM invoice_items");
+    public void update(InvoiceItem item) throws SQLException {
+        String sql = "UPDATE " + TABLE + " SET quantity = ?, price = ? WHERE invoice_id = ? AND medicine_id = ?";
+        executeUpdate(sql, item.getQuantity(), item.getPrice(), item.getInvoiceId(), item.getMedicineId());
+    }
+
+    public void delete(int invoiceId, int medicineId) throws SQLException {
+        String sql = "DELETE FROM " + TABLE + " WHERE invoice_id = ? AND medicine_id = ?";
+        executeUpdate(sql, invoiceId, medicineId);
     }
 }
