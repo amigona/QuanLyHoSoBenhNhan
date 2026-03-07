@@ -1,20 +1,39 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.billing;
 
 import java.math.BigDecimal;
-import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
+import java.time.LocalDateTime;
 
-public class Service extends BaseEntity {
+public class Service {
+    private int id;
     private String serviceName;
     private BigDecimal price;
     private String description;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    private boolean isDeleted;
+    private LocalDateTime deletedAt;
 
     public Service() {
     }
 
-    public Service(String serviceName, BigDecimal price, String description) {
+    public Service(int id, String serviceName, BigDecimal price, String description, LocalDateTime createdAt,
+            LocalDateTime updatedAt, boolean isDeleted, LocalDateTime deletedAt) {
+        this.id = id;
         this.serviceName = serviceName;
         this.price = price;
         this.description = description;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.isDeleted = isDeleted;
+        this.deletedAt = deletedAt;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getServiceName() {
@@ -39,6 +58,38 @@ public class Service extends BaseEntity {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public boolean isDeleted() {
+        return isDeleted;
+    }
+
+    public void setIsDeleted(boolean isDeleted) {
+        this.isDeleted = isDeleted;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
     }
 
     @Override

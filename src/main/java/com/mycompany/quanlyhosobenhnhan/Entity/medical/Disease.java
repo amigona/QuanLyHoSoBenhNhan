@@ -3,17 +3,26 @@ package com.mycompany.quanlyhosobenhnhan.Entity.medical;
 import java.time.LocalDateTime;
 
 public class Disease {
-
     private int id;
+    private String diseaseName;
+    private String description;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private boolean isDeleted;
     private LocalDateTime deletedAt;
 
-    private String diseaseName;
-    private String description;
-
     public Disease() {
+    }
+
+    public Disease(int id, String diseaseName, String description, LocalDateTime createdAt, LocalDateTime updatedAt,
+            boolean isDeleted, LocalDateTime deletedAt) {
+        this.id = id;
+        this.diseaseName = diseaseName;
+        this.description = description;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.isDeleted = isDeleted;
+        this.deletedAt = deletedAt;
     }
 
     public int getId() {
@@ -22,6 +31,22 @@ public class Disease {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public String getDiseaseName() {
+        return diseaseName;
+    }
+
+    public void setDiseaseName(String diseaseName) {
+        this.diseaseName = diseaseName;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     public LocalDateTime getCreatedAt() {
@@ -56,20 +81,16 @@ public class Disease {
         this.deletedAt = deletedAt;
     }
 
-    // Getter & Setter
-    public String getDiseaseName() {
-        return diseaseName;
-    }
-
-    public void setDiseaseName(String diseaseName) {
-        this.diseaseName = diseaseName;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
+    @Override
+    public String toString() {
+        return "Disease{" +
+                "id=" + id +
+                ", diseaseName='" + diseaseName + '\'' +
+                ", description='" + description + '\'' +
+                ", createdAt=" + createdAt +
+                ", updatedAt=" + updatedAt +
+                ", isDeleted=" + isDeleted +
+                ", deletedAt=" + deletedAt +
+                '}';
     }
 }

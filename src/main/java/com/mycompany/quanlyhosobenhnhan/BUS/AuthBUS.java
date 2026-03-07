@@ -4,8 +4,8 @@ import java.util.HashSet;
 import java.util.List;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.auth.PermissionDAO;
-import com.mycompany.quanlyhosobenhnhan.DAO.user.UserDAO;
-import com.mycompany.quanlyhosobenhnhan.Entity.user.User;
+import com.mycompany.quanlyhosobenhnhan.DAO.auth.UserDAO;
+import com.mycompany.quanlyhosobenhnhan.Entity.auth.User;
 import com.mycompany.quanlyhosobenhnhan.util.PasswordUtil;
 import com.mycompany.quanlyhosobenhnhan.util.SessionContext;
 

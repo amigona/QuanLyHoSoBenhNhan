@@ -1,19 +1,22 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.billing;
 
+import com.mycompany.quanlyhosobenhnhan.enums.*;
 import java.time.LocalDateTime;
 
 public class ServiceOrder {
     private int id;
     private int medicalRecordId;
-    private String status;
+    private ServiceOrderStatus status;
     private LocalDateTime createdAt;
 
     public ServiceOrder() {
     }
 
-    public ServiceOrder(int medicalRecordId, String status) {
+    public ServiceOrder(int id, int medicalRecordId, ServiceOrderStatus status, LocalDateTime createdAt) {
+        this.id = id;
         this.medicalRecordId = medicalRecordId;
         this.status = status;
+        this.createdAt = createdAt;
     }
 
     public int getId() {
@@ -32,11 +35,11 @@ public class ServiceOrder {
         this.medicalRecordId = medicalRecordId;
     }
 
-    public String getStatus() {
+    public ServiceOrderStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(ServiceOrderStatus status) {
         this.status = status;
     }
 

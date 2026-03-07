@@ -1,9 +1,16 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.auth;
 
 public class Permission {
-
     private int id;
     private String permissionName;
+
+    public Permission() {
+    }
+
+    public Permission(int id, String permissionName) {
+        this.id = id;
+        this.permissionName = permissionName;
+    }
 
     public int getId() {
         return id;
@@ -12,8 +19,6 @@ public class Permission {
     public void setId(int id) {
         this.id = id;
     }
-
-    // Getter & Setter
 
     public String getPermissionName() {
         return permissionName;

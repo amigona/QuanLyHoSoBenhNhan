@@ -1,6 +1,7 @@
 package com.mycompany.quanlyhosobenhnhan.enums;
 
-public enum DoctorStatus {
+public enum UserStatus {
+
     ACTIVE,
-    INACTIVE
+    DISABLED
 }

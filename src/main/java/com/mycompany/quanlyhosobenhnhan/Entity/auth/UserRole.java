@@ -7,6 +7,11 @@ public class UserRole {
     public UserRole() {
     }
 
+    public UserRole(int userId, int roleId) {
+        this.userId = userId;
+        this.roleId = roleId;
+    }
+
     public int getUserId() {
         return userId;
     }
@@ -21,5 +26,13 @@ public class UserRole {
 
     public void setRoleId(int roleId) {
         this.roleId = roleId;
+    }
+
+    @Override
+    public String toString() {
+        return "UserRole{" +
+                "userId=" + userId +
+                ", roleId=" + roleId +
+                '}';
     }
 }

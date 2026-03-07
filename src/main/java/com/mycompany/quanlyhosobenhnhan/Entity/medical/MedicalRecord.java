@@ -18,16 +18,18 @@ public class MedicalRecord {
     public MedicalRecord() {
     }
 
-    public MedicalRecord(int appointmentId, int patientId, int doctorId, String symptoms,
-            String diagnosis, String notes) {
+    public MedicalRecord(int id, int appointmentId, int patientId, int doctorId, String symptoms, String diagnosis,
+            String notes, BigDecimal totalAmount, BigDecimal paidAmount, LocalDateTime createdAt) {
+        this.id = id;
         this.appointmentId = appointmentId;
         this.patientId = patientId;
         this.doctorId = doctorId;
         this.symptoms = symptoms;
         this.diagnosis = diagnosis;
         this.notes = notes;
-        this.totalAmount = BigDecimal.ZERO;
-        this.paidAmount = BigDecimal.ZERO;
+        this.totalAmount = totalAmount;
+        this.paidAmount = paidAmount;
+        this.createdAt = createdAt;
     }
 
     public int getId() {

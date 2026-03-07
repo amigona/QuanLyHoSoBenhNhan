@@ -1,13 +1,9 @@
 package com.mycompany.quanlyhosobenhnhan.enums;
 
 public enum AppointmentStatus {
-    // values stored in database
-    SCHEDULED,
-    COMPLETED,
-    CANCELLED,
-    // legacy/other states (unused in current schema but kept for compatibility)
-    PENDING,
-    ACCEPTED,
-    REJECTED,
-    RESCHEDULED
+    
+    SCHEDULED, // đã tạo lịch hẹn
+    IN_PROGRESS, // bệnh nhân đã tới khám
+    COMPLETED, // bác sĩ đã đóng hồ sơ
+    EXPIRED // quá thời hạn - bệnh nhân không tới
 }

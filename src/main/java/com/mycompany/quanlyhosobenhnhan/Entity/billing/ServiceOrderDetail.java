@@ -1,5 +1,6 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.billing;
 
+import com.mycompany.quanlyhosobenhnhan.enums.*;
 import java.math.BigDecimal;
 
 public class ServiceOrderDetail {
@@ -7,12 +8,13 @@ public class ServiceOrderDetail {
     private int serviceOrderId;
     private int serviceId;
     private BigDecimal price;
-    private String status;
+    private ServiceOrderStatus status;
 
     public ServiceOrderDetail() {
     }
 
-    public ServiceOrderDetail(int serviceOrderId, int serviceId, BigDecimal price, String status) {
+    public ServiceOrderDetail(int id, int serviceOrderId, int serviceId, BigDecimal price, ServiceOrderStatus status) {
+        this.id = id;
         this.serviceOrderId = serviceOrderId;
         this.serviceId = serviceId;
         this.price = price;
@@ -51,11 +53,11 @@ public class ServiceOrderDetail {
         this.price = price;
     }
 
-    public String getStatus() {
+    public ServiceOrderStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(ServiceOrderStatus status) {
         this.status = status;
     }
 

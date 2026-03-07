@@ -1,29 +1,47 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.patient;
 
+import com.mycompany.quanlyhosobenhnhan.enums.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
-import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
-
-public class Appointment extends BaseEntity {
-
+public class Appointment {
+    private int id;
     private int patientId;
     private int doctorId;
     private LocalDate appointmentDate;
-    private String status;
+    private AppointmentStatus status;
     private int createdBy;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    private boolean isDeleted;
+    private LocalDateTime deletedAt;
 
     public Appointment() {
     }
 
-    public Appointment(int patientId, int doctorId, LocalDate appointmentDate, String status, int createdBy) {
+    public Appointment(int id, int patientId, int doctorId, LocalDate appointmentDate, AppointmentStatus status,
+            int createdBy,
+            LocalDateTime createdAt, LocalDateTime updatedAt, boolean isDeleted, LocalDateTime deletedAt) {
+        this.id = id;
         this.patientId = patientId;
         this.doctorId = doctorId;
         this.appointmentDate = appointmentDate;
         this.status = status;
         this.createdBy = createdBy;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.isDeleted = isDeleted;
+        this.deletedAt = deletedAt;
     }
 
-    // Getter & Setter
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
     public int getPatientId() {
         return patientId;
     }
@@ -48,11 +66,11 @@ public class Appointment extends BaseEntity {
         this.appointmentDate = appointmentDate;
     }
 
-    public String getStatus() {
+    public AppointmentStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(AppointmentStatus status) {
         this.status = status;
     }
 
@@ -62,6 +80,38 @@ public class Appointment extends BaseEntity {
 
     public void setCreatedBy(int createdBy) {
         this.createdBy = createdBy;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public boolean isDeleted() {
+        return isDeleted;
+    }
+
+    public void setIsDeleted(boolean isDeleted) {
+        this.isDeleted = isDeleted;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
     }
 
     @Override

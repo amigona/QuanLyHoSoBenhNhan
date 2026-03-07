@@ -3,11 +3,9 @@ package com.mycompany.quanlyhosobenhnhan.Entity.pharmacy;
 import java.math.BigDecimal;
 
 public class PrescriptionItem {
-
     private int id;
     private int prescriptionId;
     private int medicineId;
-
     private int quantity;
     private BigDecimal price;
     private String dosage;
@@ -16,8 +14,9 @@ public class PrescriptionItem {
     public PrescriptionItem() {
     }
 
-    public PrescriptionItem(int prescriptionId, int medicineId, int quantity, BigDecimal price,
+    public PrescriptionItem(int id, int prescriptionId, int medicineId, int quantity, BigDecimal price,
             String dosage, String instruction) {
+        this.id = id;
         this.prescriptionId = prescriptionId;
         this.medicineId = medicineId;
         this.quantity = quantity;

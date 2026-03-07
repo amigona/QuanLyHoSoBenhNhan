@@ -1,99 +1,129 @@
 CREATE DATABASE quanlyhosobenhnhan;
 USE quanlyhosobenhnhan;
 -- ==============================
--- BASE USER SYSTEM
+-- MODULE AUTH
 -- ==============================
-CREATE TABLE users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(50) UNIQUE,
-    password_hash VARCHAR(255),
-    full_name VARCHAR(100),
-    email VARCHAR(100),
-    phone VARCHAR(20),
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME,
-    is_deleted BOOLEAN DEFAULT FALSE,
-    deleted_at DATETIME
-);
 CREATE TABLE roles (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    role_name VARCHAR(50) UNIQUE,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME,
-    is_deleted BOOLEAN DEFAULT FALSE,
-    deleted_at DATETIME
+    id CHAR(36) PRIMARY KEY,
+    code VARCHAR(50) NOT NULL UNIQUE,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL,
+    deleted_at TIMESTAMP NULL
 );
 CREATE TABLE permissions (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    permission_name VARCHAR(100) UNIQUE
+    id CHAR(36) PRIMARY KEY,
+    code VARCHAR(100) NOT NULL UNIQUE,
+    name VARCHAR(150) NOT NULL,
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL,
+    deleted_at TIMESTAMP NULL
 );
 CREATE TABLE role_permissions (
-    role_id INT,
-    permission_id INT,
+    role_id CHAR(36) NOT NULL,
+    permission_id CHAR(36) NOT NULL,
     PRIMARY KEY (role_id, permission_id),
-    FOREIGN KEY (role_id) REFERENCES roles(id),
-    FOREIGN KEY (permission_id) REFERENCES permissions(id)
+    CONSTRAINT fk_role_permissions_role FOREIGN KEY (role_id) REFERENCES roles(id),
+    CONSTRAINT fk_role_permissions_permission FOREIGN KEY (permission_id) REFERENCES permissions(id)
 );
-CREATE TABLE user_roles (
-    user_id INT,
-    role_id INT,
-    PRIMARY KEY (user_id, role_id),
-    FOREIGN KEY (user_id) REFERENCES users(id),
-    FOREIGN KEY (role_id) REFERENCES roles(id)
+CREATE TABLE users (
+    id CHAR(36) PRIMARY KEY,
+    username VARCHAR(100) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    full_name VARCHAR(150),
+    email VARCHAR(150),
+    phone VARCHAR(20),
+    role_id CHAR(36) NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL,
+    deleted_at TIMESTAMP NULL,
+    CONSTRAINT fk_user_role FOREIGN KEY (role_id) REFERENCES roles(id)
 );
+CREATE INDEX idx_user_role ON users(role_id);
+CREATE INDEX idx_user_deleted ON users(deleted_at);
 -- ==============================
--- ORGANIZATION
+-- MODULE ORGANIZATION
 -- ==============================
 CREATE TABLE departments (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    department_name VARCHAR(100),
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME,
-    is_deleted BOOLEAN DEFAULT FALSE,
-    deleted_at DATETIME
+    id CHAR(36) PRIMARY KEY,
+    code VARCHAR(20) NOT NULL UNIQUE,
+    name VARCHAR(150) NOT NULL,
+    description TEXT,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL,
+    deleted_at TIMESTAMP NULL
 );
+CREATE INDEX idx_department_deleted ON departments(deleted_at);
+CREATE TABLE specializations (
+    id CHAR(36) PRIMARY KEY,
+    department_id CHAR(36) NOT NULL,
+    code VARCHAR(20) NOT NULL UNIQUE,
+    name VARCHAR(150) NOT NULL,
+    description TEXT,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL,
+    deleted_at TIMESTAMP NULL,
+    CONSTRAINT fk_specialization_department FOREIGN KEY (department_id) REFERENCES departments(id)
+);
+CREATE INDEX idx_specialization_department ON specializations(department_id);
+CREATE INDEX idx_specialization_deleted ON specializations(deleted_at);
 CREATE TABLE doctors (
-    id INT PRIMARY KEY,
-    department_id INT,
-    license_number VARCHAR(100),
-    FOREIGN KEY (id) REFERENCES users(id),
-    FOREIGN KEY (department_id) REFERENCES departments(id)
+    id CHAR(36) PRIMARY KEY,
+    user_id CHAR(36) NOT NULL,
+    specialization_id CHAR(36) NOT NULL,
+    license_number VARCHAR(50) UNIQUE,
+    phone VARCHAR(20),
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL,
+    deleted_at TIMESTAMP NULL,
+    CONSTRAINT fk_doctor_user FOREIGN KEY (user_id) REFERENCES users(id),
+    CONSTRAINT fk_doctor_specialization FOREIGN KEY (specialization_id) REFERENCES specializations(id)
 );
+CREATE INDEX idx_doctor_user ON doctors(user_id);
+CREATE INDEX idx_doctor_specialization ON doctors(specialization_id);
+CREATE INDEX idx_doctor_deleted ON doctors(deleted_at);
 -- ==============================
--- PATIENT
+-- MODULE PATIENT
 -- ==============================
 CREATE TABLE patients (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    full_name VARCHAR(100),
-    gender VARCHAR(10),
+    id CHAR(36) PRIMARY KEY,
+    full_name VARCHAR(150) NOT NULL,
     date_of_birth DATE,
+    gender VARCHAR(10),
     phone VARCHAR(20),
-    address VARCHAR(255),
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME,
-    is_deleted BOOLEAN DEFAULT FALSE,
-    deleted_at DATETIME
+    email VARCHAR(150),
+    address TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL,
+    deleted_at TIMESTAMP NULL
 );
--- ==============================
--- APPOINTMENT
--- ==============================
+CREATE INDEX idx_patient_deleted ON patients(deleted_at);
 CREATE TABLE appointments (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    patient_id INT,
-    doctor_id INT,
-    appointment_date DATE,
-    status VARCHAR(30),
-    created_by INT,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME,
-    is_deleted BOOLEAN DEFAULT FALSE,
-    deleted_at DATETIME,
-    FOREIGN KEY (patient_id) REFERENCES patients(id),
-    FOREIGN KEY (doctor_id) REFERENCES doctors(id),
-    FOREIGN KEY (created_by) REFERENCES users(id)
+    id CHAR(36) PRIMARY KEY,
+    patient_id CHAR(36) NOT NULL,
+    doctor_id CHAR(36) NOT NULL,
+    appointment_time DATETIME NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    reason TEXT,
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL,
+    deleted_at TIMESTAMP NULL,
+    CONSTRAINT fk_appointment_patient FOREIGN KEY (patient_id) REFERENCES patients(id),
+    CONSTRAINT fk_appointment_doctor FOREIGN KEY (doctor_id) REFERENCES doctors(id)
 );
+CREATE INDEX idx_appointment_patient ON appointments(patient_id);
+CREATE INDEX idx_appointment_doctor ON appointments(doctor_id);
+CREATE INDEX idx_appointment_time ON appointments(appointment_time);
+CREATE INDEX idx_appointment_deleted ON appointments(deleted_at);
 -- ==============================
--- MEDICAL RECORD
+-- MODULE MEDICAL_RECORD
 -- ==============================
 CREATE TABLE medical_records (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -148,6 +178,7 @@ CREATE TABLE medicines (
     unit VARCHAR(20),
     current_price DECIMAL(10, 2),
     description TEXT,
+    status VARCHAR(20),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME,
     is_deleted BOOLEAN DEFAULT FALSE,
@@ -167,7 +198,7 @@ CREATE TABLE suppliers (
     supplier_name VARCHAR(100),
     phone VARCHAR(20),
     address VARCHAR(255),
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,  
     updated_at DATETIME,
     is_deleted BOOLEAN DEFAULT FALSE,
     deleted_at DATETIME
@@ -199,6 +230,7 @@ CREATE TABLE medicine_batches (
     batch_number VARCHAR(50),
     expiry_date DATE,
     quantity INT,
+    reserved_quantity INT DEFAULT 0,
     import_price DECIMAL(10, 2),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (medicine_id) REFERENCES medicines(id)
@@ -211,6 +243,7 @@ CREATE TABLE prescriptions (
     medical_record_id INT,
     status VARCHAR(30),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    expires_at DATETIME,
     FOREIGN KEY (medical_record_id) REFERENCES medical_records(id)
 );
 CREATE TABLE prescription_details (

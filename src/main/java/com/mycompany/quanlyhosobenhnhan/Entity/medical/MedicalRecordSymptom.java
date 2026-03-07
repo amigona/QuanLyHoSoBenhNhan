@@ -7,6 +7,11 @@ public class MedicalRecordSymptom {
     public MedicalRecordSymptom() {
     }
 
+    public MedicalRecordSymptom(int medicalRecordId, int symptomId) {
+        this.medicalRecordId = medicalRecordId;
+        this.symptomId = symptomId;
+    }
+
     public int getMedicalRecordId() {
         return medicalRecordId;
     }
@@ -21,5 +26,13 @@ public class MedicalRecordSymptom {
 
     public void setSymptomId(int symptomId) {
         this.symptomId = symptomId;
+    }
+
+    @Override
+    public String toString() {
+        return "MedicalRecordSymptom{" +
+                "medicalRecordId=" + medicalRecordId +
+                ", symptomId=" + symptomId +
+                '}';
     }
 }

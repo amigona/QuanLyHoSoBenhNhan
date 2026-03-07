@@ -12,9 +12,11 @@ public class ImportReceipt {
     public ImportReceipt() {
     }
 
-    public ImportReceipt(int supplierId, LocalDate importDate) {
+    public ImportReceipt(int id, int supplierId, LocalDate importDate, LocalDateTime createdAt) {
+        this.id = id;
         this.supplierId = supplierId;
         this.importDate = importDate;
+        this.createdAt = createdAt;
     }
 
     public int getId() {

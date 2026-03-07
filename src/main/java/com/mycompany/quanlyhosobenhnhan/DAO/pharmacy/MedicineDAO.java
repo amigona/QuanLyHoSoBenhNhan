@@ -1,15 +1,14 @@
 package com.mycompany.quanlyhosobenhnhan.DAO.pharmacy;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.List;
-
 import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
 import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.Medicine;
 
-public class MedicineDAO extends BaseDAO<Medicine> {
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.List;
+import java.math.BigDecimal;
 
-    private static final String TABLE = "medicines";
+public class MedicineDAO extends BaseDAO<Medicine> {
 
     @Override
     protected Medicine mapResultSet(ResultSet rs) throws SQLException {
@@ -19,62 +18,48 @@ public class MedicineDAO extends BaseDAO<Medicine> {
         medicine.setUnit(rs.getString("unit"));
         medicine.setCurrentPrice(rs.getBigDecimal("current_price"));
         medicine.setDescription(rs.getString("description"));
-        medicine.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
-        if (rs.getTimestamp("updated_at") != null) {
-            medicine.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());
-        }
+        medicine.setCreatedAt(
+                rs.getTimestamp("created_at") != null ? rs.getTimestamp("created_at").toLocalDateTime() : null);
+        medicine.setUpdatedAt(
+                rs.getTimestamp("updated_at") != null ? rs.getTimestamp("updated_at").toLocalDateTime() : null);
         medicine.setIsDeleted(rs.getBoolean("is_deleted"));
-        if (rs.getTimestamp("deleted_at") != null) {
-            medicine.setDeletedAt(rs.getTimestamp("deleted_at").toLocalDateTime());
-        }
+        medicine.setDeletedAt(
+                rs.getTimestamp("deleted_at") != null ? rs.getTimestamp("deleted_at").toLocalDateTime() : null);
         return medicine;
     }
 
-    public Medicine findById(int id) throws SQLException {
-        String sql = "SELECT * FROM " + TABLE + " WHERE id = ? AND is_deleted = false";
-        return executeQuerySingle(sql, id);
-    }
-
-    public Medicine findByName(String medicineName) throws SQLException {
-        String sql = "SELECT * FROM " + TABLE + " WHERE medicine_name = ? AND is_deleted = false";
-        return executeQuerySingle(sql, medicineName);
-    }
-
-    public List<Medicine> findAll() throws SQLException {
-        String sql = "SELECT * FROM " + TABLE + " WHERE is_deleted = false ORDER BY medicine_name";
+    public List<Medicine> findAll() {
+        String sql = "SELECT * FROM medicines WHERE is_deleted = false";
         return executeQuery(sql);
     }
 
-    public List<Medicine> findByUnit(String unit) throws SQLException {
-        String sql = "SELECT * FROM " + TABLE + " WHERE unit = ? AND is_deleted = false ORDER BY medicine_name";
-        return executeQuery(sql, unit);
+    public Medicine findById(int id) {
+        String sql = "SELECT * FROM medicines WHERE id = ? AND is_deleted = false";
+        return executeQuerySingle(sql, id);
     }
 
-    public int insert(Medicine medicine) throws SQLException {
-        String sql = "INSERT INTO " + TABLE +
-                " (medicine_name, unit, current_price, description, created_at, is_deleted) " +
+    public Medicine findByName(String medicineName) {
+        String sql = "SELECT * FROM medicines WHERE medicine_name = ? AND is_deleted = false";
+        return executeQuerySingle(sql, medicineName);
+    }
+
+    public Long insert(Medicine medicine) {
+        String sql = "INSERT INTO medicines (medicine_name, unit, current_price, description, created_at, is_deleted) "
+                +
                 "VALUES (?, ?, ?, ?, NOW(), false)";
-        return Math.toIntExact(executeInsertAndReturnId(sql,
-                medicine.getMedicineName(),
-                medicine.getUnit(),
-                medicine.getCurrentPrice(),
-                medicine.getDescription()));
+        return executeInsertAndReturnId(sql, medicine.getMedicineName(), medicine.getUnit(),
+                medicine.getCurrentPrice(), medicine.getDescription());
     }
 
-    public void update(Medicine medicine) throws SQLException {
-        String sql = "UPDATE " + TABLE +
-                " SET medicine_name = ?, unit = ?, current_price = ?, description = ?, updated_at = NOW() " +
-                "WHERE id = ?";
-        executeUpdate(sql,
-                medicine.getMedicineName(),
-                medicine.getUnit(),
-                medicine.getCurrentPrice(),
-                medicine.getDescription(),
-                medicine.getId());
+    public boolean update(Medicine medicine) {
+        String sql = "UPDATE medicines SET medicine_name = ?, unit = ?, current_price = ?, description = ?, " +
+                "updated_at = NOW() WHERE id = ?";
+        return executeUpdate(sql, medicine.getMedicineName(), medicine.getUnit(),
+                medicine.getCurrentPrice(), medicine.getDescription(), medicine.getId());
     }
 
-    public void softDelete(int id) throws SQLException {
-        String sql = "UPDATE " + TABLE + " SET is_deleted = true, deleted_at = NOW() WHERE id = ?";
-        executeUpdate(sql, id);
+    public boolean softDelete(int id) {
+        String sql = "UPDATE medicines SET is_deleted = true, deleted_at = NOW() WHERE id = ?";
+        return executeUpdate(sql, id);
     }
 }

@@ -1,20 +1,22 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.pharmacy;
 
+import com.mycompany.quanlyhosobenhnhan.enums.*;
 import java.time.LocalDateTime;
 
 public class Prescription {
-
     private int id;
     private int medicalRecordId;
-    private String status;
+    private PrescriptionStatus status;
     private LocalDateTime createdAt;
 
     public Prescription() {
     }
 
-    public Prescription(int medicalRecordId, String status) {
+    public Prescription(int id, int medicalRecordId, PrescriptionStatus status, LocalDateTime createdAt) {
+        this.id = id;
         this.medicalRecordId = medicalRecordId;
         this.status = status;
+        this.createdAt = createdAt;
     }
 
     public int getId() {
@@ -33,11 +35,11 @@ public class Prescription {
         this.medicalRecordId = medicalRecordId;
     }
 
-    public String getStatus() {
+    public PrescriptionStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(PrescriptionStatus status) {
         this.status = status;
     }
 

@@ -1,7 +1,7 @@
 package com.mycompany.quanlyhosobenhnhan.enums;
 
-public enum InvoiceStatus {
+public enum PaymentStatus {
+
     UNPAID,
-    PAID,
-    CANCELLED
+    PAID
 }

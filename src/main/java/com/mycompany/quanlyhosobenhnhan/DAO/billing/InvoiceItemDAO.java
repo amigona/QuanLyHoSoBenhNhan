@@ -1,53 +1,64 @@
 package com.mycompany.quanlyhosobenhnhan.DAO.billing;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.List;
-
 import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
 import com.mycompany.quanlyhosobenhnhan.Entity.billing.InvoiceItem;
 
-public class InvoiceItemDAO extends BaseDAO<InvoiceItem> {
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.List;
+import java.math.BigDecimal;
 
-    private static final String TABLE = "invoice_items";
+public class InvoiceItemDAO extends BaseDAO<InvoiceItem> {
 
     @Override
     protected InvoiceItem mapResultSet(ResultSet rs) throws SQLException {
         InvoiceItem item = new InvoiceItem();
+        item.setId(rs.getInt("id"));
         item.setInvoiceId(rs.getInt("invoice_id"));
-        item.setMedicineId(rs.getInt("medicine_id"));
+        item.setServiceId(rs.getInt("service_id"));
         item.setQuantity(rs.getInt("quantity"));
         item.setPrice(rs.getBigDecimal("price"));
+        item.setSubtotal(rs.getBigDecimal("subtotal"));
         return item;
     }
 
-    public InvoiceItem findByInvoiceAndMedicine(int invoiceId, int medicineId) throws SQLException {
-        String sql = "SELECT * FROM " + TABLE + " WHERE invoice_id = ? AND medicine_id = ?";
-        return executeQuerySingle(sql, invoiceId, medicineId);
-    }
-
-    public List<InvoiceItem> findByInvoiceId(int invoiceId) throws SQLException {
-        String sql = "SELECT * FROM " + TABLE + " WHERE invoice_id = ?";
-        return executeQuery(sql, invoiceId);
-    }
-
-    public List<InvoiceItem> findAll() throws SQLException {
-        String sql = "SELECT * FROM " + TABLE;
+    public List<InvoiceItem> findAll() {
+        String sql = "SELECT * FROM invoice_items";
         return executeQuery(sql);
     }
 
-    public void insert(InvoiceItem item) throws SQLException {
-        String sql = "INSERT INTO " + TABLE + " (invoice_id, medicine_id, quantity, price) VALUES (?, ?, ?, ?)";
-        executeUpdate(sql, item.getInvoiceId(), item.getMedicineId(), item.getQuantity(), item.getPrice());
+    public InvoiceItem findById(int id) {
+        String sql = "SELECT * FROM invoice_items WHERE id = ?";
+        return executeQuerySingle(sql, id);
     }
 
-    public void update(InvoiceItem item) throws SQLException {
-        String sql = "UPDATE " + TABLE + " SET quantity = ?, price = ? WHERE invoice_id = ? AND medicine_id = ?";
-        executeUpdate(sql, item.getQuantity(), item.getPrice(), item.getInvoiceId(), item.getMedicineId());
+    public List<InvoiceItem> findByInvoiceId(int invoiceId) {
+        String sql = "SELECT * FROM invoice_items WHERE invoice_id = ?";
+        return executeQuery(sql, invoiceId);
     }
 
-    public void delete(int invoiceId, int medicineId) throws SQLException {
-        String sql = "DELETE FROM " + TABLE + " WHERE invoice_id = ? AND medicine_id = ?";
-        executeUpdate(sql, invoiceId, medicineId);
+    public List<InvoiceItem> findByServiceId(int serviceId) {
+        String sql = "SELECT * FROM invoice_items WHERE service_id = ?";
+        return executeQuery(sql, serviceId);
+    }
+
+    public Long insert(InvoiceItem item) {
+        String sql = "INSERT INTO invoice_items (invoice_id, service_id, quantity, price, subtotal) " +
+                "VALUES (?, ?, ?, ?, ?)";
+        return executeInsertAndReturnId(sql, item.getInvoiceId(), item.getServiceId(),
+                item.getQuantity(), item.getPrice(), item.getSubtotal());
+    }
+
+    public boolean update(InvoiceItem item) {
+        String sql = "UPDATE invoice_items SET invoice_id = ?, service_id = ?, quantity = ?, " +
+                "price = ?, subtotal = ? WHERE id = ?";
+        return executeUpdate(sql, item.getInvoiceId(), item.getServiceId(),
+                item.getQuantity(), item.getPrice(), item.getSubtotal(), item.getId());
+    }
+
+    public boolean softDelete(int id) {
+        // Invoice items table has no soft delete columns, so we do hard delete
+        String sql = "DELETE FROM invoice_items WHERE id = ?";
+        return executeUpdate(sql, id);
     }
 }

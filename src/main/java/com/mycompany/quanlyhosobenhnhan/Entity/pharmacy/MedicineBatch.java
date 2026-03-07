@@ -5,7 +5,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class MedicineBatch {
-
     private int id;
     private int medicineId;
     private String batchNumber;
@@ -15,6 +14,17 @@ public class MedicineBatch {
     private LocalDateTime createdAt;
 
     public MedicineBatch() {
+    }
+
+    public MedicineBatch(int id, int medicineId, String batchNumber, LocalDate expiryDate, int quantity,
+            BigDecimal importPrice, LocalDateTime createdAt) {
+        this.id = id;
+        this.medicineId = medicineId;
+        this.batchNumber = batchNumber;
+        this.expiryDate = expiryDate;
+        this.quantity = quantity;
+        this.importPrice = importPrice;
+        this.createdAt = createdAt;
     }
 
     public int getId() {

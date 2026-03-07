@@ -15,8 +15,9 @@ public class ImportReceiptDetail {
     public ImportReceiptDetail() {
     }
 
-    public ImportReceiptDetail(int importReceiptId, int medicineId, String batchNumber,
-            LocalDate expiryDate, int quantity, BigDecimal importPrice) {
+    public ImportReceiptDetail(int id, int importReceiptId, int medicineId, String batchNumber, LocalDate expiryDate,
+            int quantity, BigDecimal importPrice) {
+        this.id = id;
         this.importReceiptId = importReceiptId;
         this.medicineId = medicineId;
         this.batchNumber = batchNumber;

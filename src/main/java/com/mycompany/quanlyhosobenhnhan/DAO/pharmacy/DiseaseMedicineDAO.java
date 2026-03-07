@@ -2,13 +2,12 @@ package com.mycompany.quanlyhosobenhnhan.DAO.pharmacy;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
 import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.DiseaseMedicine;
+
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
 public class DiseaseMedicineDAO extends BaseDAO<DiseaseMedicine> {
-
-    private static final String TABLE = "disease_medicines";
 
     @Override
     protected DiseaseMedicine mapResultSet(ResultSet rs) throws SQLException {
@@ -18,43 +17,44 @@ public class DiseaseMedicineDAO extends BaseDAO<DiseaseMedicine> {
         return dm;
     }
 
-    public List<DiseaseMedicine> findByDiseaseName(String diseaseName) throws SQLException {
-        String sql = "SELECT * FROM " + TABLE + " WHERE disease_name = ? ORDER BY medicine_id";
-        return executeQuery(sql, diseaseName);
-    }
-
-    public List<DiseaseMedicine> findByMedicineId(int medicineId) throws SQLException {
-        String sql = "SELECT * FROM " + TABLE + " WHERE medicine_id = ? ORDER BY disease_name";
-        return executeQuery(sql, medicineId);
-    }
-
-    public List<DiseaseMedicine> findAll() throws SQLException {
-        String sql = "SELECT * FROM " + TABLE + " ORDER BY disease_name, medicine_id";
+    public List<DiseaseMedicine> findAll() {
+        String sql = "SELECT * FROM disease_medicines";
         return executeQuery(sql);
     }
 
-    public DiseaseMedicine findByDiseaseAndMedicine(String diseaseName, int medicineId) throws SQLException {
-        String sql = "SELECT * FROM " + TABLE + " WHERE disease_name = ? AND medicine_id = ?";
-        return executeQuerySingle(sql, diseaseName, medicineId);
+    public List<DiseaseMedicine> findByDiseaseName(String diseaseName) {
+        String sql = "SELECT * FROM disease_medicines WHERE disease_name = ?";
+        return executeQuery(sql, diseaseName);
     }
 
-    public void insert(DiseaseMedicine dm) throws SQLException {
-        String sql = "INSERT INTO " + TABLE + " (disease_name, medicine_id) VALUES (?, ?)";
-        executeUpdate(sql, dm.getDiseaseName(), dm.getMedicineId());
+    public List<DiseaseMedicine> findByMedicineId(int medicineId) {
+        String sql = "SELECT * FROM disease_medicines WHERE medicine_id = ?";
+        return executeQuery(sql, medicineId);
     }
 
-    public void delete(String diseaseName, int medicineId) throws SQLException {
-        String sql = "DELETE FROM " + TABLE + " WHERE disease_name = ? AND medicine_id = ?";
-        executeUpdate(sql, diseaseName, medicineId);
+    public DiseaseMedicine findById(int medicineId) {
+        // For composite key tables, this is placeholder
+        return null;
     }
 
-    public void deleteByDiseaseName(String diseaseName) throws SQLException {
-        String sql = "DELETE FROM " + TABLE + " WHERE disease_name = ?";
-        executeUpdate(sql, diseaseName);
+    public Long insert(DiseaseMedicine dm) {
+        String sql = "INSERT INTO disease_medicines (disease_name, medicine_id) VALUES (?, ?)";
+        executeInsertAndReturnId(sql, dm.getDiseaseName(), dm.getMedicineId());
+        return null; // No generated ID for composite keys
     }
 
-    public void deleteByMedicineId(int medicineId) throws SQLException {
-        String sql = "DELETE FROM " + TABLE + " WHERE medicine_id = ?";
-        executeUpdate(sql, medicineId);
+    public boolean update(DiseaseMedicine dm) {
+        // Cannot update composite key
+        return false;
+    }
+
+    public boolean softDelete(int medicineId) {
+        String sql = "DELETE FROM disease_medicines WHERE medicine_id = ?";
+        return executeUpdate(sql, medicineId);
+    }
+
+    public boolean deleteByDiseaseAndMedicine(String diseaseName, int medicineId) {
+        String sql = "DELETE FROM disease_medicines WHERE disease_name = ? AND medicine_id = ?";
+        return executeUpdate(sql, diseaseName, medicineId);
     }
 }

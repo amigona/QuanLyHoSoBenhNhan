@@ -1,15 +1,14 @@
 package com.mycompany.quanlyhosobenhnhan.DAO.billing;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.List;
-
 import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
 import com.mycompany.quanlyhosobenhnhan.Entity.billing.ServiceOrderDetail;
 
-public class ServiceOrderDetailDAO extends BaseDAO<ServiceOrderDetail> {
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.List;
+import java.math.BigDecimal;
 
-    private static final String TABLE = "service_order_details";
+public class ServiceOrderDetailDAO extends BaseDAO<ServiceOrderDetail> {
 
     @Override
     protected ServiceOrderDetail mapResultSet(ResultSet rs) throws SQLException {
@@ -22,39 +21,42 @@ public class ServiceOrderDetailDAO extends BaseDAO<ServiceOrderDetail> {
         return detail;
     }
 
-    public ServiceOrderDetail findById(int id) throws SQLException {
-        String sql = "SELECT * FROM " + TABLE + " WHERE id = ?";
-        return executeQuerySingle(sql, id);
-    }
-
-    public List<ServiceOrderDetail> findByServiceOrderId(int serviceOrderId) throws SQLException {
-        String sql = "SELECT * FROM " + TABLE + " WHERE service_order_id = ? ORDER BY id";
-        return executeQuery(sql, serviceOrderId);
-    }
-
-    public List<ServiceOrderDetail> findAll() throws SQLException {
-        String sql = "SELECT * FROM " + TABLE + " ORDER BY id";
+    public List<ServiceOrderDetail> findAll() {
+        String sql = "SELECT * FROM service_order_details";
         return executeQuery(sql);
     }
 
-    public int insert(ServiceOrderDetail detail) throws SQLException {
-        String sql = "INSERT INTO " + TABLE +
-                " (service_order_id, service_id, price, status) " +
+    public ServiceOrderDetail findById(int id) {
+        String sql = "SELECT * FROM service_order_details WHERE id = ?";
+        return executeQuerySingle(sql, id);
+    }
+
+    public List<ServiceOrderDetail> findByServiceOrderId(int serviceOrderId) {
+        String sql = "SELECT * FROM service_order_details WHERE service_order_id = ?";
+        return executeQuery(sql, serviceOrderId);
+    }
+
+    public List<ServiceOrderDetail> findByServiceId(int serviceId) {
+        String sql = "SELECT * FROM service_order_details WHERE service_id = ?";
+        return executeQuery(sql, serviceId);
+    }
+
+    public Long insert(ServiceOrderDetail detail) {
+        String sql = "INSERT INTO service_order_details (service_order_id, service_id, price, status) " +
                 "VALUES (?, ?, ?, ?)";
-        return Math.toIntExact(executeInsertAndReturnId(sql,
-                detail.getServiceOrderId(),
-                detail.getServiceId(),
-                detail.getPrice(),
-                detail.getStatus()));
+        return executeInsertAndReturnId(sql, detail.getServiceOrderId(), detail.getServiceId(),
+                detail.getPrice(), detail.getStatus());
     }
 
-    public void updateStatus(int id, String status) throws SQLException {
-        String sql = "UPDATE " + TABLE + " SET status = ? WHERE id = ?";
-        executeUpdate(sql, status, id);
+    public boolean update(ServiceOrderDetail detail) {
+        String sql = "UPDATE service_order_details SET service_order_id = ?, service_id = ?, price = ?, status = ? WHERE id = ?";
+        return executeUpdate(sql, detail.getServiceOrderId(), detail.getServiceId(),
+                detail.getPrice(), detail.getStatus(), detail.getId());
     }
 
-    public void delete(int id) throws SQLException {
-        String sql = "DELETE FROM " + TABLE + " WHERE id = ?";
-        executeUpdate(sql, id);
+    public boolean softDelete(int id) {
+        // Service order details table has no soft delete columns, so we do hard delete
+        String sql = "DELETE FROM service_order_details WHERE id = ?";
+        return executeUpdate(sql, id);
     }
 }

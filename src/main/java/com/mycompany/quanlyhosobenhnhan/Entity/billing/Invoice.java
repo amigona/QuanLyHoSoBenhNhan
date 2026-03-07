@@ -1,27 +1,37 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.billing;
 
+import com.mycompany.quanlyhosobenhnhan.enums.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-import com.mycompany.quanlyhosobenhnhan.enums.InvoiceStatus;
-
 public class Invoice {
-
     private int id;
+    private int recordId;
+    private BigDecimal serviceTotal;
+    private BigDecimal medicineTotal;
+    private BigDecimal totalAmount;
+    private PaymentStatus paymentStatus;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private boolean isDeleted;
     private LocalDateTime deletedAt;
 
-    private int recordId;
-
-    private BigDecimal serviceTotal;
-    private BigDecimal medicineTotal;
-    private BigDecimal totalAmount;
-
-    private InvoiceStatus paymentStatus;
-
     public Invoice() {
+    }
+
+    public Invoice(int id, int recordId, BigDecimal serviceTotal, BigDecimal medicineTotal, BigDecimal totalAmount,
+            PaymentStatus paymentStatus, LocalDateTime createdAt, LocalDateTime updatedAt, boolean isDeleted,
+            LocalDateTime deletedAt) {
+        this.id = id;
+        this.recordId = recordId;
+        this.serviceTotal = serviceTotal;
+        this.medicineTotal = medicineTotal;
+        this.totalAmount = totalAmount;
+        this.paymentStatus = paymentStatus;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.isDeleted = isDeleted;
+        this.deletedAt = deletedAt;
     }
 
     public int getId() {
@@ -30,6 +40,46 @@ public class Invoice {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public int getRecordId() {
+        return recordId;
+    }
+
+    public void setRecordId(int recordId) {
+        this.recordId = recordId;
+    }
+
+    public BigDecimal getServiceTotal() {
+        return serviceTotal;
+    }
+
+    public void setServiceTotal(BigDecimal serviceTotal) {
+        this.serviceTotal = serviceTotal;
+    }
+
+    public BigDecimal getMedicineTotal() {
+        return medicineTotal;
+    }
+
+    public void setMedicineTotal(BigDecimal medicineTotal) {
+        this.medicineTotal = medicineTotal;
+    }
+
+    public BigDecimal getTotalAmount() {
+        return totalAmount;
+    }
+
+    public void setTotalAmount(BigDecimal totalAmount) {
+        this.totalAmount = totalAmount;
+    }
+
+    public PaymentStatus getPaymentStatus() {
+        return paymentStatus;
+    }
+
+    public void setPaymentStatus(PaymentStatus paymentStatus) {
+        this.paymentStatus = paymentStatus;
     }
 
     public LocalDateTime getCreatedAt() {
@@ -64,45 +114,19 @@ public class Invoice {
         this.deletedAt = deletedAt;
     }
 
-    // Getter & Setter
-
-    public int getRecordId() {
-        return recordId;
-    }
-
-    public void setRecordId(int recordId) {
-        this.recordId = recordId;
-    }
-
-    public BigDecimal getServiceTotal() {
-        return serviceTotal;
-    }
-
-    public void setServiceTotal(BigDecimal serviceTotal) {
-        this.serviceTotal = serviceTotal;
-    }
-
-    public BigDecimal getMedicineTotal() {
-        return medicineTotal;
-    }
-
-    public void setMedicineTotal(BigDecimal medicineTotal) {
-        this.medicineTotal = medicineTotal;
-    }
-
-    public BigDecimal getTotalAmount() {
-        return totalAmount;
-    }
-
-    public void setTotalAmount(BigDecimal totalAmount) {
-        this.totalAmount = totalAmount;
-    }
-
-    public InvoiceStatus getPaymentStatus() {
-        return paymentStatus;
-    }
-
-    public void setPaymentStatus(InvoiceStatus paymentStatus) {
-        this.paymentStatus = paymentStatus;
+    @Override
+    public String toString() {
+        return "Invoice{" +
+                "id=" + id +
+                ", recordId=" + recordId +
+                ", serviceTotal=" + serviceTotal +
+                ", medicineTotal=" + medicineTotal +
+                ", totalAmount=" + totalAmount +
+                ", paymentStatus='" + paymentStatus + '\'' +
+                ", createdAt=" + createdAt +
+                ", updatedAt=" + updatedAt +
+                ", isDeleted=" + isDeleted +
+                ", deletedAt=" + deletedAt +
+                '}';
     }
 }
