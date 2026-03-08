@@ -1,0 +1,87 @@
+package com.mycompany.quanlyhosobenhnhan.DAO.organization;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.List;
+
+import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
+import com.mycompany.quanlyhosobenhnhan.Entity.organization.Department;
+import com.mycompany.quanlyhosobenhnhan.enums.DepartmentStatus;
+
+public class DepartmentDAO extends BaseDAO<Department> {
+
+    @Override
+    protected Department mapResultSet(ResultSet rs) throws SQLException {
+        Department department = new Department();
+        department.setId(rs.getInt("id"));
+        department.setCode(rs.getString("code"));
+        department.setName(rs.getString("name"));
+        department.setDescription(rs.getString("description"));
+        department.setStatus(DepartmentStatus.fromValue(rs.getInt("status")));
+        department.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+        if (rs.getTimestamp("updated_at") != null) {
+            department.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());
+        }
+        if (rs.getTimestamp("deleted_at") != null) {
+            department.setDeletedAt(rs.getTimestamp("deleted_at").toLocalDateTime());
+        }
+        return department;
+    }
+
+    public boolean insert(Department department) {
+        String sql = """
+                    INSERT INTO departments (code, name, description, status)
+                    VALUES (?, ?, ?, ?)
+                """;
+        return executeUpdate(
+                sql,
+                department.getCode(),
+                department.getName(),
+                department.getDescription(),
+                department.getStatus().getValue());
+    }
+
+    public boolean update(Department department) {
+        String sql = """
+                    UPDATE departments
+                    SET code=?, name=?, description=?, status=?, updated_at=CURRENT_TIMESTAMP
+                    WHERE id=? AND deleted_at IS NULL
+                """;
+        return executeUpdate(
+                sql,
+                department.getCode(),
+                department.getName(),
+                department.getDescription(),
+                department.getStatus().getValue(),
+                department.getId());
+    }
+
+    public boolean deleteById(int id) {
+        return executeUpdate(
+                "UPDATE departments SET deleted_at=CURRENT_TIMESTAMP WHERE id=?",
+                id);
+    }
+
+    public Department findById(int id) {
+        return executeQuerySingle(
+                "SELECT * FROM departments WHERE id=? AND deleted_at IS NULL",
+                id);
+    }
+
+    public Department findByCode(String code) {
+        return executeQuerySingle(
+                "SELECT * FROM departments WHERE code=? AND deleted_at IS NULL",
+                code);
+    }
+
+    public List<Department> findAll() {
+        return executeQuery(
+                "SELECT * FROM departments WHERE deleted_at IS NULL ORDER BY id");
+    }
+
+    public List<Department> findByStatus(DepartmentStatus status) {
+        return executeQuery(
+                "SELECT * FROM departments WHERE status=? AND deleted_at IS NULL ORDER BY id",
+                status.getValue());
+    }
+}
