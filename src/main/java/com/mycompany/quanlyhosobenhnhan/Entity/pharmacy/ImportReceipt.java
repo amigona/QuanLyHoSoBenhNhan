@@ -19,14 +19,6 @@ public class ImportReceipt {
         this.createdAt = createdAt;
     }
 
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
     public int getSupplierId() {
         return supplierId;
     }
@@ -50,4 +42,5 @@ public class ImportReceipt {
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
+
 }

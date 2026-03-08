@@ -16,7 +16,8 @@ CREATE TABLE permissions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     code VARCHAR(100) NOT NULL UNIQUE,
     name VARCHAR(150) NOT NULL,
-    description created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    description TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME,
     deleted_at DATETIME
 );
@@ -31,8 +32,8 @@ CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(100) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    full_name VARCHAR(150),
-    email VARCHAR(150),
+    full_name VARCHAR(150) NOT NULL,
+    email VARCHAR(150) UNIQUE,
     role_id INT NOT NULL,
     status INT DEFAULT 1,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -90,7 +91,7 @@ CREATE TABLE patients (
     id INT AUTO_INCREMENT PRIMARY KEY,
     full_name VARCHAR(150) NOT NULL,
     date_of_birth DATE,
-    gender INT,
+    gender TINYINT,
     email VARCHAR(150),
     address TEXT,
     status INT DEFAULT 1,
@@ -104,7 +105,7 @@ CREATE TABLE appointments (
     patient_id INT NOT NULL,
     doctor_id INT NOT NULL,
     appointment_time DATETIME NOT NULL,
-    status INT NOT NULL,
+    status INT DEFAULT 1,
     reason TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME,
@@ -115,6 +116,7 @@ CREATE TABLE appointments (
 CREATE INDEX idx_appointment_patient ON appointments(patient_id);
 CREATE INDEX idx_appointment_doctor ON appointments(doctor_id);
 CREATE INDEX idx_appointment_time ON appointments(appointment_time);
+CREATE INDEX idx_appointment_doctor_time ON appointments(doctor_id, appointment_time);
 -- =====================================================
 -- MODULE MEDICAL RECORD
 -- =====================================================
@@ -138,6 +140,10 @@ CREATE TABLE medical_record_diagnoses (
     diagnosis TEXT NOT NULL,
     FOREIGN KEY (medical_record_id) REFERENCES medical_records(id)
 );
+CREATE INDEX idx_medical_record_patient ON medical_records(patient_id);
+CREATE INDEX idx_medical_record_doctor ON medical_records(doctor_id);
+CREATE INDEX idx_symptom_record ON medical_record_symptoms(medical_record_id);
+CREATE INDEX idx_diagnosis_record ON medical_record_diagnoses(medical_record_id);
 -- =====================================================
 -- MODULE BILLING
 -- =====================================================
@@ -162,16 +168,18 @@ CREATE TABLE billing_items (
     updated_at DATETIME,
     FOREIGN KEY (billing_record_id) REFERENCES billing_records(id)
 );
-CREATE INDEX idx_billing_record_medical ON billing_records(medical_record_id);
-CREATE INDEX idx_billing_items_record ON billing_items(billing_record_id);
 CREATE TABLE services (
     id INT AUTO_INCREMENT PRIMARY KEY,
     service_name VARCHAR(100) NOT NULL,
     price DECIMAL(10, 2) NOT NULL,
     description TEXT,
+    status INT DEFAULT 1,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME
+    updated_at DATETIME,
+    deleted_at DATETIME
 );
+CREATE INDEX idx_billing_record_medical ON billing_records(medical_record_id);
+CREATE INDEX idx_billing_items_record ON billing_items(billing_record_id);
 -- =====================================================
 -- MODULE MEDICINES
 -- =====================================================
@@ -183,12 +191,23 @@ CREATE TABLE medicines (
     description TEXT,
     status INT DEFAULT 1,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME
+    updated_at DATETIME,
+    deleted_at DATETIME
+);
+CREATE TABLE diseases (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(20) UNIQUE,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME,
+    deleted_at DATETIME
 );
 CREATE TABLE disease_medicines (
-    disease_name VARCHAR(100) NOT NULL,
+    disease_id INT NOT NULL,
     medicine_id INT NOT NULL,
-    PRIMARY KEY (disease_name, medicine_id),
+    PRIMARY KEY (disease_id, medicine_id),
+    FOREIGN KEY (disease_id) REFERENCES diseases(id),
     FOREIGN KEY (medicine_id) REFERENCES medicines(id)
 );
 CREATE TABLE suppliers (
@@ -197,7 +216,8 @@ CREATE TABLE suppliers (
     phone VARCHAR(20),
     address VARCHAR(255),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME
+    updated_at DATETIME,
+    deleted_at DATETIME
 );
 CREATE TABLE import_receipts (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -213,7 +233,7 @@ CREATE TABLE import_receipt_details (
     medicine_id INT NOT NULL,
     batch_number VARCHAR(50) NOT NULL,
     expiry_date DATE NOT NULL,
-    quantity INT NOT NULL,
+    quantity INT NOT NULL CHECK (quantity >= 0),
     import_price DECIMAL(10, 2) NOT NULL,
     FOREIGN KEY (import_receipt_id) REFERENCES import_receipts(id),
     FOREIGN KEY (medicine_id) REFERENCES medicines(id)
@@ -222,12 +242,14 @@ CREATE TABLE medicine_batches (
     id INT AUTO_INCREMENT PRIMARY KEY,
     medicine_id INT NOT NULL,
     batch_number VARCHAR(50) NOT NULL,
+    UNIQUE (medicine_id, batch_number),
     expiry_date DATE NOT NULL,
-    quantity INT NOT NULL,
+    quantity INT NOT NULL CHECK (quantity >= 0),
     reserved_quantity INT DEFAULT 0,
     import_price DECIMAL(10, 2),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (medicine_id) REFERENCES medicines(id)
+    FOREIGN KEY (medicine_id) REFERENCES medicines(id),
+    UNIQUE (medicine_id, batch_number)
 );
 CREATE INDEX idx_batch_medicine ON medicine_batches(medicine_id);
 CREATE TABLE prescriptions (
@@ -243,10 +265,14 @@ CREATE TABLE prescription_details (
     id INT AUTO_INCREMENT PRIMARY KEY,
     prescription_id INT NOT NULL,
     medicine_id INT NOT NULL,
-    quantity INT NOT NULL,
+    quantity INT NOT NULL CHECK (quantity >= 0),
     price DECIMAL(10, 2) NOT NULL,
     dosage VARCHAR(100),
     instruction TEXT,
     FOREIGN KEY (prescription_id) REFERENCES prescriptions(id),
     FOREIGN KEY (medicine_id) REFERENCES medicines(id)
 );
+CREATE INDEX idx_import_detail_receipt ON import_receipt_details(import_receipt_id);
+CREATE INDEX idx_import_detail_medicine ON import_receipt_details(medicine_id);
+CREATE INDEX idx_prescription_detail_prescription ON prescription_details(prescription_id);
+CREATE INDEX idx_prescription_detail_medicine ON prescription_details(medicine_id);

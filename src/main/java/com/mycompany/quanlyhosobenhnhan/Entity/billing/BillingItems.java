@@ -16,12 +16,16 @@ public class BillingItems {
     public BillingItems() {
     }
 
-    public BillingItems(int billingRecordId, int itemType, String itemName, BigDecimal price, int status) {
+    public BillingItems(int id, int billingRecordId, int itemType, String itemName, BigDecimal price, int status,
+            LocalDateTime createdAt, LocalDateTime updatedAt) {
+        this.id = id;
         this.billingRecordId = billingRecordId;
         this.itemType = itemType;
         this.itemName = itemName;
         this.price = price;
         this.status = status;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
     }
 
     public int getId() {

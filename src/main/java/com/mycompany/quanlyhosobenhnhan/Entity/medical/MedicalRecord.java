@@ -11,9 +11,11 @@ public class MedicalRecord {
     public MedicalRecord() {
     }
 
-    public MedicalRecord(int patientId, int doctorId) {
+    public MedicalRecord(int id, int patientId, int doctorId, LocalDateTime createdAt) {
+        this.id = id;
         this.patientId = patientId;
         this.doctorId = doctorId;
+        this.createdAt = createdAt;
     }
 
     public int getId() {

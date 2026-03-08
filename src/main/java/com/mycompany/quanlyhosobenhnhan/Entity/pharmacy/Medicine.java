@@ -2,16 +2,14 @@ package com.mycompany.quanlyhosobenhnhan.Entity.pharmacy;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
 
-public class Medicine {
-    private int id;
+public class Medicine extends BaseEntity {
     private String medicineName;
     private String unit;
     private BigDecimal currentPrice;
     private String description;
     private int status;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 
     public Medicine() {
     }
@@ -22,14 +20,6 @@ public class Medicine {
         this.currentPrice = currentPrice;
         this.description = description;
         this.status = status;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 
     public String getMedicineName() {
@@ -78,6 +68,14 @@ public class Medicine {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
     }
 
     public LocalDateTime getUpdatedAt() {

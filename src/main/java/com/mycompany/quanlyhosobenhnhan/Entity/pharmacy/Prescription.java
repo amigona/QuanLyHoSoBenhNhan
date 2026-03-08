@@ -2,19 +2,24 @@ package com.mycompany.quanlyhosobenhnhan.Entity.pharmacy;
 
 import java.time.LocalDateTime;
 
+import com.mycompany.quanlyhosobenhnhan.enums.PrescriptionStatus;
+
 public class Prescription {
     private int id;
     private int medicalRecordId;
-    private int status;
+    private PrescriptionStatus status;
     private LocalDateTime createdAt;
     private LocalDateTime expiresAt;
 
     public Prescription() {
     }
 
-    public Prescription(int medicalRecordId, int status, LocalDateTime expiresAt) {
+    public Prescription(int id, int medicalRecordId,
+            PrescriptionStatus status, LocalDateTime createdAt, LocalDateTime expiresAt) {
+        this.id = id;
         this.medicalRecordId = medicalRecordId;
         this.status = status;
+        this.createdAt = createdAt;
         this.expiresAt = expiresAt;
     }
 
@@ -34,11 +39,11 @@ public class Prescription {
         this.medicalRecordId = medicalRecordId;
     }
 
-    public int getStatus() {
+    public PrescriptionStatus getStatus() {
         return status;
     }
 
-    public void setStatus(int status) {
+    public void setStatus(PrescriptionStatus status) {
         this.status = status;
     }
 
@@ -57,5 +62,4 @@ public class Prescription {
     public void setExpiresAt(LocalDateTime expiresAt) {
         this.expiresAt = expiresAt;
     }
-
 }

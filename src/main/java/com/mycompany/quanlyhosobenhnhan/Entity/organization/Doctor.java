@@ -1,17 +1,18 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.organization;
 
 import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
+import com.mycompany.quanlyhosobenhnhan.enums.DoctorStatus;
 
 public class Doctor extends BaseEntity {
     private int userId;
     private int specializationId;
     private String licenseNumber;
-    private int status;
+    private DoctorStatus status;
 
     public Doctor() {
     }
 
-    public Doctor(int userId, int specializationId, String licenseNumber, int status) {
+    public Doctor(int userId, int specializationId, String licenseNumber, DoctorStatus status) {
         this.userId = userId;
         this.specializationId = specializationId;
         this.licenseNumber = licenseNumber;
@@ -42,11 +43,11 @@ public class Doctor extends BaseEntity {
         this.licenseNumber = licenseNumber;
     }
 
-    public int getStatus() {
+    public DoctorStatus getStatus() {
         return status;
     }
 
-    public void setStatus(int status) {
+    public void setStatus(DoctorStatus status) {
         this.status = status;
     }
 }

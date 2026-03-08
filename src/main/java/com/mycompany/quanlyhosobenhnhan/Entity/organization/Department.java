@@ -1,7 +1,7 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.organization;
 
-import com.mycompany.quanlyhosabenhnhan.enums.DepartmentStatus;
 import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
+import com.mycompany.quanlyhosobenhnhan.enums.DepartmentStatus;
 
 public class Department extends BaseEntity {
     private String code;

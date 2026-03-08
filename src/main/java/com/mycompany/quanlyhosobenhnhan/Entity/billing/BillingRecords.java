@@ -2,6 +2,7 @@ package com.mycompany.quanlyhosobenhnhan.Entity.billing;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+
 import com.mycompany.quanlyhosobenhnhan.enums.BillingRecordStatus;
 
 public class BillingRecords {
@@ -16,11 +17,15 @@ public class BillingRecords {
     public BillingRecords() {
     }
 
-    public BillingRecords(int medicalRecordId, BigDecimal totalAmount, BigDecimal paidAmount, BillingRecordStatus status) {
+    public BillingRecords(int id, int medicalRecordId, BigDecimal totalAmount, BigDecimal paidAmount,
+            BillingRecordStatus status, LocalDateTime createdAt, LocalDateTime updatedAt) {
+        this.id = id;
         this.medicalRecordId = medicalRecordId;
         this.totalAmount = totalAmount;
         this.paidAmount = paidAmount;
         this.status = status;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
     }
 
     public int getId() {
@@ -78,5 +83,4 @@ public class BillingRecords {
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
-
 }

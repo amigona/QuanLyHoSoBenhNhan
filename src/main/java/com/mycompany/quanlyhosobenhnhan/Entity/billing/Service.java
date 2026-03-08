@@ -3,13 +3,12 @@ package com.mycompany.quanlyhosobenhnhan.Entity.billing;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-public class Service {
-    private int id;
+import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
+
+public class Service extends BaseEntity {
     private String serviceName;
     private BigDecimal price;
     private String description;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 
     public Service() {
     }
@@ -18,14 +17,6 @@ public class Service {
         this.serviceName = serviceName;
         this.price = price;
         this.description = description;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 
     public String getServiceName() {
@@ -50,6 +41,14 @@ public class Service {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
     }
 
     public LocalDateTime getCreatedAt() {

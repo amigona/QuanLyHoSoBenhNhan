@@ -1,14 +1,12 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.pharmacy;
 
 import java.time.LocalDateTime;
+import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
 
-public class Supplier {
-    private int id;
+public class Supplier extends BaseEntity {
     private String supplierName;
     private String phone;
     private String address;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 
     public Supplier() {
     }
@@ -17,14 +15,6 @@ public class Supplier {
         this.supplierName = supplierName;
         this.phone = phone;
         this.address = address;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 
     public String getSupplierName() {
@@ -57,6 +47,14 @@ public class Supplier {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
     }
 
     public LocalDateTime getUpdatedAt() {
