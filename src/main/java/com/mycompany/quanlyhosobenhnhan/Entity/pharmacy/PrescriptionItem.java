@@ -81,16 +81,4 @@ public class PrescriptionItem {
         this.instruction = instruction;
     }
 
-    @Override
-    public String toString() {
-        return "PrescriptionItem{" +
-                "id=" + id +
-                ", prescriptionId=" + prescriptionId +
-                ", medicineId=" + medicineId +
-                ", quantity=" + quantity +
-                ", price=" + price +
-                ", dosage='" + dosage + '\'' +
-                ", instruction='" + instruction + '\'' +
-                '}';
-    }
 }

@@ -10,22 +10,14 @@ public class Service {
     private String description;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    private boolean isDeleted;
-    private LocalDateTime deletedAt;
 
     public Service() {
     }
 
-    public Service(int id, String serviceName, BigDecimal price, String description, LocalDateTime createdAt,
-            LocalDateTime updatedAt, boolean isDeleted, LocalDateTime deletedAt) {
-        this.id = id;
+    public Service(String serviceName, BigDecimal price, String description) {
         this.serviceName = serviceName;
         this.price = price;
         this.description = description;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.isDeleted = isDeleted;
-        this.deletedAt = deletedAt;
     }
 
     public int getId() {
@@ -74,35 +66,5 @@ public class Service {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
-    }
-
-    public boolean isDeleted() {
-        return isDeleted;
-    }
-
-    public void setIsDeleted(boolean isDeleted) {
-        this.isDeleted = isDeleted;
-    }
-
-    public LocalDateTime getDeletedAt() {
-        return deletedAt;
-    }
-
-    public void setDeletedAt(LocalDateTime deletedAt) {
-        this.deletedAt = deletedAt;
-    }
-
-    @Override
-    public String toString() {
-        return "Service{" +
-                "id=" + id +
-                ", serviceName='" + serviceName + '\'' +
-                ", price=" + price +
-                ", description='" + description + '\'' +
-                ", createdAt=" + createdAt +
-                ", updatedAt=" + updatedAt +
-                ", isDeleted=" + isDeleted +
-                ", deletedAt=" + deletedAt +
-                '}';
     }
 }

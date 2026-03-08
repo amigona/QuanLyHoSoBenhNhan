@@ -1,85 +1,53 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.organization;
 
-import java.time.LocalDateTime;
+import com.mycompany.quanlyhosabenhnhan.enums.DepartmentStatus;
+import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
 
-public class Department {
-    private int id;
-    private String departmentName;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
-    private boolean isDeleted;
-    private LocalDateTime deletedAt;
+public class Department extends BaseEntity {
+    private String code;
+    private String name;
+    private String description;
+    private DepartmentStatus status;
 
     public Department() {
     }
 
-    public Department(int id, String departmentName, LocalDateTime createdAt, LocalDateTime updatedAt,
-            boolean isDeleted, LocalDateTime deletedAt) {
-        this.id = id;
-        this.departmentName = departmentName;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.isDeleted = isDeleted;
-        this.deletedAt = deletedAt;
+    public Department(String code, String name, String description, DepartmentStatus status) {
+        this.code = code;
+        this.name = name;
+        this.description = description;
+        this.status = status;
     }
 
-    public int getId() {
-        return id;
+    public String getCode() {
+        return code;
     }
 
-    public void setId(int id) {
-        this.id = id;
+    public void setCode(String code) {
+        this.code = code;
     }
 
-    public String getDepartmentName() {
-        return departmentName;
+    public String getName() {
+        return name;
     }
 
-    public void setDepartmentName(String departmentName) {
-        this.departmentName = departmentName;
+    public void setName(String name) {
+        this.name = name;
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
+    public String getDescription() {
+        return description;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
+    public void setDescription(String description) {
+        this.description = description;
     }
 
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
+    public DepartmentStatus getStatus() {
+        return status;
     }
 
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public boolean isDeleted() {
-        return isDeleted;
-    }
-
-    public void setIsDeleted(boolean isDeleted) {
-        this.isDeleted = isDeleted;
-    }
-
-    public LocalDateTime getDeletedAt() {
-        return deletedAt;
-    }
-
-    public void setDeletedAt(LocalDateTime deletedAt) {
-        this.deletedAt = deletedAt;
-    }
-
-    @Override
-    public String toString() {
-        return "Department{" +
-                "id=" + id +
-                ", departmentName='" + departmentName + '\'' +
-                ", createdAt=" + createdAt +
-                ", updatedAt=" + updatedAt +
-                ", isDeleted=" + isDeleted +
-                ", deletedAt=" + deletedAt +
-                '}';
+    public void setStatus(DepartmentStatus status) {
+        this.status = status;
     }
 }

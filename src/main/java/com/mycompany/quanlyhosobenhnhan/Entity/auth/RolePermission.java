@@ -27,12 +27,4 @@ public class RolePermission {
     public void setPermissionId(int permissionId) {
         this.permissionId = permissionId;
     }
-
-    @Override
-    public String toString() {
-        return "RolePermission{" +
-                "roleId=" + roleId +
-                ", permissionId=" + permissionId +
-                '}';
-    }
 }

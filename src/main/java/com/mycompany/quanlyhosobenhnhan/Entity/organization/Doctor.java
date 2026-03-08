@@ -1,33 +1,37 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.organization;
 
-public class Doctor {
-    private int id;
-    private int departmentId;
+import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
+
+public class Doctor extends BaseEntity {
+    private int userId;
+    private int specializationId;
     private String licenseNumber;
+    private int status;
 
     public Doctor() {
     }
 
-    public Doctor(int id, int departmentId, String licenseNumber) {
-        this.id = id;
-        this.departmentId = departmentId;
+    public Doctor(int userId, int specializationId, String licenseNumber, int status) {
+        this.userId = userId;
+        this.specializationId = specializationId;
         this.licenseNumber = licenseNumber;
+        this.status = status;
     }
 
-    public int getId() {
-        return id;
+    public int getUserId() {
+        return userId;
     }
 
-    public void setId(int id) {
-        this.id = id;
+    public void setUserId(int userId) {
+        this.userId = userId;
     }
 
-    public int getDepartmentId() {
-        return departmentId;
+    public int getSpecializationId() {
+        return specializationId;
     }
 
-    public void setDepartmentId(int departmentId) {
-        this.departmentId = departmentId;
+    public void setSpecializationId(int specializationId) {
+        this.specializationId = specializationId;
     }
 
     public String getLicenseNumber() {
@@ -38,12 +42,11 @@ public class Doctor {
         this.licenseNumber = licenseNumber;
     }
 
-    @Override
-    public String toString() {
-        return "Doctor{" +
-                "id=" + id +
-                ", departmentId=" + departmentId +
-                ", licenseNumber='" + licenseNumber + '\'' +
-                '}';
+    public int getStatus() {
+        return status;
+    }
+
+    public void setStatus(int status) {
+        this.status = status;
     }
 }

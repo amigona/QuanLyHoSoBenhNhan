@@ -1,47 +1,29 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.patient;
 
-import com.mycompany.quanlyhosobenhnhan.enums.*;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
-public class Patient {
-    private int id;
+import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
+import com.mycompany.quanlyhosobenhnhan.enums.PatientStatus;
+
+public class Patient extends BaseEntity {
     private String fullName;
-    private String gender;
     private LocalDate dateOfBirth;
-    private String phone;
+    private int gender;
+    private String email;
     private String address;
     private PatientStatus status;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
-    private boolean isDeleted;
-    private LocalDateTime deletedAt;
 
     public Patient() {
     }
 
-    public Patient(int id, String fullName, String gender, LocalDate dateOfBirth, String phone, String address,
-            PatientStatus status, LocalDateTime createdAt, LocalDateTime updatedAt, boolean isDeleted,
-            LocalDateTime deletedAt) {
-        this.id = id;
+    public Patient(String fullName, LocalDate dateOfBirth, int gender, String email, String address,
+            PatientStatus status) {
         this.fullName = fullName;
-        this.gender = gender;
         this.dateOfBirth = dateOfBirth;
-        this.phone = phone;
+        this.gender = gender;
+        this.email = email;
         this.address = address;
         this.status = status;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.isDeleted = isDeleted;
-        this.deletedAt = deletedAt;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 
     public String getFullName() {
@@ -52,14 +34,6 @@ public class Patient {
         this.fullName = fullName;
     }
 
-    public String getGender() {
-        return gender;
-    }
-
-    public void setGender(String gender) {
-        this.gender = gender;
-    }
-
     public LocalDate getDateOfBirth() {
         return dateOfBirth;
     }
@@ -68,12 +42,20 @@ public class Patient {
         this.dateOfBirth = dateOfBirth;
     }
 
-    public String getPhone() {
-        return phone;
+    public int getGender() {
+        return gender;
     }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
+    public void setGender(int gender) {
+        this.gender = gender;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getAddress() {
@@ -90,54 +72,5 @@ public class Patient {
 
     public void setStatus(PatientStatus status) {
         this.status = status;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public boolean isDeleted() {
-        return isDeleted;
-    }
-
-    public void setIsDeleted(boolean isDeleted) {
-        this.isDeleted = isDeleted;
-    }
-
-    public LocalDateTime getDeletedAt() {
-        return deletedAt;
-    }
-
-    public void setDeletedAt(LocalDateTime deletedAt) {
-        this.deletedAt = deletedAt;
-    }
-
-    @Override
-    public String toString() {
-        return "Patient{" +
-                "id=" + id +
-                ", fullName='" + fullName + '\'' +
-                ", gender='" + gender + '\'' +
-                ", dateOfBirth=" + dateOfBirth +
-                ", phone='" + phone + '\'' +
-                ", address='" + address + '\'' +
-                ", status=" + status +
-                ", createdAt=" + createdAt +
-                ", updatedAt=" + updatedAt +
-                ", isDeleted=" + isDeleted +
-                ", deletedAt=" + deletedAt +
-                '}';
     }
 }

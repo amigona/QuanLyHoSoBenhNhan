@@ -27,12 +27,4 @@ public class DiseaseMedicine {
     public void setMedicineId(int medicineId) {
         this.medicineId = medicineId;
     }
-
-    @Override
-    public String toString() {
-        return "DiseaseMedicine{" +
-                "diseaseName='" + diseaseName + '\'' +
-                ", medicineId=" + medicineId +
-                '}';
-    }
 }

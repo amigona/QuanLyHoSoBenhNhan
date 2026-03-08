@@ -10,21 +10,21 @@ public class MedicineBatch {
     private String batchNumber;
     private LocalDate expiryDate;
     private int quantity;
+    private int reservedQuantity;
     private BigDecimal importPrice;
     private LocalDateTime createdAt;
 
     public MedicineBatch() {
     }
 
-    public MedicineBatch(int id, int medicineId, String batchNumber, LocalDate expiryDate, int quantity,
-            BigDecimal importPrice, LocalDateTime createdAt) {
-        this.id = id;
+    public MedicineBatch(int medicineId, String batchNumber, LocalDate expiryDate, int quantity, int reservedQuantity,
+            BigDecimal importPrice) {
         this.medicineId = medicineId;
         this.batchNumber = batchNumber;
         this.expiryDate = expiryDate;
         this.quantity = quantity;
+        this.reservedQuantity = reservedQuantity;
         this.importPrice = importPrice;
-        this.createdAt = createdAt;
     }
 
     public int getId() {
@@ -67,6 +67,14 @@ public class MedicineBatch {
         this.quantity = quantity;
     }
 
+    public int getReservedQuantity() {
+        return reservedQuantity;
+    }
+
+    public void setReservedQuantity(int reservedQuantity) {
+        this.reservedQuantity = reservedQuantity;
+    }
+
     public BigDecimal getImportPrice() {
         return importPrice;
     }
@@ -81,18 +89,5 @@ public class MedicineBatch {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
-    }
-
-    @Override
-    public String toString() {
-        return "MedicineBatch{" +
-                "id=" + id +
-                ", medicineId=" + medicineId +
-                ", batchNumber='" + batchNumber + '\'' +
-                ", expiryDate=" + expiryDate +
-                ", quantity=" + quantity +
-                ", importPrice=" + importPrice +
-                ", createdAt=" + createdAt +
-                '}';
     }
 }

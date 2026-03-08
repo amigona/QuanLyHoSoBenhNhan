@@ -1,85 +1,42 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.auth;
 
-import java.time.LocalDateTime;
+import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
 
-public class Role {
-    private int id;
-    private String roleName;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
-    private boolean isDeleted;
-    private LocalDateTime deletedAt;
+public class Role extends BaseEntity {
+    private String code;
+    private String name;
+    private String description;
 
     public Role() {
     }
 
-    public Role(int id, String roleName, LocalDateTime createdAt, LocalDateTime updatedAt, boolean isDeleted,
-            LocalDateTime deletedAt) {
-        this.id = id;
-        this.roleName = roleName;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.isDeleted = isDeleted;
-        this.deletedAt = deletedAt;
+    public Role(String code, String name, String description) {
+        this.code = code;
+        this.name = name;
+        this.description = description;
     }
 
-    public int getId() {
-        return id;
+    public String getCode() {
+        return code;
     }
 
-    public void setId(int id) {
-        this.id = id;
+    public void setCode(String code) {
+        this.code = code;
     }
 
-    public String getRoleName() {
-        return roleName;
+    public String getName() {
+        return name;
     }
 
-    public void setRoleName(String roleName) {
-        this.roleName = roleName;
+    public void setName(String name) {
+        this.name = name;
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
+    public String getDescription() {
+        return description;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public boolean isDeleted() {
-        return isDeleted;
-    }
-
-    public void setIsDeleted(boolean isDeleted) {
-        this.isDeleted = isDeleted;
-    }
-
-    public LocalDateTime getDeletedAt() {
-        return deletedAt;
-    }
-
-    public void setDeletedAt(LocalDateTime deletedAt) {
-        this.deletedAt = deletedAt;
-    }
-
-    @Override
-    public String toString() {
-        return "Role{" +
-                "id=" + id +
-                ", roleName='" + roleName + '\'' +
-                ", createdAt=" + createdAt +
-                ", updatedAt=" + updatedAt +
-                ", isDeleted=" + isDeleted +
-                ", deletedAt=" + deletedAt +
-                '}';
+    public void setDescription(String description) {
+        this.description = description;
     }
 }

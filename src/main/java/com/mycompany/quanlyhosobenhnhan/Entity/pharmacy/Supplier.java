@@ -9,22 +9,14 @@ public class Supplier {
     private String address;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    private boolean isDeleted;
-    private LocalDateTime deletedAt;
 
     public Supplier() {
     }
 
-    public Supplier(int id, String supplierName, String phone, String address, LocalDateTime createdAt,
-            LocalDateTime updatedAt, boolean isDeleted, LocalDateTime deletedAt) {
-        this.id = id;
+    public Supplier(String supplierName, String phone, String address) {
         this.supplierName = supplierName;
         this.phone = phone;
         this.address = address;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-        this.isDeleted = isDeleted;
-        this.deletedAt = deletedAt;
     }
 
     public int getId() {
@@ -73,35 +65,5 @@ public class Supplier {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
-    }
-
-    public boolean isDeleted() {
-        return isDeleted;
-    }
-
-    public void setIsDeleted(boolean isDeleted) {
-        this.isDeleted = isDeleted;
-    }
-
-    public LocalDateTime getDeletedAt() {
-        return deletedAt;
-    }
-
-    public void setDeletedAt(LocalDateTime deletedAt) {
-        this.deletedAt = deletedAt;
-    }
-
-    @Override
-    public String toString() {
-        return "Supplier{" +
-                "id=" + id +
-                ", supplierName='" + supplierName + '\'' +
-                ", phone='" + phone + '\'' +
-                ", address='" + address + '\'' +
-                ", createdAt=" + createdAt +
-                ", updatedAt=" + updatedAt +
-                ", isDeleted=" + isDeleted +
-                ", deletedAt=" + deletedAt +
-                '}';
     }
 }

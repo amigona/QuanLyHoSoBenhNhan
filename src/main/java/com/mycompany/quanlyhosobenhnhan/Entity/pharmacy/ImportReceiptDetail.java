@@ -81,17 +81,4 @@ public class ImportReceiptDetail {
     public void setImportPrice(BigDecimal importPrice) {
         this.importPrice = importPrice;
     }
-
-    @Override
-    public String toString() {
-        return "ImportReceiptDetail{" +
-                "id=" + id +
-                ", importReceiptId=" + importReceiptId +
-                ", medicineId=" + medicineId +
-                ", batchNumber='" + batchNumber + '\'' +
-                ", expiryDate=" + expiryDate +
-                ", quantity=" + quantity +
-                ", importPrice=" + importPrice +
-                '}';
-    }
 }

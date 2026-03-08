@@ -1,38 +1,42 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.auth;
 
-public class Permission {
-    private int id;
-    private String permissionName;
+import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
+
+public class Permission extends BaseEntity {
+    private String code;
+    private String name;
+    private String description;
 
     public Permission() {
     }
 
-    public Permission(int id, String permissionName) {
-        this.id = id;
-        this.permissionName = permissionName;
+    public Permission(String code, String name, String description) {
+        this.code = code;
+        this.name = name;
+        this.description = description;
     }
 
-    public int getId() {
-        return id;
+    public String getCode() {
+        return code;
     }
 
-    public void setId(int id) {
-        this.id = id;
+    public void setCode(String code) {
+        this.code = code;
     }
 
-    public String getPermissionName() {
-        return permissionName;
+    public String getName() {
+        return name;
     }
 
-    public void setPermissionName(String permissionName) {
-        this.permissionName = permissionName;
+    public void setName(String name) {
+        this.name = name;
     }
 
-    @Override
-    public String toString() {
-        return "Permission{" +
-                "id=" + id +
-                ", permissionName='" + permissionName + '\'' +
-                '}';
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 }

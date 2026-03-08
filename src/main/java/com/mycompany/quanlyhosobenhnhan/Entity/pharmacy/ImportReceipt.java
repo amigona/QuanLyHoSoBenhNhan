@@ -50,14 +50,4 @@ public class ImportReceipt {
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
-
-    @Override
-    public String toString() {
-        return "ImportReceipt{" +
-                "id=" + id +
-                ", supplierId=" + supplierId +
-                ", importDate=" + importDate +
-                ", createdAt=" + createdAt +
-                '}';
-    }
 }

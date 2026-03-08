@@ -1,15 +1,24 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.medical;
 
 public class MedicalRecordSymptom {
+    private int id;
     private int medicalRecordId;
-    private int symptomId;
+    private String symptom;
 
     public MedicalRecordSymptom() {
     }
 
-    public MedicalRecordSymptom(int medicalRecordId, int symptomId) {
+    public MedicalRecordSymptom(int medicalRecordId, String symptom) {
         this.medicalRecordId = medicalRecordId;
-        this.symptomId = symptomId;
+        this.symptom = symptom;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public int getMedicalRecordId() {
@@ -20,19 +29,11 @@ public class MedicalRecordSymptom {
         this.medicalRecordId = medicalRecordId;
     }
 
-    public int getSymptomId() {
-        return symptomId;
+    public String getSymptom() {
+        return symptom;
     }
 
-    public void setSymptomId(int symptomId) {
-        this.symptomId = symptomId;
-    }
-
-    @Override
-    public String toString() {
-        return "MedicalRecordSymptom{" +
-                "medicalRecordId=" + medicalRecordId +
-                ", symptomId=" + symptomId +
-                '}';
+    public void setSymptom(String symptom) {
+        this.symptom = symptom;
     }
 }
