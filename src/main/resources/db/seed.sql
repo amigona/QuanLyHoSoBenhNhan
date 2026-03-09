@@ -617,15 +617,20 @@ VALUES (
 -- MODULE MEDICAL RECORD
 -- =====================================================
 -- Medical Records
-INSERT INTO medical_records (patient_id, doctor_id, created_at)
-VALUES (1, 1, '2024-12-15 09:30:00'),
-    (2, 2, '2024-12-16 10:30:00'),
-    (1, 1, '2024-12-20 09:15:00'),
-    (2, 2, '2024-12-20 10:15:00'),
-    (3, 3, '2024-12-20 14:30:00'),
-    (4, 1, '2024-12-21 09:30:00'),
-    (5, 2, '2024-12-21 10:45:00'),
-    (6, 3, '2024-12-21 15:30:00');
+INSERT INTO medical_records (
+        appointment_id,
+        patient_id,
+        doctor_id,
+        created_at
+    )
+VALUES (7, 1, 1, '2024-12-15 09:30:00'),
+    (8, 2, 2, '2024-12-16 10:30:00'),
+    (1, 1, 1, '2024-12-20 09:15:00'),
+    (2, 2, 2, '2024-12-20 10:15:00'),
+    (3, 3, 3, '2024-12-20 14:30:00'),
+    (4, 4, 1, '2024-12-21 09:30:00'),
+    (5, 5, 2, '2024-12-21 10:45:00'),
+    (6, 6, 3, '2024-12-21 15:30:00');
 -- Medical Record Symptoms
 INSERT INTO medical_record_symptoms (medical_record_id, symptom)
 VALUES (1, 'Đau bụng vùng thượng vị'),
@@ -723,26 +728,27 @@ VALUES (1, 350000, 350000, 1, '2024-12-15 10:00:00'),
     (8, 550000, 0, 0, '2024-12-21 16:30:00');
 -- Billing Items
 INSERT INTO billing_items (
+        service_id,
         billing_record_id,
         item_type,
         item_name,
         price,
         status
     )
-VALUES (1, 1, 'Khám chuyên khoa', 100000, 1),
-    (1, 3, 'Xét nghiệm máu', 150000, 1),
-    (1, 4, 'Xét nghiệm sinh hóa', 100000, 1),
-    (2, 1, 'Khám chuyên khoa', 100000, 1),
-    (2, 6, 'Siêu âm tim', 300000, 0),
-    (2, 7, 'Điện tâm đồ (ECG)', 50000, 1),
-    (3, 1, 'Khám chuyên khoa', 100000, 1),
-    (3, 3, 'Xét nghiệm máu', 150000, 1),
-    (3, 8, 'Chụp X-quang ngực', 200000, 0),
-    (3, 11, 'Pha thuốc', 20000, 0),
-    (3, 12, 'Băng bó', 50000, 0),
-    (4, 1, 'Khám chuyên khoa', 100000, 1),
-    (4, 5, 'Siêu âm bụng', 250000, 1),
-    (4, 9, 'Nội soi dạ dày', 400000, 0);
+VALUES (1, 1, 1, 'Khám chuyên khoa', 100000, 1),
+    (3, 1, 3, 'Xét nghiệm máu', 150000, 1),
+    (4, 1, 4, 'Xét nghiệm sinh hóa', 100000, 1),
+    (1, 2, 1, 'Khám chuyên khoa', 100000, 1),
+    (6, 2, 6, 'Siêu âm tim', 300000, 0),
+    (7, 2, 7, 'Điện tâm đồ (ECG)', 50000, 1),
+    (1, 3, 1, 'Khám chuyên khoa', 100000, 1),
+    (3, 3, 3, 'Xét nghiệm máu', 150000, 1),
+    (8, 3, 8, 'Chụp X-quang ngực', 200000, 0),
+    (11, 3, 11, 'Pha thuốc', 20000, 0),
+    (12, 3, 12, 'Băng bó', 50000, 0),
+    (1, 4, 1, 'Khám chuyên khoa', 100000, 1),
+    (5, 4, 5, 'Siêu âm bụng', 250000, 1),
+    (9, 4, 9, 'Nội soi dạ dày', 400000, 0);
 -- =====================================================
 -- MODULE PHARMACY
 -- =====================================================

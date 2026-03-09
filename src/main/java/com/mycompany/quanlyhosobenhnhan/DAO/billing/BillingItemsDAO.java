@@ -14,6 +14,7 @@ public class BillingItemsDAO extends BaseDAO<BillingItems> {
     protected BillingItems mapResultSet(ResultSet rs) throws SQLException {
         BillingItems item = new BillingItems();
         item.setId(rs.getInt("id"));
+        item.setServiceId(rs.getInt("service_id")); // int theo schema (NOT NULL)
         item.setBillingRecordId(rs.getInt("billing_record_id"));
         item.setItemType(rs.getInt("item_type"));
         item.setItemName(rs.getString("item_name"));
@@ -28,11 +29,12 @@ public class BillingItemsDAO extends BaseDAO<BillingItems> {
 
     public Long insertAndReturnId(BillingItems item) {
         String sql = """
-                    INSERT INTO billing_items (billing_record_id, item_type, item_name, price, status)
-                    VALUES (?, ?, ?, ?, ?)
+                    INSERT INTO billing_items (service_id, billing_record_id, item_type, item_name, price, status)
+                    VALUES (?, ?, ?, ?, ?, ?)
                 """;
         return executeInsertAndReturnId(
                 sql,
+                item.getServiceId(),
                 item.getBillingRecordId(),
                 item.getItemType(),
                 item.getItemName(),
@@ -42,11 +44,12 @@ public class BillingItemsDAO extends BaseDAO<BillingItems> {
 
     public boolean insert(BillingItems item) {
         String sql = """
-                    INSERT INTO billing_items (billing_record_id, item_type, item_name, price, status)
-                    VALUES (?, ?, ?, ?, ?)
+                    INSERT INTO billing_items (service_id, billing_record_id, item_type, item_name, price, status)
+                    VALUES (?, ?, ?, ?, ?, ?)
                 """;
         return executeUpdate(
                 sql,
+                item.getServiceId(),
                 item.getBillingRecordId(),
                 item.getItemType(),
                 item.getItemName(),
@@ -57,11 +60,12 @@ public class BillingItemsDAO extends BaseDAO<BillingItems> {
     public boolean update(BillingItems item) {
         String sql = """
                     UPDATE billing_items
-                    SET item_type=?, item_name=?, price=?, status=?, updated_at=CURRENT_TIMESTAMP
+                    SET service_id=?, item_type=?, item_name=?, price=?, status=?, updated_at=CURRENT_TIMESTAMP
                     WHERE id=?
                 """;
         return executeUpdate(
                 sql,
+                item.getServiceId(),
                 item.getItemType(),
                 item.getItemName(),
                 item.getPrice(),

@@ -16,6 +16,7 @@ public class ServiceDAO extends BaseDAO<Service> {
         service.setServiceName(rs.getString("service_name"));
         service.setPrice(rs.getBigDecimal("price"));
         service.setDescription(rs.getString("description"));
+        service.setStatus(rs.getInt("status")); // Thêm theo schema
         service.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
         if (rs.getTimestamp("updated_at") != null) {
             service.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());
@@ -28,57 +29,52 @@ public class ServiceDAO extends BaseDAO<Service> {
 
     public boolean insert(Service service) {
         String sql = """
-            INSERT INTO services (service_name, price, description, status)
-            VALUES (?, ?, ?, 1)
-        """;
+                    INSERT INTO services (service_name, price, description, status)
+                    VALUES (?, ?, ?, ?)
+                """;
         return executeUpdate(
-            sql,
-            service.getServiceName(),
-            service.getPrice(),
-            service.getDescription()
-        );
+                sql,
+                service.getServiceName(),
+                service.getPrice(),
+                service.getDescription(),
+                service.getStatus());
     }
 
     public boolean update(Service service) {
         String sql = """
-            UPDATE services
-            SET service_name=?, price=?, description=?, updated_at=CURRENT_TIMESTAMP
-            WHERE id=? AND deleted_at IS NULL
-        """;
+                    UPDATE services
+                    SET service_name=?, price=?, description=?, status=?, updated_at=CURRENT_TIMESTAMP
+                    WHERE id=? AND deleted_at IS NULL
+                """;
         return executeUpdate(
-            sql,
-            service.getServiceName(),
-            service.getPrice(),
-            service.getDescription(),
-            service.getId()
-        );
+                sql,
+                service.getServiceName(),
+                service.getPrice(),
+                service.getDescription(),
+                service.getStatus(),
+                service.getId());
     }
 
     public boolean deleteById(int id) {
         return executeUpdate(
-            "UPDATE services SET deleted_at=CURRENT_TIMESTAMP WHERE id=?",
-            id
-        );
+                "UPDATE services SET deleted_at=CURRENT_TIMESTAMP WHERE id=?",
+                id);
     }
 
     public Service findById(int id) {
         return executeQuerySingle(
-            "SELECT * FROM services WHERE id=? AND deleted_at IS NULL",
-            id
-        );
+                "SELECT * FROM services WHERE id=? AND deleted_at IS NULL",
+                id);
     }
 
     public Service findByServiceName(String serviceName) {
         return executeQuerySingle(
-            "SELECT * FROM services WHERE service_name=? AND deleted_at IS NULL",
-            serviceName
-        );
+                "SELECT * FROM services WHERE service_name=? AND deleted_at IS NULL",
+                serviceName);
     }
 
     public List<Service> findAll() {
         return executeQuery(
-            "SELECT * FROM services WHERE deleted_at IS NULL ORDER BY service_name"
-        );
+                "SELECT * FROM services WHERE deleted_at IS NULL ORDER BY service_name");
     }
 }
-

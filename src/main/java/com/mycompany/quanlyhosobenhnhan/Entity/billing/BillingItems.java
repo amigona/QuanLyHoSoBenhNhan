@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 
 public class BillingItems {
     private int id;
+    private int serviceId; // int theo schema (NOT NULL)
     private int billingRecordId;
     private int itemType;
     private String itemName;
@@ -16,9 +17,11 @@ public class BillingItems {
     public BillingItems() {
     }
 
-    public BillingItems(int id, int billingRecordId, int itemType, String itemName, BigDecimal price, int status,
+    public BillingItems(int id, int serviceId, int billingRecordId, int itemType, String itemName, BigDecimal price,
+            int status,
             LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
+        this.serviceId = serviceId;
         this.billingRecordId = billingRecordId;
         this.itemType = itemType;
         this.itemName = itemName;
@@ -34,6 +37,14 @@ public class BillingItems {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public int getServiceId() {
+        return serviceId;
+    }
+
+    public void setServiceId(int serviceId) {
+        this.serviceId = serviceId;
     }
 
     public int getBillingRecordId() {

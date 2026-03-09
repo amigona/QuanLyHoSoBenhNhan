@@ -9,14 +9,16 @@ public class Service extends BaseEntity {
     private String serviceName;
     private BigDecimal price;
     private String description;
+    private int status; // Thêm theo schema
 
     public Service() {
     }
 
-    public Service(String serviceName, BigDecimal price, String description) {
+    public Service(String serviceName, BigDecimal price, String description, int status) {
         this.serviceName = serviceName;
         this.price = price;
         this.description = description;
+        this.status = status;
     }
 
     public String getServiceName() {
@@ -41,6 +43,14 @@ public class Service extends BaseEntity {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public int getStatus() {
+        return status;
+    }
+
+    public void setStatus(int status) {
+        this.status = status;
     }
 
     public LocalDateTime getDeletedAt() {
