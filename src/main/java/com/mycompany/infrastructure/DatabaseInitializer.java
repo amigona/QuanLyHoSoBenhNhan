@@ -12,8 +12,9 @@ import com.mycompany.quanlyhosobenhnhan.util.DBConnection;
 public class DatabaseInitializer {
 
     public static void init() {
-        executeSqlFile("db/schema.sql", false); // schema không rollback toàn bộ
-        executeSqlFile("db/seed.sql", true); // seed cần transaction
+        resetDatabase();
+        executeSqlFile("db/schema.sql", false);
+        executeSqlFile("db/seed.sql", true);
     }
 
     private static void executeSqlFile(String resourcePath, boolean useTransaction) {
@@ -70,6 +71,22 @@ public class DatabaseInitializer {
 
         } catch (Exception e) {
             throw new RuntimeException("Lỗi khi thực thi file SQL: " + resourcePath, e);
+        }
+    }
+
+    private static void resetDatabase() {
+        try (
+                Connection conn = DBConnection.getConnection();
+                Statement stmt = conn.createStatement()) {
+
+            stmt.execute("DROP DATABASE IF EXISTS quanlyhosobenhnhan");
+            stmt.execute("CREATE DATABASE quanlyhosobenhnhan");
+            stmt.execute("USE quanlyhosobenhnhan");
+
+            System.out.println("Database đã được reset");
+
+        } catch (Exception e) {
+            throw new RuntimeException("Không thể reset database", e);
         }
     }
 }
