@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.sql.Statement;
 
 import com.mycompany.quanlyhosobenhnhan.util.DBConnection;
@@ -87,6 +88,17 @@ public class DatabaseInitializer {
 
         } catch (Exception e) {
             throw new RuntimeException("Không thể reset database", e);
+        }
+    }
+
+    public static void main(String[] args) {
+        DatabaseInitializer.init();
+        try {
+            System.out.println(DBConnection.getConnection());
+            System.out.println("Kết nối DB thành công");
+
+        } catch (SQLException e) {
+            System.out.println(e);
         }
     }
 }

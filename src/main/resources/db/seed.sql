@@ -252,8 +252,7 @@ VALUES (5, 21),
     (5, 25),
     (5, 26),
     (5, 29);
--- Users (password: 123456 for all - in production use proper hashing)
--- Using bcrypt hash for '123456'
+-- Users
 INSERT INTO users (
         username,
         password_hash,
@@ -264,7 +263,8 @@ INSERT INTO users (
     )
 VALUES (
         'admin',
-        '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+        '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9',
+        -- (password: admin123)
         'Nguyễn Văn A',
         'admin@hospital.com',
         1,
@@ -272,7 +272,8 @@ VALUES (
     ),
     (
         'doctor1',
-        '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+        '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8',
+        -- (password: password)
         'Trần Thị B',
         'doctor1@hospital.com',
         2,
@@ -280,7 +281,8 @@ VALUES (
     ),
     (
         'doctor2',
-        '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+        '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4',
+        -- (password: 123)
         'Lê Văn C',
         'doctor2@hospital.com',
         2,
@@ -288,7 +290,8 @@ VALUES (
     ),
     (
         'doctor3',
-        '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+        'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3',
+        -- (password: 123456789)
         'Phạm Thị D',
         'doctor3@hospital.com',
         2,
@@ -296,7 +299,8 @@ VALUES (
     ),
     (
         'nurse1',
-        '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+        '6dcd4ce23d88e2ee9568ba546c007c63d9131c1b',
+        -- (password: hello)
         'Ngô Văn E',
         'nurse1@hospital.com',
         3,
@@ -304,7 +308,8 @@ VALUES (
     ),
     (
         'receptionist1',
-        '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+        '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
+        -- (password: test)
         'Vũ Thị F',
         'receptionist1@hospital.com',
         4,
@@ -312,7 +317,8 @@ VALUES (
     ),
     (
         'pharmacist1',
-        '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+        'ecd71870d1963316a97e3ac3408c9835ad8cf0f3c1bc703527c30265534f75ae',
+        -- (password: pharma123)
         'Đặng Văn G',
         'pharmacist1@hospital.com',
         5,

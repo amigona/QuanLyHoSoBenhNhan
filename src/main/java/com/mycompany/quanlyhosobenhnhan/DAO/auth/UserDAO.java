@@ -114,4 +114,23 @@ public class UserDAO extends BaseDAO<User> {
                 """;
         return executeUpdate(sql, status.getValue(), userId);
     }
+
+    public User authenticate(String username, String password) {
+        User user = findByUsername(username);
+        if (user == null) {
+            return null;
+        }
+
+        // Kiểm tra trạng thái user
+        if (user.getStatus() != UserStatus.ACTIVE) {
+            return null;
+        }
+
+        // Kiểm tra password
+        if (com.mycompany.quanlyhosobenhnhan.util.PasswordUtil.verify(password, user.getPasswordHash())) {
+            return user;
+        }
+
+        return null;
+    }
 }
