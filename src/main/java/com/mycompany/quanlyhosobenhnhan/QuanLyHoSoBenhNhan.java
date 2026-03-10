@@ -4,8 +4,9 @@
 
 package com.mycompany.quanlyhosobenhnhan;
 
-import com.mycompany.quanlyhosobenhnhan.GUI.Login.Login;
 import javax.swing.SwingUtilities;
+
+import com.mycompany.quanlyhosobenhnhan.GUI.Login.Login;
 
 /**
  *
