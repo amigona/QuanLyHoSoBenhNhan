@@ -73,4 +73,9 @@ public class Patient extends BaseEntity {
     public void setStatus(PatientStatus status) {
         this.status = status;
     }
+
+    @Override
+    public String toString() {
+        return this.fullName != null ? this.fullName : "";
+    }
 }
