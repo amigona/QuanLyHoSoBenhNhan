@@ -2,25 +2,36 @@ package com.mycompany.quanlyhosobenhnhan.Entity.patient;
 
 import java.time.LocalDate;
 
-import com.mycompany.quanlyhosobenhnhan.Entity.base.BaseEntity;
-import com.mycompany.quanlyhosobenhnhan.Entity.enums.PatientStatus;
+import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
+import com.mycompany.quanlyhosobenhnhan.enums.PatientStatus;
 
 public class Patient extends BaseEntity {
-
-    private String patientName;
+    private String fullName;
     private LocalDate dateOfBirth;
-    private String gender;
-    private String phone;
+    private int gender;
+    private String email;
     private String address;
     private PatientStatus status;
 
-    // Getter & Setter
-    public String getPatientName() {
-        return patientName;
+    public Patient() {
     }
 
-    public void setPatientName(String patientName) {
-        this.patientName = patientName;
+    public Patient(String fullName, LocalDate dateOfBirth, int gender, String email, String address,
+            PatientStatus status) {
+        this.fullName = fullName;
+        this.dateOfBirth = dateOfBirth;
+        this.gender = gender;
+        this.email = email;
+        this.address = address;
+        this.status = status;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
     }
 
     public LocalDate getDateOfBirth() {
@@ -31,20 +42,20 @@ public class Patient extends BaseEntity {
         this.dateOfBirth = dateOfBirth;
     }
 
-    public String getGender() {
+    public int getGender() {
         return gender;
     }
 
-    public void setGender(String gender) {
+    public void setGender(int gender) {
         this.gender = gender;
     }
 
-    public String getPhone() {
-        return phone;
+    public String getEmail() {
+        return email;
     }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getAddress() {

@@ -3,7 +3,7 @@ package com.mycompany.quanlyhosobenhnhan.util;
 import java.util.HashSet;
 import java.util.Set;
 
-import com.mycompany.quanlyhosobenhnhan.Entity.user.User;
+import com.mycompany.quanlyhosobenhnhan.Entity.auth.User;
 
 public class SessionContext {
 

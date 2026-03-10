@@ -1,20 +1,26 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.billing;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
-import com.mycompany.quanlyhosobenhnhan.Entity.base.BaseEntity;
+import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
 
 public class Service extends BaseEntity {
-
     private String serviceName;
-    private BigDecimal price; // giá niêm yết
+    private BigDecimal price;
     private String description;
-    private boolean isActive;
+    private int status; // Thêm theo schema
 
     public Service() {
     }
 
-    // Getter & Setter
+    public Service(String serviceName, BigDecimal price, String description, int status) {
+        this.serviceName = serviceName;
+        this.price = price;
+        this.description = description;
+        this.status = status;
+    }
+
     public String getServiceName() {
         return serviceName;
     }
@@ -39,11 +45,35 @@ public class Service extends BaseEntity {
         this.description = description;
     }
 
-    public boolean isActive() {
-        return isActive;
+    public int getStatus() {
+        return status;
     }
 
-    public void setActive(boolean active) {
-        isActive = active;
+    public void setStatus(int status) {
+        this.status = status;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

@@ -15,7 +15,6 @@ Dưới đây là danh sách chi tiết các Entity, vai trò của chúng trong
 - `id` (int): Khóa chính duy nhất của Entity.
 - `createdAt` (LocalDateTime): Thời gian tạo bản ghi.
 - `updatedAt` (LocalDateTime): Thời gian cập nhật gần nhất (được cập nhật qua phương thức `markUpdated()`).
-- `isDeleted` (boolean): Cờ đánh dấu xóa mềm (soft delete).
 - `deletedAt` (LocalDateTime): Thời gian xóa mềm (được đặt khi gọi `softDelete()`).
 
 ## 2. Các Enum (Gói enums)

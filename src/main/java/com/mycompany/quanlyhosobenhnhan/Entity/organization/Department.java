@@ -1,19 +1,38 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.organization;
 
-import com.mycompany.quanlyhosobenhnhan.Entity.base.BaseEntity;
+import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
+import com.mycompany.quanlyhosobenhnhan.enums.DepartmentStatus;
 
 public class Department extends BaseEntity {
-
-    private String departmentName;
+    private String code;
+    private String name;
     private String description;
+    private DepartmentStatus status;
 
-    // Getter & Setter
-    public String getDepartmentName() {
-        return departmentName;
+    public Department() {
     }
 
-    public void setDepartmentName(String departmentName) {
-        this.departmentName = departmentName;
+    public Department(String code, String name, String description, DepartmentStatus status) {
+        this.code = code;
+        this.name = name;
+        this.description = description;
+        this.status = status;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     public String getDescription() {
@@ -22,5 +41,13 @@ public class Department extends BaseEntity {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public DepartmentStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(DepartmentStatus status) {
+        this.status = status;
     }
 }

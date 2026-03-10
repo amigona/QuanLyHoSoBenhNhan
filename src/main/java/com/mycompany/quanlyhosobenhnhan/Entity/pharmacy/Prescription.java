@@ -1,34 +1,65 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.pharmacy;
 
-import com.mycompany.quanlyhosobenhnhan.Entity.base.BaseEntity;
+import java.time.LocalDateTime;
 
-public class Prescription extends BaseEntity {
+import com.mycompany.quanlyhosobenhnhan.enums.PrescriptionStatus;
 
-    private int recordId;
-    private String note;
+public class Prescription {
+    private int id;
+    private int medicalRecordId;
+    private PrescriptionStatus status;
+    private LocalDateTime createdAt;
+    private LocalDateTime expiresAt;
 
     public Prescription() {
-        super();
     }
 
-    public Prescription(int recordId) {
-        super();
-        this.recordId = recordId;
+    public Prescription(int id, int medicalRecordId,
+            PrescriptionStatus status, LocalDateTime createdAt, LocalDateTime expiresAt) {
+        this.id = id;
+        this.medicalRecordId = medicalRecordId;
+        this.status = status;
+        this.createdAt = createdAt;
+        this.expiresAt = expiresAt;
     }
 
-    public int getRecordId() {
-        return recordId;
+    public int getId() {
+        return id;
     }
 
-    public void setRecordId(int recordId) {
-        this.recordId = recordId;
+    public void setId(int id) {
+        this.id = id;
     }
 
-    public String getNote() {
-        return note;
+    public int getMedicalRecordId() {
+        return medicalRecordId;
     }
 
-    public void setNote(String note) {
-        this.note = note;
+    public void setMedicalRecordId(int medicalRecordId) {
+        this.medicalRecordId = medicalRecordId;
+    }
+
+    public PrescriptionStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(PrescriptionStatus status) {
+        this.status = status;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getExpiresAt() {
+        return expiresAt;
+    }
+
+    public void setExpiresAt(LocalDateTime expiresAt) {
+        this.expiresAt = expiresAt;
     }
 }

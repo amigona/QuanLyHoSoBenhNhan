@@ -2,24 +2,28 @@ package com.mycompany.quanlyhosobenhnhan.Entity.patient;
 
 import java.time.LocalDateTime;
 
-import com.mycompany.quanlyhosobenhnhan.Entity.base.BaseEntity;
-import com.mycompany.quanlyhosobenhnhan.Entity.enums.AppointmentStatus;
+import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
+import com.mycompany.quanlyhosobenhnhan.enums.AppointmentStatus;
 
 public class Appointment extends BaseEntity {
-
     private int patientId;
     private int doctorId;
-
-    private LocalDateTime requestedTime;
-    private LocalDateTime confirmedTime;
-
+    private LocalDateTime appointmentTime;
     private AppointmentStatus status;
-    private String note;
+    private String reason;
 
     public Appointment() {
     }
 
-    // Getter & Setter
+    public Appointment(int patientId, int doctorId, LocalDateTime appointmentTime, AppointmentStatus status,
+            String reason) {
+        this.patientId = patientId;
+        this.doctorId = doctorId;
+        this.appointmentTime = appointmentTime;
+        this.status = status;
+        this.reason = reason;
+    }
+
     public int getPatientId() {
         return patientId;
     }
@@ -36,20 +40,12 @@ public class Appointment extends BaseEntity {
         this.doctorId = doctorId;
     }
 
-    public LocalDateTime getRequestedTime() {
-        return requestedTime;
+    public LocalDateTime getAppointmentTime() {
+        return appointmentTime;
     }
 
-    public void setRequestedTime(LocalDateTime requestedTime) {
-        this.requestedTime = requestedTime;
-    }
-
-    public LocalDateTime getConfirmedTime() {
-        return confirmedTime;
-    }
-
-    public void setConfirmedTime(LocalDateTime confirmedTime) {
-        this.confirmedTime = confirmedTime;
+    public void setAppointmentTime(LocalDateTime appointmentTime) {
+        this.appointmentTime = appointmentTime;
     }
 
     public AppointmentStatus getStatus() {
@@ -60,11 +56,12 @@ public class Appointment extends BaseEntity {
         this.status = status;
     }
 
-    public String getNote() {
-        return note;
+    public String getReason() {
+        return reason;
     }
 
-    public void setNote(String note) {
-        this.note = note;
+    public void setReason(String reason) {
+        this.reason = reason;
     }
+
 }

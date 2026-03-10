@@ -1,9 +1,16 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.auth;
 
 public class RolePermission {
-
     private int roleId;
     private int permissionId;
+
+    public RolePermission() {
+    }
+
+    public RolePermission(int roleId, int permissionId) {
+        this.roleId = roleId;
+        this.permissionId = permissionId;
+    }
 
     public int getRoleId() {
         return roleId;

@@ -2,32 +2,28 @@ package com.mycompany.quanlyhosobenhnhan.Entity.medical;
 
 import java.time.LocalDateTime;
 
-import com.mycompany.quanlyhosobenhnhan.Entity.base.BaseEntity;
-import com.mycompany.quanlyhosobenhnhan.Entity.enums.MedicalRecordStatus;
-
-public class MedicalRecord extends BaseEntity {
-
-    private int appointmentId;
+public class MedicalRecord {
+    private int id;
     private int patientId;
-    private int doctorId; // BS chính
-
-    private LocalDateTime visitDate;
-
-    private String symptomsNote;
-    private String diagnosisNote;
-
-    private MedicalRecordStatus status;
+    private int doctorId;
+    private LocalDateTime createdAt;
 
     public MedicalRecord() {
     }
 
-    // Getter & Setter
-    public int getAppointmentId() {
-        return appointmentId;
+    public MedicalRecord(int id, int patientId, int doctorId, LocalDateTime createdAt) {
+        this.id = id;
+        this.patientId = patientId;
+        this.doctorId = doctorId;
+        this.createdAt = createdAt;
     }
 
-    public void setAppointmentId(int appointmentId) {
-        this.appointmentId = appointmentId;
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public int getPatientId() {
@@ -46,35 +42,11 @@ public class MedicalRecord extends BaseEntity {
         this.doctorId = doctorId;
     }
 
-    public LocalDateTime getVisitDate() {
-        return visitDate;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public void setVisitDate(LocalDateTime visitDate) {
-        this.visitDate = visitDate;
-    }
-
-    public String getSymptomsNote() {
-        return symptomsNote;
-    }
-
-    public void setSymptomsNote(String symptomsNote) {
-        this.symptomsNote = symptomsNote;
-    }
-
-    public String getDiagnosisNote() {
-        return diagnosisNote;
-    }
-
-    public void setDiagnosisNote(String diagnosisNote) {
-        this.diagnosisNote = diagnosisNote;
-    }
-
-    public MedicalRecordStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(MedicalRecordStatus status) {
-        this.status = status;
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 }

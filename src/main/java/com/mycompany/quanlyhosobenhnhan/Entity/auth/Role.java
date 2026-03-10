@@ -1,19 +1,35 @@
 package com.mycompany.quanlyhosobenhnhan.Entity.auth;
 
-import com.mycompany.quanlyhosobenhnhan.Entity.base.BaseEntity;
+import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
 
 public class Role extends BaseEntity {
-
-    private String roleName;
+    private String code;
+    private String name;
     private String description;
-    private boolean system;
 
-    public String getRoleName() {
-        return roleName;
+    public Role() {
     }
 
-    public void setRoleName(String roleName) {
-        this.roleName = roleName;
+    public Role(String code, String name, String description) {
+        this.code = code;
+        this.name = name;
+        this.description = description;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     public String getDescription() {
@@ -22,13 +38,5 @@ public class Role extends BaseEntity {
 
     public void setDescription(String description) {
         this.description = description;
-    }
-
-    public boolean isSystem() {
-        return system;
-    }
-
-    public void setSystem(boolean system) {
-        this.system = system;
     }
 }
