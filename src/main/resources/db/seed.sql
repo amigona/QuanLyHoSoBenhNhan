@@ -194,64 +194,57 @@ VALUES (
         'Quản lý cấu hình hệ thống'
     );
 -- Role-Permission mappings
--- ADMIN gets all permissions
+-- ADMIN (role_id=1) - DOCTOR: gets all permissions
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT 1,
     id
 FROM permissions;
--- DOCTOR permissions
+-- PHARMACIST (role_id=2): manages pharmacy (medicine, import, prescription)
 INSERT INTO role_permissions (role_id, permission_id)
-VALUES (2, 6),
-    (2, 7),
-    (2, 9),
-    (2, 10),
-    (2, 11),
-    (2, 13),
-    (2, 14),
-    (2, 15),
-    (2, 16),
-    (2, 17),
-    (2, 18),
-    (2, 19),
+VALUES (2, 21),
+    -- MEDICINE_VIEW
+    (2, 22),
+    -- MEDICINE_CREATE
+    (2, 23),
+    -- MEDICINE_EDIT
+    (2, 24),
+    -- MEDICINE_DELETE
+    (2, 25),
+    -- MEDICINE_IMPORT
     (2, 26),
+    -- MEDICINE_VIEW (PRESCRIPTION)
     (2, 27),
+    -- PRESCRIPTION_CREATE
+    (2, 28),
+    -- PRESCRIPTION_DISPENSE
     (2, 29),
-    (2, 32);
--- NURSE permissions
+    -- REPORT_VIEW
+    (2, 33);
+-- SETTINGS_MANAGE
+-- RECEPTIONIST (role_id=3): manages appointments + patients
 INSERT INTO role_permissions (role_id, permission_id)
 VALUES (3, 7),
+    -- PATIENT_VIEW
+    (3, 8),
+    -- PATIENT_CREATE
+    (3, 9),
+    -- PATIENT_EDIT
+    (3, 10),
+    -- PATIENT_DELETE
     (3, 11),
-    (3, 15),
-    (3, 16),
+    -- APPOINTMENT_VIEW
+    (3, 12),
+    -- APPOINTMENT_CREATE
+    (3, 13),
+    -- APPOINTMENT_EDIT
+    (3, 14),
+    -- APPOINTMENT_CANCEL
     (3, 18),
+    -- BILLING_VIEW
     (3, 19),
-    (3, 20),
-    (3, 26),
-    (3, 29);
--- RECEPTIONIST permissions
-INSERT INTO role_permissions (role_id, permission_id)
-VALUES (4, 1),
-    (4, 6),
-    (4, 7),
-    (4, 8),
-    (4, 9),
-    (4, 11),
-    (4, 12),
-    (4, 13),
-    (4, 14),
-    (4, 18),
-    (4, 19),
-    (4, 20),
-    (4, 30),
-    (4, 33);
--- PHARMACIST permissions
-INSERT INTO role_permissions (role_id, permission_id)
-VALUES (5, 21),
-    (5, 22),
-    (5, 23),
-    (5, 25),
-    (5, 26),
-    (5, 29);
+    -- BILLING_CREATE
+    (3, 20);
+-- BILLING_PAY
 -- Users
 INSERT INTO users (
         username,
@@ -264,64 +257,37 @@ INSERT INTO users (
 VALUES (
         'admin',
         '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9',
-        -- (password: admin123)
-        'Nguyễn Văn A',
+        -- password: admin123
+        'Nguyễn Văn Admin',
         'admin@hospital.com',
         1,
         1
     ),
     (
         'doctor1',
-        '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8',
-        -- (password: password)
-        'Trần Thị B',
+        '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9',
+        -- password: admin123 (doctor has same role as admin)
+        'Bác sĩ Mai',
         'doctor1@hospital.com',
-        2,
-        1
-    ),
-    (
-        'doctor2',
-        '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4',
-        -- (password: 123)
-        'Lê Văn C',
-        'doctor2@hospital.com',
-        2,
-        1
-    ),
-    (
-        'doctor3',
-        'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3',
-        -- (password: 123456789)
-        'Phạm Thị D',
-        'doctor3@hospital.com',
-        2,
-        1
-    ),
-    (
-        'nurse1',
-        '6dcd4ce23d88e2ee9568ba546c007c63d9131c1b',
-        -- (password: hello)
-        'Ngô Văn E',
-        'nurse1@hospital.com',
-        3,
-        1
-    ),
-    (
-        'receptionist1',
-        '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
-        -- (password: test)
-        'Vũ Thị F',
-        'receptionist1@hospital.com',
-        4,
+        1,
         1
     ),
     (
         'pharmacist1',
-        'ecd71870d1963316a97e3ac3408c9835ad8cf0f3c1bc703527c30265534f75ae',
-        -- (password: pharma123)
-        'Đặng Văn G',
+        '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9',
+        -- password: admin123
+        'Đặng Văn Dược',
         'pharmacist1@hospital.com',
-        5,
+        2,
+        1
+    ),
+    (
+        'receptionist1',
+        '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9',
+        -- password: admin123
+        'Vũ Thị Lễ Tân',
+        'receptionist1@hospital.com',
+        3,
         1
     );
 -- =====================================================

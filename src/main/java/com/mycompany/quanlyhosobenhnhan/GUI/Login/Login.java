@@ -5,6 +5,7 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Image;
+import java.util.concurrent.CountDownLatch;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
@@ -15,6 +16,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+import javax.swing.SwingWorker;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.auth.UserDAO;
 import com.mycompany.quanlyhosobenhnhan.Entity.auth.User;
@@ -36,6 +38,7 @@ public class Login extends javax.swing.JFrame {
     private JPanel formPanel;
 
     private final UserDAO userDAO = new UserDAO();
+    private boolean isLoggingIn = false; // Prevent duplicate login calls
 
     public Login() {
         initComponents();
@@ -136,6 +139,9 @@ public class Login extends javax.swing.JFrame {
         // Hover effect
         addHoverEffect(btnLogin, new Color(0, 122, 204), new Color(0, 102, 180));
 
+        // Add action listener for login button click
+        btnLogin.addActionListener(e -> handleLogin());
+
         formPanel.add(btnLogin, "span 2, growx, h 45!");
         // Add panels to main panel
         mainPanel.add(leftPanel, "hmin 500");
@@ -161,8 +167,13 @@ public class Login extends javax.swing.JFrame {
     }
 
     private void handleLogin() {
-        String username = txtUsername.getText().trim();
-        String password = new String(txtPassword.getPassword());
+        // Prevent duplicate login calls
+        if (isLoggingIn) {
+            return;
+        }
+
+        final String username = txtUsername.getText().trim();
+        final String password = new String(txtPassword.getPassword());
 
         if (username.isEmpty() || password.isEmpty()) {
             JOptionPane.showMessageDialog(this,
@@ -172,34 +183,78 @@ public class Login extends javax.swing.JFrame {
             return;
         }
 
-        try {
-            User user = userDAO.authenticate(username, password);
-            if (user != null) {
-                // Lưu user vào session
-                SessionContext.setUser(user);
+        isLoggingIn = true;
 
-                JOptionPane.showMessageDialog(this,
-                        "Đăng nhập thành công! Xin chào " + user.getFullName(),
-                        "Thành công",
-                        JOptionPane.INFORMATION_MESSAGE);
+        // Disable UI during login
+        btnLogin.setEnabled(false);
+        txtUsername.setEnabled(false);
+        txtPassword.setEnabled(false);
 
-                // Mở Admin Dashboard
-                this.dispose();
-                AdminDashboard dashboard = new AdminDashboard();
-                dashboard.setVisible(true);
-            } else {
-                JOptionPane.showMessageDialog(this,
-                        "Tên đăng nhập hoặc mật khẩu không đúng!",
-                        "Lỗi đăng nhập",
-                        JOptionPane.ERROR_MESSAGE);
-                txtPassword.setText("");
-                txtPassword.requestFocus();
+        // Use SwingWorker to run login in background thread
+        SwingWorker<User, Void> worker = new SwingWorker<User, Void>() {
+            private String errorMessage = null;
+
+            @Override
+            protected User doInBackground() throws Exception {
+                try {
+                    return userDAO.authenticate(username, password);
+                } catch (Exception e) {
+                    errorMessage = e.getMessage();
+                    return null;
+                }
             }
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this,
-                    "Lỗi kết nối database: " + e.getMessage(),
-                    "Lỗi",
-                    JOptionPane.ERROR_MESSAGE);
-        }
+
+            @Override
+            protected void done() {
+                try {
+                    User user = get();
+
+                    if (user != null) {
+                        // Lưu user vào session
+                        SessionContext.setUser(user);
+
+                        JOptionPane.showMessageDialog(Login.this,
+                                "Đăng nhập thành công! Xin chào " + user.getFullName(),
+                                "Thành công",
+                                JOptionPane.INFORMATION_MESSAGE);
+
+                        // Mở Admin Dashboard
+                        Login.this.dispose();
+                        AdminDashboard dashboard = new AdminDashboard();
+                        dashboard.setVisible(true);
+                    } else if (errorMessage != null) {
+                        JOptionPane.showMessageDialog(Login.this,
+                                "Lỗi kết nối database: " + errorMessage,
+                                "Lỗi",
+                                JOptionPane.ERROR_MESSAGE);
+                        enableLoginFields();
+                    } else {
+                        JOptionPane.showMessageDialog(Login.this,
+                                "Tên đăng nhập hoặc mật khẩu không đúng!",
+                                "Lỗi đăng nhập",
+                                JOptionPane.ERROR_MESSAGE);
+                        txtPassword.setText("");
+                        txtPassword.requestFocus();
+                        enableLoginFields();
+                    }
+                } catch (Exception e) {
+                    JOptionPane.showMessageDialog(Login.this,
+                            "Lỗi: " + e.getMessage(),
+                            "Lỗi",
+                            JOptionPane.ERROR_MESSAGE);
+                    enableLoginFields();
+                }
+            }
+        };
+
+        worker.execute();
+    }
+
+    private void enableLoginFields() {
+        isLoggingIn = false;
+        btnLogin.setEnabled(true);
+        txtUsername.setEnabled(true);
+        txtPassword.setEnabled(true);
+        txtPassword.requestFocus();
     }
 }
