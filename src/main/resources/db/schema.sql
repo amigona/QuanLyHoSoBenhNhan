@@ -17,6 +17,8 @@ CREATE TABLE permissions (
     code VARCHAR(100) NOT NULL UNIQUE,
     name VARCHAR(150) NOT NULL,
     description TEXT,
+    component_class VARCHAR(150),
+    display_order INT DEFAULT 999,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME,
     deleted_at DATETIME
@@ -177,7 +179,6 @@ CREATE TABLE billing_items (
     service_id INT NOT NULL,
     billing_record_id INT NOT NULL,
     item_type INT NOT NULL,
-    item_name VARCHAR(150) NOT NULL,
     price DECIMAL(12, 2) NOT NULL,
     status INT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -201,22 +202,6 @@ CREATE TABLE medicines (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME,
     deleted_at DATETIME
-);
-CREATE TABLE diseases (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    code VARCHAR(20) UNIQUE,
-    name VARCHAR(100) NOT NULL,
-    description TEXT,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME,
-    deleted_at DATETIME
-);
-CREATE TABLE disease_medicines (
-    disease_id INT NOT NULL,
-    medicine_id INT NOT NULL,
-    PRIMARY KEY (disease_id, medicine_id),
-    FOREIGN KEY (disease_id) REFERENCES diseases(id),
-    FOREIGN KEY (medicine_id) REFERENCES medicines(id)
 );
 CREATE TABLE suppliers (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -250,11 +235,11 @@ CREATE TABLE medicine_batches (
     id INT AUTO_INCREMENT PRIMARY KEY,
     medicine_id INT NOT NULL,
     batch_number VARCHAR(50) NOT NULL,
-    expiry_date DATE NOT NULL,
     quantity INT NOT NULL CHECK (quantity >= 0),
     reserved_quantity INT DEFAULT 0,
     import_price DECIMAL(10, 2),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    expiry_date DATE NOT NULL,
     FOREIGN KEY (medicine_id) REFERENCES medicines(id),
     UNIQUE (medicine_id, batch_number)
 );
@@ -280,7 +265,6 @@ CREATE TABLE prescription_details (
     FOREIGN KEY (prescription_id) REFERENCES prescriptions(id),
     FOREIGN KEY (medicine_id) REFERENCES medicines(id)
 );
-CREATE INDEX idx_disease_medicine_medicine ON disease_medicines(medicine_id);
 CREATE INDEX idx_import_detail_receipt ON import_receipt_details(import_receipt_id);
 CREATE INDEX idx_import_detail_medicine ON import_receipt_details(medicine_id);
 CREATE INDEX idx_prescription_detail_prescription ON prescription_details(prescription_id);

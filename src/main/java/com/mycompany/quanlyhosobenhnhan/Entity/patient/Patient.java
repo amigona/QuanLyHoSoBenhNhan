@@ -10,18 +10,20 @@ public class Patient extends BaseEntity {
     private LocalDate dateOfBirth;
     private int gender;
     private String email;
+    private String phone;
     private String address;
     private PatientStatus status;
 
     public Patient() {
     }
 
-    public Patient(String fullName, LocalDate dateOfBirth, int gender, String email, String address,
+    public Patient(String fullName, LocalDate dateOfBirth, int gender, String email, String phone, String address,
             PatientStatus status) {
         this.fullName = fullName;
         this.dateOfBirth = dateOfBirth;
         this.gender = gender;
         this.email = email;
+        this.phone = phone;
         this.address = address;
         this.status = status;
     }
@@ -32,6 +34,14 @@ public class Patient extends BaseEntity {
 
     public void setFullName(String fullName) {
         this.fullName = fullName;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 
     public LocalDate getDateOfBirth() {

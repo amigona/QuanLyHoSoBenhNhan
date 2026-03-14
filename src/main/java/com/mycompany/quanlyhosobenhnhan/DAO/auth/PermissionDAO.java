@@ -16,6 +16,8 @@ public class PermissionDAO extends BaseDAO<Permission> {
         permission.setCode(rs.getString("code"));
         permission.setName(rs.getString("name"));
         permission.setDescription(rs.getString("description"));
+        permission.setComponentClass(rs.getString("component_class"));
+        permission.setDisplayOrder(rs.getInt("display_order"));
         permission.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
         if (rs.getTimestamp("updated_at") != null) {
             permission.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());

@@ -176,25 +176,6 @@ Dưới đây là danh sách chi tiết các Entity, vai trò của chúng trong
 - `status` ([`AppointmentStatus`](src/main/java/com/mycompany/quanlyhosobenhnhan/Entity/enums/AppointmentStatus.java)): Trạng thái lịch hẹn.
 - `note` (String): Ghi chú thêm.
 
-### Disease
-
-**Vai trò:** Đại diện cho danh sách bệnh tật.
-
-**Thuộc tính:**
-
-- `diseaseName` (String): Tên bệnh.
-- `description` (String): Mô tả bệnh.
-
-### MedicalRecordDisease
-
-**Vai trò:** Liên kết giữa hồ sơ bệnh án và bệnh tật (bảng trung gian).
-
-**Thuộc tính:**
-
-- `recordId` (int): ID của hồ sơ bệnh án (liên kết với [`MedicalRecord`](src/main/java/com/mycompany/quanlyhosobenhnhan/Entity/medical/MedicalRecord.java)).
-- `diseaseId` (int): ID của bệnh (liên kết với [`Disease`](src/main/java/com/mycompany/quanlyhosobenhnhan/Entity/medical/Disease.java)).
-- `note` (String): Ghi chú liên quan đến bệnh trong hồ sơ.
-
 ## 5. Entity Pharmacy (Gói pharmacy)
 
 ### Supplier

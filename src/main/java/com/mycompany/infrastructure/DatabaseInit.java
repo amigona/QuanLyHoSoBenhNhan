@@ -10,19 +10,18 @@ import java.sql.Statement;
 
 import com.mycompany.quanlyhosobenhnhan.util.DBConnection;
 
-public class DatabaseInitializer {
+public class DatabaseInit {
 
     public static void init() {
-        resetDatabase();
-        executeSqlFile("db/schema.sql", false);
-        executeSqlFile("db/seed.sql", true);
+        executeSqlFile("db/schema.sql");
+        executeSqlFile("db/seed.sql");
     }
 
-    private static void executeSqlFile(String resourcePath, boolean useTransaction) {
+    private static void executeSqlFile(String resourcePath) {
 
         try (
                 Connection conn = DBConnection.getConnection();
-                InputStream is = DatabaseInitializer.class
+                InputStream is = DatabaseInit.class
                         .getClassLoader()
                         .getResourceAsStream(resourcePath);
                 BufferedReader reader = new BufferedReader(
@@ -33,72 +32,69 @@ public class DatabaseInitializer {
                 throw new RuntimeException("Không tìm thấy file: " + resourcePath);
             }
 
-            if (useTransaction) {
-                conn.setAutoCommit(false);
-            }
-
-            StringBuilder queryBuilder = new StringBuilder();
+            StringBuilder query = new StringBuilder();
             String line;
 
             while ((line = reader.readLine()) != null) {
 
                 String trimmed = line.trim();
 
-                // Bỏ qua comment và dòng rỗng
                 if (trimmed.startsWith("--") || trimmed.isEmpty()) {
                     continue;
                 }
 
-                queryBuilder.append(line).append("\n");
+                query.append(line).append("\n");
 
-                // Khi gặp dấu ; thì execute
                 if (trimmed.endsWith(";")) {
 
-                    String sql = queryBuilder.toString().trim();
-
-                    // Bỏ dấu ;
+                    String sql = query.toString();
                     sql = sql.substring(0, sql.lastIndexOf(";"));
 
                     stmt.execute(sql);
-                    queryBuilder.setLength(0);
+                    query.setLength(0);
                 }
             }
 
-            if (useTransaction) {
-                conn.commit();
-            }
-
-            System.out.println("Đã thực thi file: " + resourcePath);
+            System.out.println("Đã thực thi: " + resourcePath);
 
         } catch (Exception e) {
-            throw new RuntimeException("Lỗi khi thực thi file SQL: " + resourcePath, e);
+            throw new RuntimeException("Lỗi khi chạy file SQL: " + resourcePath, e);
         }
     }
 
-    private static void resetDatabase() {
+    private static void ensureDatabase() {
+
+        String dbName = "quanlyhosobenhnhan";
+
         try (
-                Connection conn = DBConnection.getConnection();
+                Connection conn = DBConnection.getServerConnection();
                 Statement stmt = conn.createStatement()) {
 
-            stmt.execute("DROP DATABASE IF EXISTS quanlyhosobenhnhan");
-            stmt.execute("CREATE DATABASE quanlyhosobenhnhan");
-            stmt.execute("USE quanlyhosobenhnhan");
+            stmt.execute("DROP DATABASE IF EXISTS " + dbName);
 
-            System.out.println("Database đã được reset");
+            stmt.execute(
+                    "CREATE DATABASE " + dbName + " " +
+                            "CHARACTER SET utf8mb4 " +
+                            "COLLATE utf8mb4_unicode_ci");
+
+            System.out.println("Database đã được reset: " + dbName);
 
         } catch (Exception e) {
-            throw new RuntimeException("Không thể reset database", e);
+            throw new RuntimeException("Không thể tạo database", e);
         }
     }
 
     public static void main(String[] args) {
-        DatabaseInitializer.init();
+        ensureDatabase();
+        init();
         try {
+
             System.out.println(DBConnection.getConnection());
-            System.out.println("Kết nối DB thành công");
+            System.out.println("Kết nối DB thành công!");
 
         } catch (SQLException e) {
-            System.out.println(e);
+
+            System.out.println("Lỗi kết nối: " + e);
         }
     }
 }
