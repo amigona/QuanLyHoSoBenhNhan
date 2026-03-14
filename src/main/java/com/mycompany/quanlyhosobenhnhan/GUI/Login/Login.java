@@ -5,7 +5,6 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Image;
-import java.util.concurrent.CountDownLatch;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
@@ -58,13 +57,13 @@ public class Login extends javax.swing.JFrame {
                 "fill"));
         mainPanel.setBackground(Color.WHITE);
 
-        // Left Panel - Logo
+        // Left Panel - Logo - matching SIDEBAR_BG from AdminDashboard
         JPanel leftPanel = new JPanel(
                 new MigLayout(
                         "fill, insets 30",
                         "[center]",
                         "push[]20[]push"));
-        leftPanel.setBackground(new Color(209, 241, 253));
+        leftPanel.setBackground(new Color(195, 230, 255));
 
         // Logo
         try {

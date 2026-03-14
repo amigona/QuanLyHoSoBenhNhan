@@ -17,6 +17,8 @@ CREATE TABLE permissions (
     code VARCHAR(100) NOT NULL UNIQUE,
     name VARCHAR(150) NOT NULL,
     description TEXT,
+    component_class VARCHAR(150),
+    display_order INT DEFAULT 999,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME,
     deleted_at DATETIME
@@ -202,22 +204,6 @@ CREATE TABLE medicines (
     updated_at DATETIME,
     deleted_at DATETIME
 );
-CREATE TABLE diseases (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    code VARCHAR(20) UNIQUE,
-    name VARCHAR(100) NOT NULL,
-    description TEXT,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME,
-    deleted_at DATETIME
-);
-CREATE TABLE disease_medicines (
-    disease_id INT NOT NULL,
-    medicine_id INT NOT NULL,
-    PRIMARY KEY (disease_id, medicine_id),
-    FOREIGN KEY (disease_id) REFERENCES diseases(id),
-    FOREIGN KEY (medicine_id) REFERENCES medicines(id)
-);
 CREATE TABLE suppliers (
     id INT AUTO_INCREMENT PRIMARY KEY,
     supplier_name VARCHAR(100) NOT NULL,
@@ -280,7 +266,6 @@ CREATE TABLE prescription_details (
     FOREIGN KEY (prescription_id) REFERENCES prescriptions(id),
     FOREIGN KEY (medicine_id) REFERENCES medicines(id)
 );
-CREATE INDEX idx_disease_medicine_medicine ON disease_medicines(medicine_id);
 CREATE INDEX idx_import_detail_receipt ON import_receipt_details(import_receipt_id);
 CREATE INDEX idx_import_detail_medicine ON import_receipt_details(medicine_id);
 CREATE INDEX idx_prescription_detail_prescription ON prescription_details(prescription_id);

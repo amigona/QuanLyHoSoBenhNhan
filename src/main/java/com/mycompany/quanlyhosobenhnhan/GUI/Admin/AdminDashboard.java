@@ -1,17 +1,37 @@
 package com.mycompany.quanlyhosobenhnhan.GUI.Admin;
 
-import net.miginfocom.swing.MigLayout;
-
-import javax.swing.*;
-import javax.swing.border.Border;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Image;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
-import com.mycompany.quanlyhosobenhnhan.util.PermissionUtil;
+import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.SwingConstants;
+import javax.swing.border.Border;
+
+import com.mycompany.quanlyhosobenhnhan.Entity.auth.Permission;
 import com.mycompany.quanlyhosobenhnhan.util.SessionContext;
+
+import net.miginfocom.swing.MigLayout;
 
 /**
  *
@@ -33,10 +53,10 @@ public class AdminDashboard extends JFrame {
     private JPanel leftPanel;
     private JPanel rightPanel;
     private JPanel contentPanel;
-    private JPanel menuPanel; // Store menu panel as field
-    private JLabel lblLogo; // Logo label
+    private JPanel menuPanel;
+    private JLabel lblLogo;
 
-    // Map lưu trữ các component và action listener
+    // Map lưu trữ các component
     private final Map<String, JPanel> componentPanels = new HashMap<>();
     private CardLayout cardLayout;
 
@@ -46,25 +66,20 @@ public class AdminDashboard extends JFrame {
     }
 
     private void initComponents() {
-        setTitle("Admin - MedicalRecord Application");
+        setTitle("AdminDashBoard");
         setSize(1100, 700);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        // Main Panel với 2 cột
         mainPanel = new JPanel(new MigLayout(
                 "fill, insets 0",
                 "[220!][grow]",
                 "[grow]"));
         mainPanel.setBackground(CONTENT_BG);
 
-        // ===== COLUMN 1: LEFT PANEL =====
         leftPanel = createLeftPanel();
-
-        // ===== COLUMN 2: RIGHT PANEL =====
         rightPanel = createRightPanel();
 
-        // Add vào main panel
         mainPanel.add(leftPanel, "grow, pushy");
         mainPanel.add(rightPanel, "grow");
 
@@ -76,21 +91,18 @@ public class AdminDashboard extends JFrame {
         JPanel panel = new JPanel(new MigLayout(
                 "fill, insets 0, wrap 1",
                 "[grow]",
-                "[]10[]10[]push"));
+                "[]3[]3[grow]push"));
         panel.setBackground(SIDEBAR_BG);
         panel.setMinimumSize(new Dimension(220, 0));
 
-        // ===== ROW 1: LOGO =====
         JPanel logoPanel = createLogoPanel();
-
-        // ===== ROW 2: PERMISSION BUTTONS =====
-        menuPanel = createMenuPanel();
-
-        // ===== ROW 3: LOGOUT BUTTON =====
+        JPanel rolePanel = createRolePanel();
+        JScrollPane menuScrollPane = createMenuScrollPane();
         JPanel logoutPanel = createLogoutPanel();
 
-        panel.add(logoPanel, "grow, wrap, h 100!");
-        panel.add(menuPanel, "grow, wrap");
+        panel.add(logoPanel, "grow, wrap, h 90!");
+        panel.add(rolePanel, "grow, wrap");
+        panel.add(menuScrollPane, "grow, wrap");
         panel.add(logoutPanel, "grow, aligny bottom");
 
         return panel;
@@ -101,33 +113,23 @@ public class AdminDashboard extends JFrame {
                 "fill, center",
                 "[center]",
                 "[center]"));
-        panel.setBackground(LOGO_BG);
+        panel.setBackground(SIDEBAR_BG);
 
-        // Logo icon từ images/logo.png
         try {
             ImageIcon logoIcon = new ImageIcon(getClass().getResource("/images/Logo.png"));
             if (logoIcon.getIconWidth() > 0) {
-                Image img = logoIcon.getImage().getScaledInstance(100, -1, Image.SCALE_SMOOTH);
+                Image img = logoIcon.getImage().getScaledInstance(180, -1, Image.SCALE_SMOOTH);
                 lblLogo = new JLabel(new ImageIcon(img));
             } else {
                 lblLogo = new JLabel("🏥");
-                lblLogo.setFont(new Font("Arial", Font.PLAIN, 40));
             }
         } catch (Exception e) {
             lblLogo = new JLabel("🏥");
-            lblLogo.setFont(new Font("Arial", Font.PLAIN, 40));
         }
-        lblLogo.setForeground(Color.WHITE);
         lblLogo.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        JLabel lblTitle = new JLabel("MedicalRecord");
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        lblTitle.setForeground(Color.WHITE);
+        panel.add(lblLogo, "center");
 
-        panel.add(lblLogo, "wrap, center");
-        panel.add(lblTitle, "center");
-
-        // Click vào logo quay về trang chủ
         lblLogo.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -138,14 +140,64 @@ public class AdminDashboard extends JFrame {
         return panel;
     }
 
-    private JPanel createMenuPanel() {
+    private JPanel createRolePanel() {
         JPanel panel = new JPanel(new MigLayout(
-                "fillx, insets 5",
-                "[grow]",
-                "[]0[]"));
+                "fill, center",
+                "[center]",
+                "[center]"));
         panel.setOpaque(false);
 
+        String roleName = "Error_Role";
+        if (SessionContext.getUser() != null) {
+            // Lấy role name từ roleId
+            int roleId = SessionContext.getUser().getRoleId();
+            roleName = switch (roleId) {
+                case 1 -> "ADMIN";
+                case 2 -> "DOCTOR";
+                case 3 -> "RECEPTIONIST";
+                case 4 -> "PHARMACIST";
+                default -> "Error_Role"; // TH lỗi khi k nhận được role_id or user_id
+            };
+        }
+
+        JLabel lblRole = new JLabel(roleName);
+        lblRole.setFont(new Font("Segoe UI", Font.BOLD, 30));
+        lblRole.setForeground(TEXT_MAIN);
+        lblRole.setHorizontalAlignment(SwingConstants.CENTER);
+
+        panel.add(lblRole, "center");
+
         return panel;
+    }
+
+    private JPanel createMenuPanel() {
+        JPanel panel = new JPanel(new MigLayout(
+                "fillx, insets 0",
+                "[grow, fill]",
+                "[]0[]"));
+        panel.setOpaque(false);
+        panel.setBackground(new Color(0, 0, 0, 0));
+        return panel;
+    }
+
+    private JScrollPane createMenuScrollPane() {
+        menuPanel = createMenuPanel();
+
+        JScrollPane scrollPane = new JScrollPane(menuPanel);
+        scrollPane.setOpaque(false);
+        scrollPane.getViewport().setOpaque(false);
+
+        // đẩy scrollbar vào trong
+        scrollPane.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 0));
+
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+
+        // tùy chỉnh scrollbar
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        scrollPane.getVerticalScrollBar().setOpaque(false);
+
+        return scrollPane;
     }
 
     private JPanel createLogoutPanel() {
@@ -165,7 +217,6 @@ public class AdminDashboard extends JFrame {
         btnLogout.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnLogout.setPreferredSize(new Dimension(0, 45));
 
-        // Hover effect
         btnLogout.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
@@ -179,7 +230,6 @@ public class AdminDashboard extends JFrame {
         });
 
         btnLogout.addActionListener(e -> handleLogout());
-
         panel.add(btnLogout, "grow");
 
         return panel;
@@ -193,18 +243,14 @@ public class AdminDashboard extends JFrame {
                 "[grow]"));
         panel.setBackground(CONTENT_BG);
 
-        // CardLayout để chuyển đổi giữa các panel
         cardLayout = new CardLayout();
         contentPanel = new JPanel(cardLayout);
         contentPanel.setOpaque(false);
 
-        // Welcome Panel (mặc định)
         JPanel welcomePanel = createWelcomePanel();
         contentPanel.add(welcomePanel, "WELCOME");
 
         panel.add(contentPanel, "grow");
-
-        // Hiển thị welcome panel mặc định
         cardLayout.show(contentPanel, "WELCOME");
 
         return panel;
@@ -217,77 +263,53 @@ public class AdminDashboard extends JFrame {
                 "[center]"));
         panel.setBackground(CONTENT_BG);
 
-        // Welcome message
-        JLabel lblWelcome = new JLabel("Welcome to MedicalRecord Application");
+        JLabel lblWelcome = new JLabel(
+                "<html><div style='text-align: center;'>Welcome to<br>MedicalRecord Application</div></html>");
         lblWelcome.setFont(new Font("Segoe UI", Font.BOLD, 32));
         lblWelcome.setForeground(LOGO_BG);
         lblWelcome.setHorizontalAlignment(SwingConstants.CENTER);
 
-        JLabel lblGreeting = new JLabel("Have a good nice day");
-        lblGreeting.setFont(new Font("Segoe UI", Font.PLAIN, 20));
-        lblGreeting.setForeground(TEXT_MAIN);
-        lblGreeting.setHorizontalAlignment(SwingConstants.CENTER);
-
-        // Hiển thị tên user nếu có
+        // Hiển thị tên user
         String userName = "";
         if (SessionContext.getUser() != null) {
             userName = SessionContext.getUser().getFullName();
         }
-        JLabel lblUser = new JLabel(userName.isEmpty() ? "" : "Xin chào, " + userName);
-        lblUser.setFont(new Font("Segoe UI", Font.ITALIC, 16));
-        lblUser.setForeground(Color.GRAY);
-        lblUser.setHorizontalAlignment(SwingConstants.CENTER);
+
+        // Have a good day, User.name!
+        JLabel lblGreeting = new JLabel(userName.isEmpty() ? "Have a good day!" : "Have a good day, " + userName + "!");
+        lblGreeting.setFont(new Font("Segoe UI", Font.PLAIN, 20));
+        lblGreeting.setForeground(TEXT_MAIN);
+        lblGreeting.setHorizontalAlignment(SwingConstants.CENTER);
 
         panel.add(lblWelcome, "wrap, center, gapbottom 20");
-        panel.add(lblGreeting, "wrap, center, gapbottom 10");
-        panel.add(lblUser, "center");
+        panel.add(lblGreeting, "center");
 
         return panel;
     }
 
     // ===== LOAD USER PERMISSIONS =====
     private void loadUserPermissions() {
-        // Xóa tất cả component trong menuPanel
         menuPanel.removeAll();
 
-        // Lấy roleId từ user
-        int roleId = 0;
-        if (SessionContext.getUser() != null) {
-            roleId = SessionContext.getUser().getRoleId();
+        List<Permission> perms = SessionContext.getPermissions()
+                .stream()
+                .filter(p -> p.getComponentClass() != null && !p.getComponentClass().trim().isEmpty())
+                .sorted((p1, p2) -> Integer.compare(p1.getDisplayOrder(), p2.getDisplayOrder()))
+                .collect(Collectors.toList());
+
+        for (Permission p : perms) {
+            menuPanel.add(
+                    createFunctionButton(
+                            p.getName(),
+                            p.getCode()), // use code as key
+                    "growx, wrap, gapbottom 2, gapleft 0");
         }
 
-        // Role 1: ADMIN/DOCTOR - có tất cả quyền
-        if (roleId == 1) {
-            menuPanel.add(createFunctionButton("Quản lý tài khoản", "USER"), "growx, wrap, gapbottom 2");
-            menuPanel.add(createFunctionButton("Quản lý nhân viên", "ROLE"), "growx, wrap, gapbottom 2");
-            menuPanel.add(createFunctionButton("Quản lý kho thuốc", "PHARMACY"), "growx, wrap, gapbottom 2");
-            menuPanel.add(createFunctionButton("Quản lý dịch vụ", "SERVICE"), "growx, wrap, gapbottom 2");
-            menuPanel.add(createFunctionButton("Quản lý bệnh nhân", "PATIENT"), "growx, wrap, gapbottom 2");
-            menuPanel.add(createFunctionButton("Quản lý hồ sơ bệnh án", "MEDICAL_RECORD"), "growx, wrap, gapbottom 2");
-            menuPanel.add(createFunctionButton("Quản lý lịch hẹn", "APPOINTMENT"), "growx, wrap, gapbottom 2");
-            menuPanel.add(createFunctionButton("Quản lý hóa đơn", "INVOICE"), "growx, wrap, gapbottom 2");
-            menuPanel.add(createFunctionButton("Quản lý khoa", "DEPARTMENT"), "growx, wrap, gapbottom 2");
-            menuPanel.add(createFunctionButton("Quản lý bác sĩ", "DOCTOR"), "growx, wrap, gapbottom 2");
-        }
-        // Role 2: PHARMACIST - quản lý kho thuốc + phát thuốc
-        else if (roleId == 2) {
-            menuPanel.add(createFunctionButton("Quản lý kho thuốc", "PHARMACY"), "growx, wrap, gapbottom 2");
-            menuPanel.add(createFunctionButton("Quản lý dịch vụ", "SERVICE"), "growx, wrap, gapbottom 2");
-            menuPanel.add(createFunctionButton("Phát thuốc", "DISPENSE"), "growx, wrap, gapbottom 2");
-        }
-        // Role 3: RECEPTIONIST - đặt lịch hẹn + quản lý bệnh nhân
-        else if (roleId == 3) {
-            menuPanel.add(createFunctionButton("Đặt lịch hẹn", "BOOK_APPOINTMENT"), "growx, wrap, gapbottom 2");
-            menuPanel.add(createFunctionButton("Quản lý lịch hẹn", "APPOINTMENT"), "growx, wrap, gapbottom 2");
-            menuPanel.add(createFunctionButton("Quản lý bệnh nhân", "PATIENT"), "growx, wrap, gapbottom 2");
-            menuPanel.add(createFunctionButton("Quản lý hóa đơn", "INVOICE"), "growx, wrap, gapbottom 2");
-        }
-        // Default: no permissions
-        else {
-            JLabel lblNoPermission = new JLabel("Bạn không có quyền truy cập");
+        if (menuPanel.getComponentCount() == 0) {
+            JLabel lblNoPermission = new JLabel("Bạn không có quyền truy cập panel nào");
             lblNoPermission.setFont(new Font("Segoe UI", Font.PLAIN, 14));
             lblNoPermission.setForeground(Color.RED);
-            menuPanel.add(lblNoPermission);
+            menuPanel.add(lblNoPermission, "center");
         }
 
         menuPanel.revalidate();
@@ -300,7 +322,6 @@ public class AdminDashboard extends JFrame {
         btn.setPreferredSize(new Dimension(0, 42));
         btn.setFocusPainted(false);
         btn.setFont(new Font("Segoe UI", Font.BOLD, 13));
-
         btn.setBackground(SIDEBAR_BG);
         btn.setForeground(TEXT_MAIN);
         btn.setOpaque(true);
@@ -309,11 +330,10 @@ public class AdminDashboard extends JFrame {
 
         Border normalBorder = BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 5, 0, 0, new Color(0, 0, 0, 0)),
-                BorderFactory.createEmptyBorder(8, 12, 8, 12));
-
+                BorderFactory.createEmptyBorder(8, 0, 8, 12));
         Border hoverBorder = BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 5, 0, 0, LOGO_BG),
-                BorderFactory.createEmptyBorder(8, 12, 8, 12));
+                BorderFactory.createEmptyBorder(8, 0, 8, 12));
 
         btn.setBorder(normalBorder);
 
@@ -331,18 +351,14 @@ public class AdminDashboard extends JFrame {
             }
         });
 
-        // Action listener để chuyển panel
         btn.addActionListener(e -> showComponentPanel(functionKey, text));
-
         return btn;
     }
 
-    // ===== SHOW COMPONENT PANEL =====
     private void showComponentPanel(String functionKey, String title) {
         JPanel panel = componentPanels.get(functionKey);
 
         if (panel == null) {
-            // Tạo panel mới cho function
             panel = createComponentPanel(functionKey, title);
             componentPanels.put(functionKey, panel);
             contentPanel.add(panel, functionKey);
@@ -351,40 +367,27 @@ public class AdminDashboard extends JFrame {
         cardLayout.show(contentPanel, functionKey);
     }
 
-    private JPanel createComponentPanel(String functionKey, String title) {
-        JPanel panel = new JPanel(new MigLayout(
-                "fill, insets 20",
-                "[grow]",
-                "[]10[]"));
-        panel.setBackground(CONTENT_BG);
-
-        // Title
-        JLabel lblTitle = new JLabel(title);
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        lblTitle.setForeground(LOGO_BG);
-
-        // Content placeholder - sẽ được thay thế bằng component thực tế
-        JPanel contentArea = new JPanel(new BorderLayout());
-        contentArea.setBackground(Color.WHITE);
-        contentArea.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
-
-        JLabel lblContent = new JLabel("Nội dung: " + title);
-        lblContent.setFont(new Font("Segoe UI", Font.PLAIN, 16));
-        lblContent.setForeground(Color.GRAY);
-        lblContent.setHorizontalAlignment(SwingConstants.CENTER);
-        contentArea.add(lblContent, BorderLayout.CENTER);
-
-        panel.add(lblTitle, "wrap");
-        panel.add(contentArea, "grow");
-
-        return panel;
+private JPanel createComponentPanel(String functionKey, String title) {
+        try {
+            String fullClassName = "com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management." + functionKey;
+            Class<?> clazz = Class.forName(fullClassName);
+            return (JPanel) clazz.getDeclaredConstructor().newInstance();
+        } catch (Exception e) {
+            e.printStackTrace();
+            // Fallback
+            JPanel panel = new JPanel(new MigLayout("fill, insets 20", "[grow]", "[]10[]"));
+            panel.setBackground(CONTENT_BG);
+            JLabel lblError = new JLabel("Panel '" + functionKey + "' not found: " + e.getMessage());
+            lblError.setForeground(Color.RED);
+            panel.add(lblError);
+            return panel;
+        }
     }
 
     private void showWelcomePanel() {
         cardLayout.show(contentPanel, "WELCOME");
     }
 
-    // ===== LOGOUT =====
     private void handleLogout() {
         int confirm = JOptionPane.showConfirmDialog(this,
                 "Bạn có chắc chắn muốn đăng xuất?",
@@ -396,9 +399,5 @@ public class AdminDashboard extends JFrame {
             this.dispose();
             new com.mycompany.quanlyhosobenhnhan.GUI.Login.Login().setVisible(true);
         }
-    }
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new AdminDashboard().setVisible(true));
     }
 }

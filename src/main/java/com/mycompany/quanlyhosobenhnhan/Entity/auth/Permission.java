@@ -6,6 +6,8 @@ public class Permission extends BaseEntity {
     private String code;
     private String name;
     private String description;
+    private String componentClass;
+    private int displayOrder;
 
     public Permission() {
     }
@@ -38,5 +40,21 @@ public class Permission extends BaseEntity {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getComponentClass() {
+        return componentClass;
+    }
+
+    public void setComponentClass(String componentClass) {
+        this.componentClass = componentClass;
+    }
+
+    public int getDisplayOrder() {
+        return displayOrder;
+    }
+
+    public void setDisplayOrder(int displayOrder) {
+        this.displayOrder = displayOrder;
     }
 }
