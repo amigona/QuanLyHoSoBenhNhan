@@ -9,13 +9,11 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.util.List;
 
-public class RoleGUI extends JFrame {
+public class RoleGUI extends JPanel {
 
     private JTextField txtId, txtCode, txtName, txtDescription;
-
     private JTable table;
     private DefaultTableModel tableModel;
-
     private final RoleBUS roleBUS = new RoleBUS();
 
     public RoleGUI() {
@@ -24,25 +22,14 @@ public class RoleGUI extends JFrame {
     }
 
     private void initUI() {
-
-        setTitle("Role Management");
-        setSize(900, 550);
-        setLocationRelativeTo(null);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
-
-        setLayout(new MigLayout(
-                "fill",
-                "[grow]",
-                "[][][]"
-        ));
+        setLayout(new MigLayout("fill"));
 
         // ===== FORM =====
-        JPanel formPanel = new JPanel(
-                new MigLayout("wrap 2", "[right][grow,fill]")
-        );
+        JPanel formPanel = new JPanel(new MigLayout("wrap 2", "[right][grow,fill]"));
 
         formPanel.add(new JLabel("ID:"));
         txtId = new JTextField();
+        txtId.setEditable(false);
         formPanel.add(txtId);
 
         formPanel.add(new JLabel("Code:"));
@@ -59,56 +46,45 @@ public class RoleGUI extends JFrame {
 
         add(formPanel, "cell 0 0, grow");
 
-        // ===== BUTTON =====
-        JPanel buttonPanel = new JPanel(
-                new MigLayout("insets 0, gap 10", "[]10[]10[]10[]"));
+        // ===== BUTTONS =====
+        JPanel buttonPanel = new JPanel(new MigLayout("insets 0, gap 10", "[]10[]10[]10[]"));
 
-        JButton btnAdd = new JButton("Add");
-        JButton btnUpdate = new JButton("Update");
-        JButton btnDelete = new JButton("Delete");
-        JButton btnFindId = new JButton("Find ID");
-        JButton btnClear = new JButton("Clear");
+        JButton btnAdd = new JButton("Thêm");
+        JButton btnUpdate = new JButton("Sửa");
+        JButton btnDelete = new JButton("Xóa");
+        JButton btnFind = new JButton("Tìm ID");
+        JButton btnClear = new JButton("Làm mới");
 
         buttonPanel.add(btnAdd);
         buttonPanel.add(btnUpdate);
         buttonPanel.add(btnDelete);
-        buttonPanel.add(btnFindId);
+        buttonPanel.add(btnFind);
         buttonPanel.add(btnClear);
 
         add(buttonPanel, "cell 0 1, center");
 
         // ===== TABLE =====
         tableModel = new DefaultTableModel(
-                new String[]{"ID", "Code", "Name", "Description"},
-                0
-        );
-
+                new String[] { "ID", "Code", "Name", "Description" }, 0);
         table = new JTable(tableModel);
-
         JScrollPane scroll = new JScrollPane(table);
-
         add(scroll, "cell 0 2, grow");
 
-        // ===== ACTION =====
+        // ===== EVENTS =====
         btnAdd.addActionListener(e -> addRole());
         btnUpdate.addActionListener(e -> updateRole());
         btnDelete.addActionListener(e -> deleteRole());
-        btnFindId.addActionListener(e -> findRole());
+        btnFind.addActionListener(e -> findRole());
         btnClear.addActionListener(e -> clearForm());
 
         table.getSelectionModel().addListSelectionListener(e -> loadSelectedRow());
     }
 
-    // ===== LOAD TABLE =====
     private void loadTable() {
-
         tableModel.setRowCount(0);
-
-        List<Role> list = roleBUS.getAllRoles();
-
-        for (Role r : list) {
-
-            tableModel.addRow(new Object[]{
+        List<Role> roles = roleBUS.getAll();
+        for (Role r : roles) {
+            tableModel.addRow(new Object[] {
                     r.getId(),
                     r.getCode(),
                     r.getName(),
@@ -117,163 +93,98 @@ public class RoleGUI extends JFrame {
         }
     }
 
-    // ===== GET FORM DATA =====
     private Role getFormData() {
-
         try {
-
-            Role r = new Role();
-
+            Role role = new Role();
             if (!txtId.getText().trim().isEmpty()) {
-                r.setId(Integer.parseInt(txtId.getText()));
+                role.setId(Integer.parseInt(txtId.getText()));
             }
-
-            r.setCode(txtCode.getText().trim());
-            r.setName(txtName.getText().trim());
-            r.setDescription(txtDescription.getText().trim());
-
-            return r;
-
+            role.setCode(txtCode.getText().trim());
+            role.setName(txtName.getText().trim());
+            role.setDescription(txtDescription.getText().trim());
+            return role;
         } catch (Exception e) {
-
-            JOptionPane.showMessageDialog(this, "Invalid input data");
-
+            JOptionPane.showMessageDialog(this, "Dữ liệu không hợp lệ");
             return null;
         }
     }
 
-    // ===== ADD =====
     private void addRole() {
-
         try {
-
-            Role r = getFormData();
-
-            if (r != null && roleBUS.addRole(r)) {
-
-                JOptionPane.showMessageDialog(this, "Added successfully");
-
+            Role role = getFormData();
+            if (role != null && roleBUS.add(role)) {
+                JOptionPane.showMessageDialog(this, "Thêm thành công");
                 loadTable();
-
                 clearForm();
             }
-
         } catch (Exception ex) {
-
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
-    // ===== UPDATE =====
     private void updateRole() {
-
         try {
-
-            Role r = getFormData();
-
-            if (r != null && roleBUS.updateRole(r)) {
-
-                JOptionPane.showMessageDialog(this, "Updated successfully");
-
+            Role role = getFormData();
+            if (role != null && roleBUS.update(role)) {
+                JOptionPane.showMessageDialog(this, "Cập nhật thành công");
                 loadTable();
             }
-
         } catch (Exception ex) {
-
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
-    // ===== DELETE =====
     private void deleteRole() {
-
         try {
-
             if (txtId.getText().trim().isEmpty()) {
-
-                JOptionPane.showMessageDialog(this, "Please select a role");
-
+                JOptionPane.showMessageDialog(this, "Chọn role cần xóa");
                 return;
             }
-
             int id = Integer.parseInt(txtId.getText());
-
-            if (roleBUS.deleteRole(id)) {
-
-                JOptionPane.showMessageDialog(this, "Deleted successfully");
-
+            if (roleBUS.delete(id)) {
+                JOptionPane.showMessageDialog(this, "Xóa thành công");
                 loadTable();
-
                 clearForm();
             }
-
         } catch (Exception ex) {
-
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
-    // ===== FIND =====
     private void findRole() {
-
         try {
-
             if (txtId.getText().trim().isEmpty()) {
-
-                JOptionPane.showMessageDialog(this, "Please enter ID");
-
+                JOptionPane.showMessageDialog(this, "Nhập ID");
                 return;
             }
-
             int id = Integer.parseInt(txtId.getText());
-
-            Role r = roleBUS.getRoleById(id);
-
-            if (r != null) {
-
-                txtCode.setText(r.getCode());
-                txtName.setText(r.getName());
-                txtDescription.setText(r.getDescription());
-
+            Role role = roleBUS.getById(id);
+            if (role != null) {
+                txtCode.setText(role.getCode());
+                txtName.setText(role.getName());
+                txtDescription.setText(role.getDescription());
             } else {
-
-                JOptionPane.showMessageDialog(this, "Role not found");
-
+                JOptionPane.showMessageDialog(this, "Không tìm thấy");
             }
-
         } catch (Exception ex) {
-
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
-    // ===== CLEAR =====
     private void clearForm() {
-
         txtId.setText("");
         txtCode.setText("");
         txtName.setText("");
         txtDescription.setText("");
     }
 
-    // ===== LOAD ROW =====
     private void loadSelectedRow() {
-
         int row = table.getSelectedRow();
-
         if (row >= 0) {
-
             txtId.setText(tableModel.getValueAt(row, 0).toString());
             txtCode.setText(tableModel.getValueAt(row, 1).toString());
             txtName.setText(tableModel.getValueAt(row, 2).toString());
             txtDescription.setText(tableModel.getValueAt(row, 3).toString());
         }
-    }
-
-    public static void main(String[] args) {
-
-        SwingUtilities.invokeLater(() ->
-                new RoleGUI().setVisible(true)
-        );
     }
 }

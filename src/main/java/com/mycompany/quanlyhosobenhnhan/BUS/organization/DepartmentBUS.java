@@ -8,30 +8,34 @@ public class DepartmentBUS {
 
     private final DepartmentDAO departmentDAO = new DepartmentDAO();
 
-    public List<Department> getAllDepartments() {
+    public List<Department> getAll() {
         return departmentDAO.findAll();
     }
 
-    public Department getDepartmentById(int id) {
+    public Department getById(int id) {
         return departmentDAO.findById(id);
     }
 
-    public boolean addDepartment(Department department) {
+    public boolean add(Department department) {
         if (departmentDAO.findByCode(department.getCode()) != null) {
-            throw new RuntimeException("Department code đã tồn tại");
+            throw new RuntimeException("Mã khoa đã tồn tại");
         }
         return departmentDAO.insert(department);
     }
 
-    public boolean updateDepartment(Department department) {
+    public boolean update(Department department) {
+        Department existing = departmentDAO.findById(department.getId());
+        if (existing == null) {
+            throw new RuntimeException("Khoa không tồn tại");
+        }
         return departmentDAO.update(department);
     }
 
-    public boolean deleteDepartment(int id) {
+    public boolean delete(int id) {
         return departmentDAO.deleteById(id);
     }
 
-    public Department getByCode(String code) {
+    public Department findByCode(String code) {
         return departmentDAO.findByCode(code);
     }
 }

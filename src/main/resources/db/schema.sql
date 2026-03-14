@@ -179,7 +179,6 @@ CREATE TABLE billing_items (
     service_id INT NOT NULL,
     billing_record_id INT NOT NULL,
     item_type INT NOT NULL,
-    item_name VARCHAR(150) NOT NULL,
     price DECIMAL(12, 2) NOT NULL,
     status INT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -236,11 +235,11 @@ CREATE TABLE medicine_batches (
     id INT AUTO_INCREMENT PRIMARY KEY,
     medicine_id INT NOT NULL,
     batch_number VARCHAR(50) NOT NULL,
-    expiry_date DATE NOT NULL,
     quantity INT NOT NULL CHECK (quantity >= 0),
     reserved_quantity INT DEFAULT 0,
     import_price DECIMAL(10, 2),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    expiry_date DATE NOT NULL,
     FOREIGN KEY (medicine_id) REFERENCES medicines(id),
     UNIQUE (medicine_id, batch_number)
 );

@@ -8,26 +8,27 @@ public class DoctorBUS {
 
     private final DoctorDAO doctorDAO = new DoctorDAO();
 
-    public List<Doctor> getAllDoctors() {
+    public List<Doctor> getAll() {
         return doctorDAO.findAll();
     }
 
-    public Doctor getDoctorById(int id) {
+    public Doctor getById(int id) {
         return doctorDAO.findById(id);
     }
 
-    public boolean addDoctor(Doctor doctor) {
-        if (doctorDAO.findByLicenseNumber(doctor.getLicenseNumber()) != null) {
-            throw new RuntimeException("License number đã tồn tại");
-        }
+    public boolean add(Doctor doctor) {
         return doctorDAO.insert(doctor);
     }
 
-    public boolean updateDoctor(Doctor doctor) {
+    public boolean update(Doctor doctor) {
+        Doctor existing = doctorDAO.findById(doctor.getId());
+        if (existing == null) {
+            throw new RuntimeException("Doctor không tồn tại");
+        }
         return doctorDAO.update(doctor);
     }
 
-    public boolean deleteDoctor(int id) {
+    public boolean delete(int id) {
         return doctorDAO.deleteById(id);
     }
 }

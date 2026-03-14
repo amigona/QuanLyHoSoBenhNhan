@@ -206,7 +206,7 @@
 //         }
 
 //         int id = Integer.parseInt(txtId.getText());
-
+ 
 //         Supplier s = supplierBUS.getSupplierById(id);
 
 //         if (s != null) {

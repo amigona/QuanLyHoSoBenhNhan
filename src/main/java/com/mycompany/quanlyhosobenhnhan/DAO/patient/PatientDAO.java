@@ -18,6 +18,7 @@ public class PatientDAO extends BaseDAO<Patient> {
         patient.setDateOfBirth(rs.getDate("date_of_birth").toLocalDate());
         patient.setGender(rs.getInt("gender"));
         patient.setEmail(rs.getString("email"));
+        patient.setPhone(rs.getString("phone"));
         patient.setAddress(rs.getString("address"));
         patient.setStatus(PatientStatus.fromValue(rs.getInt("status")));
         patient.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
@@ -41,6 +42,7 @@ public class PatientDAO extends BaseDAO<Patient> {
                 patient.getDateOfBirth(),
                 patient.getGender(),
                 patient.getEmail(),
+                patient.getPhone(),
                 patient.getAddress(),
                 patient.getStatus().getValue());
     }
@@ -48,7 +50,7 @@ public class PatientDAO extends BaseDAO<Patient> {
     public boolean update(Patient patient) {
         String sql = """
                     UPDATE patients
-                    SET full_name=?, date_of_birth=?, gender=?, email=?, address=?, status=?, updated_at=CURRENT_TIMESTAMP
+                    SET full_name=?, date_of_birth=?, gender=?, email=?, phone=?, address=?, status=?, updated_at=CURRENT_TIMESTAMP
                     WHERE id=? AND deleted_at IS NULL
                 """;
         return executeUpdate(
@@ -57,6 +59,7 @@ public class PatientDAO extends BaseDAO<Patient> {
                 patient.getDateOfBirth(),
                 patient.getGender(),
                 patient.getEmail(),
+                patient.getPhone(),
                 patient.getAddress(),
                 patient.getStatus().getValue(),
                 patient.getId());
@@ -78,6 +81,12 @@ public class PatientDAO extends BaseDAO<Patient> {
         return executeQuerySingle(
                 "SELECT * FROM patients WHERE email=? AND deleted_at IS NULL",
                 email);
+    }
+
+    public Patient findByPhone(String phone) {
+        return executeQuerySingle(
+                "SELECT * FROM patients WHERE phone=? AND deleted_at IS NULL",
+                phone);
     }
 
     public List<Patient> findAll() {

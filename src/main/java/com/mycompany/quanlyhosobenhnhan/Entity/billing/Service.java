@@ -9,7 +9,7 @@ public class Service extends BaseEntity {
     private String serviceName;
     private BigDecimal price;
     private String description;
-    private int status; // Thêm theo schema
+    private int status;
 
     public Service() {
     }

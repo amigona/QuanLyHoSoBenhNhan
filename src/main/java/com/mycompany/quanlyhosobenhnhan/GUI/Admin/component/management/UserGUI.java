@@ -10,7 +10,7 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.util.List;
 
-public class UserGUI extends JFrame {
+public class UserGUI extends JPanel {
 
     private JTextField txtId, txtUsername, txtPassword, txtFullName, txtEmail, txtRoleId;
     private JComboBox<UserStatus> cbStatus;
@@ -26,16 +26,8 @@ public class UserGUI extends JFrame {
     }
 
     private void initUI() {
-
-        setTitle("User Management");
-        setSize(900, 550);
-        setLocationRelativeTo(null);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
-
         setLayout(new MigLayout(
-                "fill",
-                "[grow]",
-                "[][][]"));
+                "fill"));
 
         // ===== FORM =====
         JPanel formPanel = new JPanel(
@@ -298,10 +290,5 @@ public class UserGUI extends JFrame {
                     UserStatus.valueOf(
                             tableModel.getValueAt(row, 5).toString()));
         }
-    }
-
-    public static void main(String[] args) {
-
-        SwingUtilities.invokeLater(() -> new UserGUI().setVisible(true));
     }
 }
