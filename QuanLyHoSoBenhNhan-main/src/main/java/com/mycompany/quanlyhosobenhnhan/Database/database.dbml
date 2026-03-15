@@ -1,0 +1,293 @@
+Project MediRecord {
+  database_type: "MySQL"
+}
+
+/* =====================================================
+   BASE AUTHENTICATION
+===================================================== */
+
+Table users {
+  id bigint [pk, increment]
+  username varchar(100) [unique, not null]
+  password varchar(255) [not null]
+  full_name varchar(255) [not null]
+  email varchar(255) [unique]
+  phone varchar(20)
+  status varchar(20) [not null] // ACTIVE, INACTIVE
+  created_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
+}
+
+Table roles {
+  id bigint [pk, increment]
+  name varchar(50) [unique, not null] // ADMIN, DOCTOR, STAFF, PHARMACIST
+  description text
+}
+
+Table permissions {
+  id bigint [pk, increment]
+  name varchar(100) [unique, not null]
+  description text
+}
+
+Table role_permissions {
+  role_id bigint [not null]
+  permission_id bigint [not null]
+
+  indexes {
+    (role_id, permission_id) [pk]
+  }
+}
+
+Table user_roles {
+  user_id bigint [not null]
+  role_id bigint [not null]
+
+  indexes {
+    (user_id, role_id) [pk]
+  }
+}
+
+/* =====================================================
+   ORGANIZATION
+===================================================== */
+
+Table departments {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  description text
+  created_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
+}
+
+/* =====================================================
+   DOCTOR (MANAGED ENTITY)
+===================================================== */
+
+Table doctors {
+  id bigint [pk, increment]
+  user_id bigint [unique] // nếu là doctor đăng nhập hệ thống
+  department_id bigint
+  full_name varchar(255) [not null]
+  gender varchar(10) // MALE, FEMALE
+  specialization varchar(255)
+  phone varchar(20)
+  email varchar(255)
+  working_start_time time
+  working_end_time time
+  status varchar(20) // ACTIVE, INACTIVE
+  created_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
+}
+
+/* =====================================================
+   PATIENT
+===================================================== */
+
+Table patients {
+  id bigint [pk, increment]
+  full_name varchar(255) [not null]
+  gender varchar(10)
+  date_of_birth date
+  phone varchar(20)
+  address text
+  identity_number varchar(50)
+  created_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
+}
+
+/* =====================================================
+   APPOINTMENT (CREATED BY STAFF)
+===================================================== */
+
+Table appointments {
+  id bigint [pk, increment]
+  patient_id bigint [not null]
+  doctor_id bigint [not null]
+  created_by bigint [not null] // staff user
+  appointment_date datetime [not null]
+  status varchar(20) // SCHEDULED, COMPLETED, CANCELLED
+  note text
+  created_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
+}
+
+/* =====================================================
+   MEDICAL RECORD
+===================================================== */
+
+Table medical_records {
+  id bigint [pk, increment]
+  patient_id bigint [not null]
+  doctor_id bigint [not null]
+  appointment_id bigint
+  visit_date datetime [not null]
+  note text
+  status varchar(20) // OPEN, CLOSED
+  created_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
+}
+
+/* =====================================================
+   DISEASE & SYMPTOM (STANDARDIZED)
+===================================================== */
+
+Table diseases {
+  id bigint [pk, increment]
+  code varchar(50) [unique, not null]
+  name varchar(255) [not null]
+  description text
+  created_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
+}
+
+Table symptoms {
+  id bigint [pk, increment]
+  name varchar(255) [unique, not null]
+  description text
+  created_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
+}
+
+Table disease_symptoms {
+  disease_id bigint [not null]
+  symptom_id bigint [not null]
+
+  indexes {
+    (disease_id, symptom_id) [pk]
+  }
+}
+
+Table medical_record_symptoms {
+  medical_record_id bigint [not null]
+  symptom_id bigint [not null]
+
+  indexes {
+    (medical_record_id, symptom_id) [pk]
+  }
+}
+
+Table medical_record_diseases {
+  medical_record_id bigint [not null]
+  disease_id bigint [not null]
+  is_primary boolean [default: false]
+
+  indexes {
+    (medical_record_id, disease_id) [pk]
+  }
+}
+
+/* =====================================================
+   PRESCRIPTION
+===================================================== */
+
+Table prescriptions {
+  id bigint [pk, increment]
+  medical_record_id bigint [not null]
+  created_at datetime
+  status varchar(20) // PENDING, DISPENSED
+  note text
+}
+
+Table prescription_items {
+  prescription_id bigint [not null]
+  medicine_id bigint [not null]
+  quantity int [not null]
+  dosage varchar(255)
+  instructions text
+
+  indexes {
+    (prescription_id, medicine_id) [pk]
+  }
+}
+
+/* =====================================================
+   PHARMACY
+===================================================== */
+
+Table medicines {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  unit varchar(50)
+  price decimal(15,2)
+  stock_quantity int [default: 0]
+  created_at datetime
+  updated_at datetime
+  is_deleted boolean [default: false]
+}
+
+Table medicine_batches {
+  id bigint [pk, increment]
+  medicine_id bigint [not null]
+  batch_number varchar(100)
+  expiry_date date
+  quantity int [not null]
+}
+
+Table invoices {
+  id bigint [pk, increment]
+  prescription_id bigint
+  pharmacist_id bigint [not null]
+  total_amount decimal(15,2)
+  status varchar(20) // UNPAID, PAID
+  created_at datetime
+}
+
+Table invoice_items {
+  invoice_id bigint [not null]
+  medicine_id bigint [not null]
+  quantity int [not null]
+  price decimal(15,2)
+
+  indexes {
+    (invoice_id, medicine_id) [pk]
+  }
+}
+
+/* =====================================================
+   RELATIONS
+===================================================== */
+
+Ref: user_roles.user_id > users.id
+Ref: user_roles.role_id > roles.id
+Ref: role_permissions.role_id > roles.id
+Ref: role_permissions.permission_id > permissions.id
+
+Ref: doctors.user_id > users.id
+Ref: doctors.department_id > departments.id
+
+Ref: appointments.patient_id > patients.id
+Ref: appointments.doctor_id > doctors.id
+Ref: appointments.created_by > users.id
+
+Ref: medical_records.patient_id > patients.id
+Ref: medical_records.doctor_id > doctors.id
+Ref: medical_records.appointment_id > appointments.id
+
+Ref: disease_symptoms.disease_id > diseases.id
+Ref: disease_symptoms.symptom_id > symptoms.id
+
+Ref: medical_record_symptoms.medical_record_id > medical_records.id
+Ref: medical_record_symptoms.symptom_id > symptoms.id
+
+Ref: medical_record_diseases.medical_record_id > medical_records.id
+Ref: medical_record_diseases.disease_id > diseases.id
+
+Ref: prescriptions.medical_record_id > medical_records.id
+Ref: prescription_items.prescription_id > prescriptions.id
+Ref: prescription_items.medicine_id > medicines.id
+
+Ref: medicine_batches.medicine_id > medicines.id
+
+Ref: invoices.prescription_id > prescriptions.id
+Ref: invoices.pharmacist_id > users.id
+Ref: invoice_items.invoice_id > invoices.id
+Ref: invoice_items.medicine_id > medicines.id
