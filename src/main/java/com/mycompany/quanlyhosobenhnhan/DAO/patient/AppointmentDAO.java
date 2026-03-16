@@ -103,7 +103,7 @@ public class AppointmentDAO extends BaseDAO<Appointment> {
 
     public List<Appointment> findUpcomingByDoctorId(int doctorId) {
         return executeQuery(
-                "SELECT * FROM appointments WHERE doctor_id=? AND appointment_time > NOW() AND status = ? AND deleted_at IS NULL ORDER BY appointment_time",
+                "SELECT * FROM appointments WHERE doctor_id=? AND DATE(appointment_time) >= CURDATE() AND status = ? AND deleted_at IS NULL ORDER BY appointment_time",
                 doctorId, AppointmentStatus.SCHEDULED.getValue());
     }
 

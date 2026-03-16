@@ -113,6 +113,12 @@ public class MedicalRecordDAO extends BaseDAO<MedicalRecord> {
                 doctorId);
     }
 
+    public MedicalRecord findByAppointmentId(int appointmentId) {
+        return executeQuerySingle(
+                "SELECT " + ALL_COLUMNS + " FROM medical_records WHERE appointment_id=? AND deleted_at IS NULL",
+                appointmentId);
+    }
+
     public MedicalRecord findLatestByPatientId(int patientId) {
         return executeQuerySingle(
                 "SELECT " + ALL_COLUMNS + " FROM medical_records WHERE patient_id=? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1",

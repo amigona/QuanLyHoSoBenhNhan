@@ -38,6 +38,12 @@ public class MedicalRecordDiseaseDAO extends BaseDAO<MedicalRecordDisease> {
                 id);
     }
 
+    public boolean deleteByMedicalRecordId(int medicalRecordId) {
+        return executeUpdate(
+                "DELETE FROM medical_record_disease WHERE medical_record_id=?",
+                medicalRecordId);
+    }
+
     public boolean deleteByRecordAndDiseaseId(int recordId, int diseaseId) {
         return executeUpdate(
                 "DELETE FROM medical_record_disease WHERE medical_record_id=? AND disease_id=?",

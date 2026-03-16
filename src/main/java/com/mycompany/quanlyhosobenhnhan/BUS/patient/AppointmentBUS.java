@@ -68,13 +68,14 @@ public class AppointmentBUS {
         if (patient == null) return "Vui lòng chọn một bệnh nhân hợp lệ.";
         if (doctor == null) return "Vui lòng chọn một bác sĩ.";
         if (appointmentTime == null) return "Vui lòng chọn ngày và giờ hẹn.";
-        if (appointmentTime.isBefore(LocalDateTime.now())) return "Không thể đặt lịch hẹn cho thời gian trong quá khứ.";
+        if (appointmentTime.toLocalDate().isBefore(java.time.LocalDate.now())) return "Không thể đặt lịch hẹn cho ngày trong quá khứ.";
 
-        LocalDateTime startTime = appointmentTime.minusMinutes(29);
-        LocalDateTime endTime = appointmentTime.plusMinutes(29);
-        if (!appointmentDAO.findByDoctorAndTimeRange(doctor.getId(), startTime, endTime).isEmpty()) {
-            return "Bác sĩ đã có lịch hẹn trong khoảng thời gian này. Vui lòng chọn thời gian khác.";
-        }
+        // Đã tắt chức năng kiểm tra trùng giờ hẹn do thời gian mặc định được đưa về 00:00:00
+        // LocalDateTime startTime = appointmentTime.minusMinutes(29);
+        // LocalDateTime endTime = appointmentTime.plusMinutes(29);
+        // if (!appointmentDAO.findByDoctorAndTimeRange(doctor.getId(), startTime, endTime).isEmpty()) {
+        //     return "Bác sĩ đã có lịch hẹn trong khoảng thời gian này. Vui lòng chọn thời gian khác.";
+        // }
 
         Appointment newAppointment = new Appointment();
         newAppointment.setPatientId(patient.getId());
@@ -92,7 +93,7 @@ public class AppointmentBUS {
         if (app.getStatus() == AppointmentStatus.COMPLETED || app.getStatus() == AppointmentStatus.CANCELLED) {
             return "Không thể hủy lịch hẹn đã hoàn thành hoặc đã bị hủy.";
         }
-        return appointmentDAO.deleteById(appointmentId) ? null : "Hủy lịch hẹn thất bại.";
+        return appointmentDAO.updateStatus(appointmentId, AppointmentStatus.CANCELLED) ? null : "Hủy lịch hẹn thất bại.";
     }
 
     public List<AppointmentDisplayData> getAllAppointmentsForDisplay() {

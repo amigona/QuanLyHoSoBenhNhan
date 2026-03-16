@@ -127,7 +127,13 @@ CREATE TABLE medical_records (
     appointment_id INT NOT NULL UNIQUE,
     patient_id INT NOT NULL,
     doctor_id INT NOT NULL,
+    visit_date DATETIME,
+    symptoms_note TEXT,
+    diagnosis_note TEXT,
+    status INT DEFAULT 1,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME,
+    deleted_at DATETIME,
     FOREIGN KEY (appointment_id) REFERENCES appointments(id),
     FOREIGN KEY (patient_id) REFERENCES patients(id),
     FOREIGN KEY (doctor_id) REFERENCES doctors(id)
@@ -279,6 +285,14 @@ CREATE TABLE prescription_details (
     instruction TEXT,
     FOREIGN KEY (prescription_id) REFERENCES prescriptions(id),
     FOREIGN KEY (medicine_id) REFERENCES medicines(id)
+);
+CREATE TABLE medical_record_disease (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    medical_record_id INT NOT NULL,
+    disease_id INT NOT NULL,
+    note TEXT,
+    FOREIGN KEY (medical_record_id) REFERENCES medical_records(id),
+    FOREIGN KEY (disease_id) REFERENCES diseases(id)
 );
 CREATE INDEX idx_disease_medicine_medicine ON disease_medicines(medicine_id);
 CREATE INDEX idx_import_detail_receipt ON import_receipt_details(import_receipt_id);
