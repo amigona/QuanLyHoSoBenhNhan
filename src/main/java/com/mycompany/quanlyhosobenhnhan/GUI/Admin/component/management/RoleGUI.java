@@ -228,13 +228,21 @@ public class RoleGUI extends JPanel {
     }
 
     private void update() {
-
         if (mode != FormMode.EDIT)
             return;
 
         Role r = getFormData();
         if (r == null)
             return;
+
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Xác nhận cập nhật Role '" + r.getCode() + " - " + r.getName() + "' (ID: " + r.getId() + ")?",
+                "Xác nhận cập nhật",
+                JOptionPane.YES_NO_OPTION);
+
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
 
         try {
             if (roleBUS.update(r)) {
@@ -247,13 +255,22 @@ public class RoleGUI extends JPanel {
     }
 
     private void delete() {
-
         if (mode != FormMode.EDIT)
             return;
         if (txtId.getText().isEmpty())
             return;
 
         int id = Integer.parseInt(txtId.getText());
+        Role r = getFormData();
+
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Xác nhận xóa Role '" + r.getCode() + " - " + r.getName() + "' (ID: " + id + ")?",
+                "Xác nhận xóa",
+                JOptionPane.YES_NO_OPTION);
+
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
 
         if (roleBUS.delete(id)) {
             JOptionPane.showMessageDialog(this, "Xóa thành công");

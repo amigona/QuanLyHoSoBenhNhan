@@ -8,7 +8,7 @@ import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 
 import com.mycompany.quanlyhosobenhnhan.GUI.Login.Login;
-import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management.DepartmentGUI;
+import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management.RoleGUI;
 
 /**
  *
@@ -23,7 +23,7 @@ public class QuanLyHoSoBenhNhan {
             frame.setSize(900, 600);
             frame.setLocationRelativeTo(null);
 
-            frame.add(new DepartmentGUI());
+            frame.add(new RoleGUI());
             frame.setVisible(true);
             // new Login().setVisible(true);
         });

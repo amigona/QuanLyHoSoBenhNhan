@@ -65,21 +65,31 @@ public class RoleBUS {
     // =====================================================
 
     private void validateRole(Role role, boolean isInsert) throws ValidationException {
+        String code = role.getCode();
+        String name = role.getName();
 
-        if (role.getCode() == null || role.getCode().isEmpty()) {
-            throw new ValidationException("Role code is required");
+        if (code == null || code.trim().isEmpty()) {
+            throw new ValidationException("Mã vai trò không được để trống");
         }
 
-        if (role.getName() == null || role.getName().isEmpty()) {
-            throw new ValidationException("Role name is required");
+        if (code.trim().length() < 3) {
+            throw new ValidationException("Mã vai trò phải từ 3 ký tự trở lên");
+        }
+
+        if (name == null || name.trim().isEmpty()) {
+            throw new ValidationException("Tên vai trò không được để trống");
+        }
+
+        if (name.trim().length() < 3) {
+            throw new ValidationException("Tên vai trò phải từ 3 ký tự trở lên");
         }
 
         // ===== unique code =====
-        Role exist = roleDAO.findByCode(role.getCode());
+        Role exist = roleDAO.findByCode(code.trim());
 
         if (exist != null) {
             if (isInsert || exist.getId() != role.getId()) {
-                throw new ValidationException("Role code already exists");
+                throw new ValidationException("Mã vai trò đã tồn tại");
             }
         }
     }
