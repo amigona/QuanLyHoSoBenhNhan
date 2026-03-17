@@ -59,25 +59,25 @@ public class SupplierDAO extends BaseDAO<Supplier> {
     }
 
     public Supplier findById(int id) {
+
         return executeQuerySingle(
-                "SELECT * FROM suppliers WHERE id=? AND deleted_at IS NULL",
+                addNotDeletedCondition("SELECT * FROM suppliers WHERE id=?"),
                 id);
     }
 
     public Supplier findBySupplierName(String supplierName) {
+
         return executeQuerySingle(
-                "SELECT * FROM suppliers WHERE supplier_name=? AND deleted_at IS NULL",
+                addNotDeletedCondition("SELECT * FROM suppliers WHERE supplier_name=?"),
                 supplierName);
     }
 
     public List<Supplier> findAll() {
-        return executeQuery(
-                "SELECT * FROM suppliers WHERE deleted_at IS NULL ORDER BY supplier_name");
+        String sql = "SELECT * FROM suppliers";
+        sql = addNotDeletedCondition(sql);
+        sql += " ORDER BY id";
+
+        return executeQuery(sql);
     }
 
-    public List<Supplier> searchByName(String name) {
-        return executeQuery(
-                "SELECT * FROM suppliers WHERE supplier_name LIKE ? AND deleted_at IS NULL ORDER BY supplier_name",
-                "%" + name + "%");
-    }
 }

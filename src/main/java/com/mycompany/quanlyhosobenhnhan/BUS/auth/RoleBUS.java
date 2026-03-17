@@ -1,6 +1,5 @@
 package com.mycompany.quanlyhosobenhnhan.BUS.auth;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.auth.RoleDAO;
@@ -11,7 +10,11 @@ public class RoleBUS {
 
     private final RoleDAO roleDAO = new RoleDAO();
 
-    public List<Role> getAllRoles() {
+    // =====================================================
+    // ===================== GET ============================
+    // =====================================================
+
+    public List<Role> getAll() {
         return roleDAO.findAll();
     }
 
@@ -23,43 +26,61 @@ public class RoleBUS {
         return roleDAO.findByCode(code);
     }
 
-    public boolean addRole(Role role) throws ValidationException {
+    // =====================================================
+    // ===================== INSERT =========================
+    // =====================================================
+
+    public boolean insert(Role role) throws ValidationException {
 
         validateRole(role, true);
-
-        if (roleDAO.findByCode(role.getCode()) != null)
-            throw new ValidationException("Role code đã tồn tại");
 
         return roleDAO.insert(role);
     }
 
-    public boolean updateRole(Role role) throws ValidationException {
+    // =====================================================
+    // ===================== UPDATE =========================
+    // =====================================================
+
+    public boolean update(Role role) throws ValidationException {
+
+        if (role.getId() == 0) {
+            throw new ValidationException("Role ID is required");
+        }
 
         validateRole(role, false);
-
-        Role existing = roleDAO.findByCode(role.getCode());
-
-        if (existing != null && existing.getId() != role.getId())
-            throw new ValidationException("Role code đã tồn tại");
 
         return roleDAO.update(role);
     }
 
-    public boolean deleteRole(int id) {
+    // =====================================================
+    // ===================== DELETE =========================
+    // =====================================================
+
+    public boolean delete(int id) {
         return roleDAO.deleteById(id);
     }
 
-    private void validateRole(Role role, boolean isCreate) throws ValidationException {
+    // =====================================================
+    // ===================== VALIDATION =====================
+    // =====================================================
 
-        List<String> errors = new ArrayList<>();
+    private void validateRole(Role role, boolean isInsert) throws ValidationException {
 
-        if (role.getCode() == null || role.getCode().isBlank())
-            errors.add("Role code không được để trống");
+        if (role.getCode() == null || role.getCode().isEmpty()) {
+            throw new ValidationException("Role code is required");
+        }
 
-        if (role.getName() == null || role.getName().isBlank())
-            errors.add("Role name không được để trống");
+        if (role.getName() == null || role.getName().isEmpty()) {
+            throw new ValidationException("Role name is required");
+        }
 
-        if (!errors.isEmpty())
-            throw new ValidationException(errors);
+        // ===== unique code =====
+        Role exist = roleDAO.findByCode(role.getCode());
+
+        if (exist != null) {
+            if (isInsert || exist.getId() != role.getId()) {
+                throw new ValidationException("Role code already exists");
+            }
+        }
     }
 }

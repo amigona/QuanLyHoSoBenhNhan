@@ -8,7 +8,27 @@ import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Department;
 import com.mycompany.quanlyhosobenhnhan.enums.DepartmentStatus;
 
+import com.mycompany.quanlyhosobenhnhan.DTO.DepartmentDTO;
+
 public class DepartmentDAO extends BaseDAO<Department> {
+
+    private DepartmentDTO mapToDTO(ResultSet rs) throws SQLException {
+        DepartmentDTO dto = new DepartmentDTO();
+        dto.setId(rs.getInt("id"));
+        dto.setCode(rs.getString("code"));
+        dto.setName(rs.getString("name"));
+        return dto;
+    }
+
+    public List<DepartmentDTO> findAllDTO() {
+        String sql = """
+                SELECT id, code, name
+                FROM departments
+                WHERE deleted_at IS NULL
+                ORDER BY code
+                """;
+        return executeQuery(sql, this::mapToDTO);
+    }
 
     @Override
     protected Department mapResultSet(ResultSet rs) throws SQLException {

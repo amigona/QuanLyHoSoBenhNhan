@@ -1,6 +1,5 @@
 package com.mycompany.quanlyhosobenhnhan.util;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class ValidationException extends Exception {

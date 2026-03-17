@@ -1,9 +1,9 @@
 package com.mycompany.quanlyhosobenhnhan.BUS.organization;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.organization.DoctorDAO;
+import com.mycompany.quanlyhosobenhnhan.DTO.DoctorDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Doctor;
 import com.mycompany.quanlyhosobenhnhan.enums.DoctorStatus;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
@@ -12,7 +12,23 @@ public class DoctorBUS {
 
     private final DoctorDAO doctorDAO = new DoctorDAO();
 
-    public List<Doctor> getAllDoctors() {
+    // =====================================================
+    // ===================== DTO (UI) =======================
+    // =====================================================
+
+    public List<DoctorDTO> getAllDTO() {
+        return doctorDAO.findAllDTO();
+    }
+
+    public List<DoctorDTO> searchDTO(String keyword, DoctorStatus status) {
+        return doctorDAO.searchDTO(keyword, status);
+    }
+
+    // =====================================================
+    // ===================== ENTITY =========================
+    // =====================================================
+
+    public List<Doctor> getAll() {
         return doctorDAO.findAll();
     }
 
@@ -20,52 +36,78 @@ public class DoctorBUS {
         return doctorDAO.findById(id);
     }
 
-    public boolean addDoctor(Doctor doctor) throws ValidationException {
+    // =====================================================
+    // ===================== INSERT =========================
+    // =====================================================
 
-        validateDoctor(doctor, true);
+    public boolean insert(Doctor d) throws ValidationException {
 
-        if (doctorDAO.findByUserId(doctor.getUserId()) != null) {
-            throw new ValidationException("User đã là bác sĩ");
-        }
+        validateDoctor(d, true);
 
-        if (doctorDAO.findByLicenseNumber(doctor.getLicenseNumber()) != null) {
-            throw new ValidationException("License number đã tồn tại");
-        }
-
-        return doctorDAO.insert(doctor);
+        return doctorDAO.insert(d);
     }
 
-    public boolean updateDoctor(Doctor doctor) throws ValidationException {
+    // =====================================================
+    // ===================== UPDATE =========================
+    // =====================================================
 
-        validateDoctor(doctor, false);
+    public boolean update(Doctor d) throws ValidationException {
 
-        Doctor existLicense = doctorDAO.findByLicenseNumber(doctor.getLicenseNumber());
-
-        if (existLicense != null && existLicense.getId() != doctor.getId()) {
-            throw new ValidationException("License number đã tồn tại");
+        if (d.getId() == 0) {
+            throw new ValidationException("Doctor ID is required");
         }
 
-        return doctorDAO.update(doctor);
+        validateDoctor(d, false);
+
+        return doctorDAO.update(d);
     }
 
-    public boolean deleteDoctor(int id) {
-        return doctorDAO.deleteById(id);
+    // =====================================================
+    // ===================== DELETE =========================
+    // =====================================================
+
+    public boolean delete(int id) {
+        return doctorDAO.deleteById(id); // hoặc softDelete tùy bạn
     }
 
-    private void validateDoctor(Doctor doctor, boolean isCreate) throws ValidationException {
+    // =====================================================
+    // ===================== VALIDATION =====================
+    // =====================================================
 
-        List<String> errors = new ArrayList<>();
+    private void validateDoctor(Doctor d, boolean isInsert) throws ValidationException {
 
-        if (doctor.getUserId() <= 0)
-            errors.add("UserId không hợp lệ");
+        if (d.getUserId() <= 0) {
+            throw new ValidationException("User không hợp lệ");
+        }
 
-        if (doctor.getSpecializationId() <= 0)
-            errors.add("SpecializationId không hợp lệ");
+        if (d.getSpecializationId() <= 0) {
+            throw new ValidationException("Specialization không hợp lệ");
+        }
 
-        if (doctor.getLicenseNumber() == null || doctor.getLicenseNumber().isBlank())
-            errors.add("License number không được trống");
+        if (d.getLicenseNumber() == null || d.getLicenseNumber().trim().isEmpty()) {
+            throw new ValidationException("License không được để trống");
+        }
 
-        if (!errors.isEmpty())
-            throw new ValidationException(errors);
+        if (d.getStatus() == null) {
+            throw new ValidationException("Status không hợp lệ");
+        }
+
+        // ===== unique license =====
+        Doctor exist = doctorDAO.findByLicenseNumber(d.getLicenseNumber());
+
+        if (exist != null) {
+            if (isInsert || exist.getId() != d.getId()) {
+                throw new ValidationException("License đã tồn tại");
+            }
+        }
+
+        // ===== 1 user chỉ là 1 doctor =====
+        Doctor existUser = doctorDAO.findByUserId(d.getUserId());
+
+        if (existUser != null) {
+            if (isInsert || existUser.getId() != d.getId()) {
+                throw new ValidationException("User đã là doctor");
+            }
+        }
     }
 }

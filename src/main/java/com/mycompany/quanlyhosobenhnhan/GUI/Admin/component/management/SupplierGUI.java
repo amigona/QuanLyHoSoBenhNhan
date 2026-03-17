@@ -1,254 +1,272 @@
-// package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management;
+package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management;
+
+import java.util.List;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+
+import com.mycompany.quanlyhosobenhnhan.BUS.pharmacy.SupplierBUS;
+import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.Supplier;
+import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
+import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
+
+import net.miginfocom.swing.MigLayout;
+
+public class SupplierGUI extends JPanel {
 
-// import com.mycompany.quanlyhosobenhnhan.BUS.pharmacy.SupplierBUS;
-// import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.Supplier;
+    private JTextField txtId, txtSupplierName, txtPhone;
+    private JTextArea txtAddress;
 
-// import net.miginfocom.swing.MigLayout;
+    private JTextField txtSearch;
 
-// import javax.swing.*;
-// import javax.swing.table.DefaultTableModel;
-// import java.util.List;
+    JButton btnAdd = new JButton("Add");
+    JButton btnUpdate = new JButton("Update");
+    JButton btnDelete = new JButton("Delete");
+    JButton btnRefresh = new JButton("Refresh");
 
-// import static javax.swing.WindowConstants.EXIT_ON_CLOSE;
+    private JTable table;
+    private DefaultTableModel tableModel;
+    private FormMode mode = FormMode.ADD;
 
-// public class SupplierGUI extends JFrame {
+    private final SupplierBUS supplierBUS = new SupplierBUS();
 
-//     private JTextField txtId, txtSupplierName, txtPhone, txtAddress;
+    public SupplierGUI() {
+        initUI();
+        // loadCombos();
+        loadTable();
+        setMode(FormMode.ADD);
+    }
 
-//     private JTable table;
-//     private DefaultTableModel tableModel;
+    private void initUI() {
+        setLayout(new MigLayout(
+                "fill, insets 10",
+                "[grow][right]",
+                "[][][grow]"));
 
-//     private final SupplierBUS supplierBUS = new SupplierBUS();
+        add(createFormPanel(), "cell 0 0, growx");
+        add(createSearchPanel(), "cell 0 1, growx");
+        add(createActionPanel(), "cell 1 0 1 2, aligny center");
+        add(createTablePanel(), "cell 0 2 2 1, grow");
 
-//     public SupplierGUI() {
-//         initUI();
-//         loadTable();
-//     }
-
-//     private void initUI() {
-
-//         setTitle("Supplier Management");
-//         setSize(900, 550);
-//         setLocationRelativeTo(null);
-//         setDefaultCloseOperation(EXIT_ON_CLOSE);
-
-//         setLayout(new MigLayout(
-//                 "fill",
-//                 "[grow]",
-//                 "[][][]"
-//         ));
-
-//         // ===== FORM =====
-//         JPanel formPanel = new JPanel(
-//                 new MigLayout("wrap 2", "[right][grow,fill]")
-//         );
-
-//         formPanel.add(new JLabel("ID:"));
-//         txtId = new JTextField();
-//         txtId.setEditable(true);
-//         formPanel.add(txtId);
-
-//         formPanel.add(new JLabel("Supplier Name:"));
-//         txtSupplierName = new JTextField();
-//         formPanel.add(txtSupplierName);
-
-//         formPanel.add(new JLabel("Phone:"));
-//         txtPhone = new JTextField();
-//         formPanel.add(txtPhone);
-
-//         formPanel.add(new JLabel("Address:"));
-//         txtAddress = new JTextField();
-//         formPanel.add(txtAddress);
-
-//         add(formPanel, "cell 0 0, grow");
-
-//         // ===== BUTTON =====
-//         JPanel buttonPanel = new JPanel(
-//                 new MigLayout("insets 0, gap 10", "[]10[]10[]10[]10[]"));
-
-//         JButton btnAdd = new JButton("Add");
-//         JButton btnUpdate = new JButton("Update");
-//         JButton btnDelete = new JButton("Delete");
-//         JButton btnFindId = new JButton("Find ID");
-//         JButton btnClear = new JButton("Clear");
-
-//         buttonPanel.add(btnAdd);
-//         buttonPanel.add(btnUpdate);
-//         buttonPanel.add(btnDelete);
-//         buttonPanel.add(btnFindId);
-//         buttonPanel.add(btnClear);
-
-//         add(buttonPanel, "cell 0 1, center");
-
-//         // ===== TABLE =====
-//         tableModel = new DefaultTableModel(
-//                 new String[]{"ID", "Supplier Name", "Phone", "Address"},
-//                 0
-//         );
-
-//         table = new JTable(tableModel);
-
-//         JScrollPane scroll = new JScrollPane(table);
-
-//         add(scroll, "cell 0 2, grow");
-
-//         // ===== ACTION =====
-//         btnAdd.addActionListener(e -> addSupplier());
-//         btnUpdate.addActionListener(e -> updateSupplier());
-//         btnDelete.addActionListener(e -> deleteSupplier());
-//         btnFindId.addActionListener(e -> findSupplier());
-//         btnClear.addActionListener(e -> clearForm());
-
-//         table.getSelectionModel().addListSelectionListener(e -> loadSelectedRow());
-//     }
-
-//     // ===== LOAD TABLE =====
-//     private void loadTable() {
-
-//         tableModel.setRowCount(0);
-
-//         List<Supplier> list = supplierBUS.getAllSuppliers();
-
-//         for (Supplier s : list) {
-
-//             tableModel.addRow(new Object[]{
-//                     s.getId(),
-//                     s.getSupplierName(),
-//                     s.getPhone(),
-//                     s.getAddress()
-//             });
-//         }
-//     }
-
-//     // ===== GET FORM DATA =====
-//     private Supplier getFormData() {
-
-//         try {
-
-//             Supplier s = new Supplier();
-
-//             if (!txtId.getText().trim().isEmpty()) {
-//                 s.setId(Integer.parseInt(txtId.getText()));
-//             }
-
-//             s.setSupplierName(txtSupplierName.getText().trim());
-//             s.setPhone(txtPhone.getText().trim());
-//             s.setAddress(txtAddress.getText().trim());
-
-//             return s;
-
-//         } catch (Exception e) {
-
-//             JOptionPane.showMessageDialog(this, "Invalid input data");
-
-//             return null;
-//         }
-//     }
-
-//     // ===== ADD =====
-//     private void addSupplier() {
-
-//         Supplier s = getFormData();
-
-//         if (s != null && supplierBUS.addSupplier(s)) {
-
-//             JOptionPane.showMessageDialog(this, "Added successfully");
-
-//             loadTable();
-
-//             clearForm();
-//         }
-//     }
-
-//     // ===== UPDATE =====
-//     private void updateSupplier() {
-
-//         Supplier s = getFormData();
-
-//         if (s != null && supplierBUS.updateSupplier(s)) {
-
-//             JOptionPane.showMessageDialog(this, "Updated successfully");
-
-//             loadTable();
-//         }
-//     }
-
-//     // ===== DELETE =====
-//     private void deleteSupplier() {
-
-//         if (txtId.getText().trim().isEmpty()) {
-
-//             JOptionPane.showMessageDialog(this, "Please select a supplier");
-
-//             return;
-//         }
-
-//         int id = Integer.parseInt(txtId.getText());
-
-//         if (supplierBUS.deleteSupplier(id)) {
-
-//             JOptionPane.showMessageDialog(this, "Deleted successfully");
-
-//             loadTable();
-
-//             clearForm();
-//         }
-//     }
-
-//     // ===== FIND =====
-//     private void findSupplier() {
-
-//         if (txtId.getText().trim().isEmpty()) {
-
-//             JOptionPane.showMessageDialog(this, "Please enter ID");
-
-//             return;
-//         }
-
-//         int id = Integer.parseInt(txtId.getText());
- 
-//         Supplier s = supplierBUS.getSupplierById(id);
-
-//         if (s != null) {
-
-//             txtSupplierName.setText(s.getSupplierName());
-//             txtPhone.setText(s.getPhone());
-//             txtAddress.setText(s.getAddress());
-
-//         } else {
-
-//             JOptionPane.showMessageDialog(this, "Supplier not found");
-
-//         }
-//     }
-
-//     // ===== CLEAR =====
-//     private void clearForm() {
-
-//         txtId.setText("");
-//         txtSupplierName.setText("");
-//         txtPhone.setText("");
-//         txtAddress.setText("");
-//     }
-
-//     // ===== LOAD ROW =====
-//     private void loadSelectedRow() {
-
-//         int row = table.getSelectedRow();
-
-//         if (row >= 0) {
-
-//             txtId.setText(tableModel.getValueAt(row, 0).toString());
-//             txtSupplierName.setText(tableModel.getValueAt(row, 1).toString());
-//             txtPhone.setText(tableModel.getValueAt(row, 2).toString());
-//             txtAddress.setText(tableModel.getValueAt(row, 3).toString());
-//         }
-//     }
-
-//     public static void main(String[] args) {
-
-//         SwingUtilities.invokeLater(() ->
-//                 new SupplierGUI().setVisible(true)
-//         );
-//     }
-// }
+        table.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && table.getSelectedRow() >= 0) {
+                loadSelectedRow();
+                setMode(FormMode.EDIT);
+            }
+        });
+    }
+
+    private JPanel createFormPanel() {
+        JPanel panel = new JPanel(new MigLayout("wrap 2, fillx, insets 10, align center", "[right][grow, fill]"));
+        panel.setBorder(BorderFactory.createTitledBorder("Thông tin nhà cung cấp"));
+
+        txtId = new JTextField();
+        txtId.setEditable(false);
+
+        txtSupplierName = new JTextField();
+        txtPhone = new JTextField();
+        txtAddress = new JTextArea(3, 20);
+
+        panel.add(new JLabel("ID:"));
+        panel.add(txtId, "growx");
+
+        panel.add(new JLabel("Tên nhà cung cấp:"));
+        panel.add(txtSupplierName, "growx");
+
+        panel.add(new JLabel("Điện thoại:"));
+        panel.add(txtPhone, "growx");
+
+        panel.add(new JLabel("Địa chỉ:"));
+        panel.add(new JScrollPane(txtAddress), "growx");
+
+        return panel;
+    }
+
+    private JPanel createActionPanel() {
+        JPanel panel = new JPanel(new MigLayout("wrap 1, fillx, insets 10", "[grow]"));
+        panel.setBorder(BorderFactory.createTitledBorder("Tương tác"));
+
+        panel.add(btnAdd, "growx");
+        panel.add(btnUpdate, "growx");
+        panel.add(btnDelete, "growx");
+        panel.add(btnRefresh, "growx");
+
+        btnAdd.addActionListener(e -> insert());
+        btnUpdate.addActionListener(e -> update());
+        btnDelete.addActionListener(e -> delete());
+        btnRefresh.addActionListener(e -> reset());
+
+        return panel;
+    }
+
+    private JPanel createSearchPanel() {
+        JPanel panel = new JPanel(new MigLayout("insets 5", "[][grow][]"));
+        panel.setBorder(BorderFactory.createTitledBorder("Tìm kiếm"));
+
+        txtSearch = new JTextField();
+        JButton btnSearch = new JButton("Find");
+
+        panel.add(new JLabel("Từ khóa:"));
+        panel.add(txtSearch, "growx");
+        panel.add(btnSearch);
+
+        btnSearch.addActionListener(e -> search());
+
+        txtSearch.addActionListener(e -> search());
+
+        return panel;
+
+    }
+
+    private JScrollPane createTablePanel() {
+        tableModel = new DefaultTableModel(
+                new String[] { "ID", "Tên nhà cung cấp", "Điện thoại", "Địa chỉ" }, 0);
+
+        table = new JTable(tableModel);
+
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setBorder(BorderFactory.createTitledBorder("Danh sách nhà cung cấp"));
+
+        return scroll;
+    }
+
+    private void loadTable() {
+        loadTable(supplierBUS.getAll());
+
+        table.clearSelection();
+        setMode(FormMode.ADD);
+    }
+
+    private void loadTable(List<Supplier> list) {
+        tableModel.setRowCount(0);
+        for (Supplier s : list) {
+            tableModel.addRow(new Object[] {
+                    s.getId(),
+                    s.getSupplierName(),
+                    s.getPhone(),
+                    s.getAddress()
+            });
+        }
+    }
+
+    private Supplier getFormData() {
+        try {
+            Supplier s = new Supplier();
+            if (!txtId.getText().isEmpty()) {
+                s.setId(Integer.parseInt(txtId.getText()));
+            }
+            s.setSupplierName(txtSupplierName.getText());
+            s.setPhone(txtPhone.getText());
+            s.setAddress(txtAddress.getText());
+            return s;
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Dữ liệu không hợp lệ");
+            return null;
+        }
+    }
+
+    private void insert() {
+        Supplier s = getFormData();
+        if (s == null)
+            return;
+        try {
+            if (supplierBUS.insert(s)) {
+                JOptionPane.showMessageDialog(this, "Thêm thành công");
+                loadTable();
+                reset();
+            }
+        } catch (ValidationException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+
+    private void update() {
+        if (mode != FormMode.EDIT)
+            return;
+        Supplier s = getFormData();
+        if (s == null)
+            return;
+        try {
+            if (supplierBUS.update(s)) {
+                JOptionPane.showMessageDialog(this, "Cập nhật thành công");
+                loadTable();
+            }
+        } catch (ValidationException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+
+    private void delete() {
+        if (mode != FormMode.EDIT || txtId.getText().isEmpty())
+            return;
+        int id = Integer.parseInt(txtId.getText());
+        if (supplierBUS.delete(id)) {
+            JOptionPane.showMessageDialog(this, "Xóa thành công");
+            loadTable();
+            reset();
+        }
+    }
+
+    private void search() {
+        String keyword = txtSearch.getText().trim().toLowerCase();
+
+        List<Supplier> list = supplierBUS.getAll();
+
+        list = list.stream()
+                .filter(s -> s.getSupplierName().toLowerCase().contains(keyword)
+                        || s.getPhone().toLowerCase().contains(keyword))
+                .toList();
+
+        loadTable(list);
+    }
+
+    private void loadSelectedRow() {
+        int row = table.getSelectedRow();
+        if (row < 0)
+            return;
+
+        txtId.setText(table.getValueAt(row, 0).toString());
+        txtSupplierName.setText(table.getValueAt(row, 1).toString());
+        txtPhone.setText(table.getValueAt(row, 2).toString());
+        txtAddress.setText(table.getValueAt(row, 3).toString());
+    }
+
+    private void reset() {
+        txtId.setText("");
+        txtSupplierName.setText("");
+        txtPhone.setText("");
+        txtAddress.setText("");
+        txtSearch.setText("");
+
+        table.clearSelection();
+        loadTable();
+    }
+
+    private void setMode(FormMode newMode) {
+        mode = newMode;
+        switch (mode) {
+            case ADD:
+                txtId.setEditable(false);
+                txtSupplierName.setEditable(true);
+                btnAdd.setEnabled(true);
+                btnUpdate.setEnabled(false);
+                btnDelete.setEnabled(false);
+                break;
+            case EDIT:
+                txtId.setEditable(false);
+                txtSupplierName.setEditable(false);
+                btnAdd.setEnabled(false);
+                btnUpdate.setEnabled(true);
+                btnDelete.setEnabled(true);
+                break;
+        }
+    }
+}

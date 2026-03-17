@@ -105,6 +105,23 @@ public abstract class BaseDAO<T> {
      * =====================================================
      */
 
+    protected <T> T executeScalar(String sql, Object... params) {
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            setParameters(stmt, params);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return (T) rs.getObject(1);
+                }
+            }
+        } catch (SQLException e) {
+            logError(e, sql, params);
+        }
+        return null;
+    }
+
     protected Long executeInsertAndReturnId(String sql, Object... params) {
         try (Connection conn = DBConnection.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {

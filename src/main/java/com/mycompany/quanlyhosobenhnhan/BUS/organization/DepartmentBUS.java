@@ -1,12 +1,18 @@
 package com.mycompany.quanlyhosobenhnhan.BUS.organization;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.organization.DepartmentDAO;
+import com.mycompany.quanlyhosobenhnhan.DTO.DepartmentDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Department;
+import java.util.ArrayList;
 import java.util.List;
 
 public class DepartmentBUS {
 
     private final DepartmentDAO departmentDAO = new DepartmentDAO();
+
+    public List<DepartmentDTO> getAllDTO() {
+        return departmentDAO.findAllDTO();
+    }
 
     public List<Department> getAll() {
         return departmentDAO.findAll();

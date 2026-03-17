@@ -151,7 +151,11 @@ public class UserGUI extends JPanel {
 
         btnSearch.addActionListener(e -> search());
 
+        // Enter key on txtSearch triggers search
+        txtSearch.addActionListener(e -> search());
+
         return panel;
+
     }
 
     private JScrollPane createTablePanel() {
@@ -336,6 +340,7 @@ public class UserGUI extends JPanel {
         switch (mode) {
             case ADD -> {
                 txtId.setEditable(false);
+                txtUsername.setEditable(true);
 
                 btnAdd.setEnabled(true);
                 btnUpdate.setEnabled(false);

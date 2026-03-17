@@ -179,6 +179,18 @@ public class UserDAO extends BaseDAO<User> {
         return executeQuery(sql.toString(), this::mapToDTO, params.toArray());
     }
 
+    public boolean existsByEmail(String email, Integer excludeId) {
+        String sql = "SELECT COUNT(*) FROM users WHERE email = ? AND deleted_at IS NULL";
+        List<Object> params = new ArrayList<>();
+        params.add(email.trim());
+        if (excludeId != null) {
+            sql += " AND id != ?";
+            params.add(excludeId);
+        }
+        Integer count = executeScalar(sql, params.toArray());
+        return count != null && count > 0;
+    }
+
     public User authenticate(String username, String password) {
         User user = findByUsername(username);
         if (user == null) {

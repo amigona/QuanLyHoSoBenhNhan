@@ -113,46 +113,55 @@ public class UserBUS {
 
     private void validateUser(User u, boolean isInsert) throws ValidationException {
 
-        if (u.getUsername() == null || u.getUsername().isEmpty()) {
-            throw new ValidationException("Username is required");
+        if (u.getUsername() == null || u.getUsername().length() < 6) {
+            throw new ValidationException("Username phải có ít nhất 6 ký tự");
         }
 
         if (isInsert) {
-            if (u.getPasswordHash() == null || u.getPasswordHash().isEmpty()) {
-                throw new ValidationException("Password is required");
+            if (u.getPasswordHash() == null || u.getPasswordHash().length() < 6) {
+                throw new ValidationException("Password phải có ít nhất 6 ký tự");
             }
         }
 
-        if (u.getFullName() == null || u.getFullName().isEmpty()) {
-            throw new ValidationException("Full name is required");
+        if (u.getFullName() == null || u.getFullName().length() < 3) {
+            throw new ValidationException("Họ tên phải có ít nhất 3 ký tự");
         }
 
-        if (u.getEmail() == null || u.getEmail().isEmpty()) {
-            throw new ValidationException("Email is required");
-        }
+        validateEmail(u.getEmail(), u.getId());
 
-        if (u.getRoleId() == 0) {
-            throw new ValidationException("Role is required");
+        if (u.getRoleId() <= 0) {
+            throw new ValidationException("Role phải được chọn cụ thể, không được chọn ALL");
         }
 
         if (u.getStatus() == null) {
-            throw new ValidationException("Status is required");
+            throw new ValidationException("Status phải được chọn cụ thể, không được chọn ALL");
         }
 
         // ===== unique username =====
         User exist = userDAO.findByUsername(u.getUsername());
         if (exist != null) {
             if (isInsert || exist.getId() != u.getId()) {
-                throw new ValidationException("Username already exists");
+                throw new ValidationException("Username đã tồn tại");
             }
         }
 
-        // ===== unique email =====
-        User existEmail = userDAO.findByEmail(u.getEmail());
-        if (existEmail != null) {
-            if (isInsert || existEmail.getId() != u.getId()) {
-                throw new ValidationException("Email already exists");
-            }
+    }
+
+    private void validateEmail(String email, Integer userId) throws ValidationException {
+        if (email == null || email.trim().isEmpty()) {
+            throw new ValidationException("Email không được để trống");
+        }
+
+        email = email.trim();
+
+        String regex = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$";
+        if (!email.matches(regex)) {
+            throw new ValidationException("Email không hợp lệ");
+        }
+
+        // check trùng (trừ chính nó khi update)
+        if (userDAO.existsByEmail(email, userId)) {
+            throw new ValidationException("Email đã tồn tại");
         }
     }
 }

@@ -4,48 +4,51 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.organization.SpecializationDAO;
+import com.mycompany.quanlyhosobenhnhan.DTO.SpecializationDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Specialization;
+import com.mycompany.quanlyhosobenhnhan.enums.SpecializationStatus;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
 public class SpecializationBUS {
 
     private final SpecializationDAO specializationDAO = new SpecializationDAO();
 
-    public List<Specialization> getAllSpecializations() {
-        return specializationDAO.findAll();
+    public List<SpecializationDTO> getAllDTO() {
+        return specializationDAO.getAllDTO();
     }
 
-    public Specialization getById(int id) {
-        return specializationDAO.findById(id);
+    public List<SpecializationDTO> searchDTO(String keyword, SpecializationStatus status) {
+        return specializationDAO.searchDTO(keyword, status);
     }
 
-    public Specialization getByCode(String code) {
-        return specializationDAO.findByCode(code);
+    public int getIdByCode(String code) {
+        Specialization s = specializationDAO.findByCode(code);
+        return s != null ? s.getId() : -1;
     }
 
-    public boolean addSpecialization(Specialization specialization) throws ValidationException {
+    public boolean add(Specialization specialization) throws ValidationException {
 
         validateSpecialization(specialization, true);
 
         if (specializationDAO.findByCode(specialization.getCode()) != null)
-            throw new ValidationException("Specialization code đã tồn tại");
+            throw new ValidationException("Mã chuyên khoa đã tồn tại");
 
         return specializationDAO.insert(specialization);
     }
 
-    public boolean updateSpecialization(Specialization specialization) throws ValidationException {
+    public boolean update(Specialization specialization) throws ValidationException {
 
         validateSpecialization(specialization, false);
 
         Specialization existing = specializationDAO.findByCode(specialization.getCode());
 
         if (existing != null && existing.getId() != specialization.getId())
-            throw new ValidationException("Specialization code đã tồn tại");
+            throw new ValidationException("Mã chuyên khoa đã tồn tại");
 
         return specializationDAO.update(specialization);
     }
 
-    public boolean deleteSpecialization(int id) {
+    public boolean delete(int id) {
         return specializationDAO.deleteById(id);
     }
 
@@ -54,13 +57,12 @@ public class SpecializationBUS {
         List<String> errors = new ArrayList<>();
 
         if (specialization.getCode() == null || specialization.getCode().isBlank())
-            errors.add("Specialization code không được để trống");
+            errors.add("Mã chuyên khoa không được để trống");
 
         if (specialization.getName() == null || specialization.getName().isBlank())
-            errors.add("Specialization name không được để trống");
+            errors.add("Tên chuyên khoa không được để trống");
 
         if (!errors.isEmpty())
             throw new ValidationException(errors);
     }
 }
-

@@ -8,7 +8,48 @@ import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
 import com.mycompany.quanlyhosobenhnhan.Entity.patient.Patient;
 import com.mycompany.quanlyhosobenhnhan.enums.PatientStatus;
 
+import com.mycompany.quanlyhosobenhnhan.DTO.PatientDTO;
+
 public class PatientDAO extends BaseDAO<Patient> {
+
+    private PatientDTO mapToDTO(ResultSet rs) throws SQLException {
+        PatientDTO dto = new PatientDTO();
+        dto.setId(rs.getInt("id"));
+        dto.setFullName(rs.getString("full_name"));
+        dto.setDateOfBirth(rs.getDate("date_of_birth").toLocalDate());
+        dto.setGender(rs.getInt("gender"));
+        dto.setEmail(rs.getString("email"));
+        dto.setPhone(rs.getString("phone"));
+        dto.setAddress(rs.getString("address"));
+        dto.setStatus(PatientStatus.fromValue(rs.getInt("status")));
+        return dto;
+    }
+
+    public List<PatientDTO> findAllDTO() {
+        String sql = """
+                SELECT * FROM patients WHERE deleted_at IS NULL ORDER BY id
+                """;
+        return executeQuery(sql, this::mapToDTO);
+    }
+
+    public List<PatientDTO> searchDTO(String keyword, PatientStatus status) {
+        StringBuilder sql = new StringBuilder("""
+                SELECT * FROM patients WHERE deleted_at IS NULL
+                """);
+        List<Object> params = new java.util.ArrayList<>();
+
+        if (keyword != null && !keyword.isEmpty()) {
+            sql.append(" AND full_name LIKE ?");
+            params.add("%" + keyword + "%");
+        }
+        if (status != null) {
+            sql.append(" AND status = ?");
+            params.add(status.getValue());
+        }
+        sql.append(" ORDER BY id");
+
+        return executeQuery(sql.toString(), this::mapToDTO, params.toArray());
+    }
 
     @Override
     protected Patient mapResultSet(ResultSet rs) throws SQLException {

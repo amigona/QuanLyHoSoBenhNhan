@@ -398,4 +398,30 @@ VALUES (
         '741 BCD',
         1
     );
--- 10. Complete task - DB ready!
+DELETE FROM suppliers;
+INSERT INTO suppliers (supplier_name, phone, address)
+VALUES (
+        'Công ty Dược phẩm ABC',
+        '0123456789',
+        '123 Đường Láng, Hà Nội'
+    ),
+    (
+        'Nhà thuốc XYZ',
+        '0987654321',
+        '456 Nguyễn Trãi, TP.HCM'
+    ),
+    (
+        'Cty Thuốc Đông y DEF',
+        '0111222333',
+        '789 Hai Bà Trưng, Đà Nẵng'
+    ),
+    (
+        'Pharma GHI Ltd',
+        '0999888777',
+        '147 Lê Lợi, Cần Thơ'
+    ),
+    (
+        'Dược phẩm Việt Nam',
+        '0222333444',
+        '258 Trần Hưng Đạo, Nha Trang'
+    );

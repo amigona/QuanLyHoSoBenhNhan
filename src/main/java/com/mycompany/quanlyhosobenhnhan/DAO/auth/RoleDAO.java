@@ -71,20 +71,22 @@ public class RoleDAO extends BaseDAO<Role> {
     public Role findById(int id) {
 
         return executeQuerySingle(
-                "SELECT * FROM roles WHERE id=? AND deleted_at IS NULL",
+                addNotDeletedCondition("SELECT * FROM roles WHERE id=?"),
                 id);
     }
 
     public Role findByCode(String code) {
 
         return executeQuerySingle(
-                "SELECT * FROM roles WHERE code=? AND deleted_at IS NULL",
+                addNotDeletedCondition("SELECT * FROM roles WHERE code=?"),
                 code);
     }
 
     public List<Role> findAll() {
+        String sql = "SELECT * FROM roles";
+        sql = addNotDeletedCondition(sql);
+        sql += " ORDER BY id";
 
-        return executeQuery(
-                "SELECT * FROM roles WHERE deleted_at IS NULL ORDER BY id");
+        return executeQuery(sql);
     }
 }
