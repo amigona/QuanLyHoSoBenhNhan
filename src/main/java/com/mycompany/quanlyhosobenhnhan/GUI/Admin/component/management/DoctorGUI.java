@@ -9,7 +9,7 @@ import com.mycompany.quanlyhosobenhnhan.BUS.auth.UserBUS;
 import com.mycompany.quanlyhosobenhnhan.BUS.organization.DoctorBUS;
 import com.mycompany.quanlyhosobenhnhan.BUS.organization.DepartmentBUS;
 import com.mycompany.quanlyhosobenhnhan.BUS.organization.SpecializationBUS;
-import com.mycompany.quanlyhosobenhnhan.DTO.DepartmentDTO;
+import com.mycompany.quanlyhosobenhnhan.Entity.organization.Department;
 import com.mycompany.quanlyhosobenhnhan.DTO.DoctorDTO;
 import com.mycompany.quanlyhosobenhnhan.DTO.UserDTO;
 import com.mycompany.quanlyhosobenhnhan.DTO.SpecializationDTO;
@@ -151,9 +151,9 @@ public class DoctorGUI extends JPanel {
         }
         // Department
         cbDepartment.removeAllItems();
-        List<DepartmentDTO> depts = departmentBUS.getAllDTO();
-        for (DepartmentDTO dept : depts) {
-            cbDepartment.addItem(dept.toString());
+        List<Department> depts = departmentBUS.getAllSimple();
+        for (Department dept : depts) {
+            cbDepartment.addItem(dept.getCode() + " - " + dept.getName());
         }
         // Specialization
         cbSpecialization.removeAllItems();

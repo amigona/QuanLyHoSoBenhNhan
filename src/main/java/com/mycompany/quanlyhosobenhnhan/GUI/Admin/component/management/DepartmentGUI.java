@@ -26,7 +26,7 @@ public class DepartmentGUI extends JPanel {
 
     private JTextField txtId, txtCode, txtName;
     private JTextArea txtDescription;
-    private JComboBox<DepartmentStatus> cbStatus;
+    private JComboBox<Object> cbStatus;
 
     private JTextField txtSearch;
 
@@ -80,7 +80,11 @@ public class DepartmentGUI extends JPanel {
         txtCode = new JTextField();
         txtName = new JTextField();
         txtDescription = new JTextArea(3, 20);
-        cbStatus = new JComboBox<>(DepartmentStatus.values());
+        cbStatus = new JComboBox<>();
+        cbStatus.addItem("ALL");
+        for (DepartmentStatus s : DepartmentStatus.values()) {
+            cbStatus.addItem(s);
+        }
 
         panel.add(new JLabel("ID:"));
         panel.add(txtId, "growx");
@@ -171,7 +175,6 @@ public class DepartmentGUI extends JPanel {
 
     private void loadTable() {
         loadTable(departmentBUS.getAll());
-
         table.clearSelection();
         setMode(FormMode.ADD);
     }
@@ -188,7 +191,6 @@ public class DepartmentGUI extends JPanel {
                     d.getStatus()
             });
         }
-
     }
 
     // =====================================================
@@ -226,43 +228,64 @@ public class DepartmentGUI extends JPanel {
             return;
 
         try {
-            if (departmentBUS.add(d)) {
+            if (departmentBUS.insert(d)) {
                 JOptionPane.showMessageDialog(this, "Thêm thành công");
                 loadTable();
                 reset();
             }
+        } catch (ValidationException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
     private void update() {
-
         if (mode != FormMode.EDIT)
             return;
-
         Department d = getFormData();
         if (d == null)
             return;
+
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Xác nhận cập nhật khoa '" + d.getCode() + "' (ID: " + d.getId() + ")?",
+                "Xác nhận cập nhật",
+                JOptionPane.YES_NO_OPTION);
+
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
 
         try {
             if (departmentBUS.update(d)) {
                 JOptionPane.showMessageDialog(this, "Cập nhật thành công");
                 loadTable();
+                reset();
             }
+        } catch (ValidationException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
     private void delete() {
-
         if (mode != FormMode.EDIT)
             return;
         if (txtId.getText().isEmpty())
             return;
 
         int id = Integer.parseInt(txtId.getText());
+        String code = txtCode.getText();
+
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Xác nhận xóa khoa '" + code + "' (ID: " + id + ")?",
+                "Xác nhận xóa",
+                JOptionPane.YES_NO_OPTION);
+
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
 
         if (departmentBUS.delete(id)) {
             JOptionPane.showMessageDialog(this, "Xóa thành công");
@@ -276,17 +299,13 @@ public class DepartmentGUI extends JPanel {
     // =====================================================
 
     private void search() {
-        String keyword = txtSearch.getText().trim().toLowerCase();
-
-        List<Department> list = departmentBUS.getAll();
-
-        list = list.stream()
-                .filter(d -> d.getCode().toLowerCase().contains(keyword)
-                        || d.getName().toLowerCase().contains(keyword)
-                        || d.getDescription().toLowerCase().contains(keyword)
-                        || d.getStatus().name().toLowerCase().contains(keyword))
-                .toList();
-
+        String keyword = txtSearch.getText().trim();
+        DepartmentStatus status = null;
+        Object selectedStatus = cbStatus.getSelectedItem();
+        if (!"ALL".equals(selectedStatus) && selectedStatus instanceof DepartmentStatus) {
+            status = (DepartmentStatus) selectedStatus;
+        }
+        List<Department> list = departmentBUS.search(keyword, null, status);
         loadTable(list);
     }
 
@@ -318,6 +337,7 @@ public class DepartmentGUI extends JPanel {
         cbStatus.setSelectedIndex(0);
         txtSearch.setText("");
 
+        cbStatus.setSelectedIndex(0);
         table.clearSelection();
         loadTable();
     }
