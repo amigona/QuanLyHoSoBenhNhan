@@ -2,6 +2,7 @@ package com.mycompany.quanlyhosobenhnhan.DAO.auth;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
@@ -45,23 +46,25 @@ public class UserDAO extends BaseDAO<User> {
     }
 
     public List<User> findAll() {
-        return executeQuery(
-                "SELECT * FROM users WHERE deleted_at IS NULL ORDER BY id");
+        String sql = "SELECT * FROM users ORDER BY id";
+        sql = addNotDeletedCondition(sql);
+
+        return executeQuery(sql);
     }
 
     public List<UserDTO> findAllDTO() {
 
         String sql = """
                     SELECT u.id, u.username, u.full_name, u.email,
-                           r.code AS role_code,
-                           u.status
+                        r.code AS role_code,
+                        u.status
                     FROM users u
                     JOIN roles r ON u.role_id = r.id
-                    WHERE u.deleted_at IS NULL
-                    ORDER BY u.id
                 """;
 
-        return executeQuery(sql, rs -> mapToDTO(rs));
+        sql = addNotDeletedCondition(sql, "u");
+
+        return executeQuery(sql, this::mapToDTO);
     }
 
     public boolean insert(User user) {
@@ -144,36 +147,36 @@ public class UserDAO extends BaseDAO<User> {
         return executeUpdate(sql, status.getValue(), userId);
     }
 
-    public List<UserDTO> searchDTO(
-            String keyword,
-            String roleCode,
-            Integer status) {
+    public List<UserDTO> searchDTO(String keyword, String roleCode, UserStatus status) {
 
-        String sql = """
-                    SELECT u.id, u.username, u.full_name, u.email,
-                        r.code AS role_code,
-                        u.status
+        StringBuilder sql = new StringBuilder("""
+                    SELECT u.id, u.username, u.full_name, u.email, r.code AS role_code, u.status
                     FROM users u
                     JOIN roles r ON u.role_id = r.id
                     WHERE u.deleted_at IS NULL
-                    AND (
-                        CAST(u.id AS CHAR) LIKE ? OR
-                        u.username LIKE ? OR
-                        u.full_name LIKE ?
-                    )
-                    AND (? IS NULL OR r.code = ?)
-                    AND (? IS NULL OR u.status = ?)
-                    ORDER BY u.id
-                """;
+                """);
 
-        String kw = "%" + keyword + "%";
+        List<Object> params = new ArrayList<>();
 
-        return executeQuery(
-                sql,
-                rs -> mapToDTO(rs),
-                kw, kw, kw,
-                roleCode, roleCode,
-                status, status);
+        if (keyword != null && !keyword.isEmpty()) {
+            sql.append(" AND (u.username LIKE ? OR u.full_name LIKE ? OR u.email LIKE ?)");
+            String like = "%" + keyword + "%";
+            params.add(like);
+            params.add(like);
+            params.add(like);
+        }
+
+        if (roleCode != null) {
+            sql.append(" AND r.code = ?");
+            params.add(roleCode);
+        }
+
+        if (status != null) {
+            sql.append(" AND u.status = ?");
+            params.add(status.getValue());
+        }
+
+        return executeQuery(sql.toString(), this::mapToDTO, params.toArray());
     }
 
     public User authenticate(String username, String password) {

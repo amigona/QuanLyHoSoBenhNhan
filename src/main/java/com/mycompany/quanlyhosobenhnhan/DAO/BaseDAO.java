@@ -237,4 +237,25 @@ public abstract class BaseDAO<T> {
 
         logger.log(Level.SEVERE, "Exception:", e);
     }
+
+    // Helper
+    protected String addNotDeletedCondition(String sql, String alias) {
+        String condition = (alias != null && !alias.isEmpty())
+                ? alias + ".deleted_at IS NULL"
+                : "deleted_at IS NULL";
+
+        if (sql.toLowerCase().contains("where")) {
+            return sql + " AND " + condition;
+        } else {
+            return sql + " WHERE " + condition;
+        }
+    }
+
+    protected String addNotDeletedCondition(String sql) {
+        if (sql.toLowerCase().contains("where")) {
+            return sql + " AND deleted_at IS NULL";
+        } else {
+            return sql + " WHERE deleted_at IS NULL";
+        }
+    }
 }

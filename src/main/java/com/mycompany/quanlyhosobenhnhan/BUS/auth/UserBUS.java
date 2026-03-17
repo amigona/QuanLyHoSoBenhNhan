@@ -29,9 +29,7 @@ public class UserBUS {
             String roleCode,
             UserStatus status) {
 
-        Integer statusValue = (status != null) ? status.getValue() : null;
-
-        return userDAO.searchDTO(keyword, roleCode, statusValue);
+        return userDAO.searchDTO(keyword, roleCode, status);
     }
 
     // =====================================================

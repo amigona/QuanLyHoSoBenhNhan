@@ -23,9 +23,9 @@ public class QuanLyHoSoBenhNhan {
             frame.setSize(900, 600);
             frame.setLocationRelativeTo(null);
 
-            // frame.add(new UserGUI());
-            // frame.setVisible(true);
-            new Login().setVisible(true);
+            frame.add(new UserGUI());
+            frame.setVisible(true);
+            // new Login().setVisible(true);
         });
     }
 }

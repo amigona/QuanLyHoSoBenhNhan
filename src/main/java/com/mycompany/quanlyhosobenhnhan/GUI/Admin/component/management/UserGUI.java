@@ -18,6 +18,7 @@ import com.mycompany.quanlyhosobenhnhan.BUS.auth.UserBUS;
 import com.mycompany.quanlyhosobenhnhan.DTO.UserDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.auth.Role;
 import com.mycompany.quanlyhosobenhnhan.Entity.auth.User;
+import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
 import com.mycompany.quanlyhosobenhnhan.enums.UserStatus;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
@@ -29,12 +30,18 @@ public class UserGUI extends JPanel {
     private JPasswordField txtPassword;
 
     private JComboBox<String> cbRole;
-    private JComboBox<UserStatus> cbStatus;
+    private JComboBox<Object> cbStatus;
 
     private JTextField txtSearch;
 
+    JButton btnAdd = new JButton("Add");
+    JButton btnUpdate = new JButton("Update");
+    JButton btnDelete = new JButton("Delete");
+    JButton btnRefresh = new JButton("Refresh");
+
     private JTable table;
     private DefaultTableModel tableModel;
+    private FormMode mode = FormMode.ADD;
 
     private final UserBUS userBUS = new UserBUS();
 
@@ -42,6 +49,7 @@ public class UserGUI extends JPanel {
         initUI();
         loadRoles();
         loadTable();
+        setMode(FormMode.ADD);
     }
 
     private void initUI() {
@@ -53,11 +61,18 @@ public class UserGUI extends JPanel {
         add(createSearchPanel(), "cell 0 1, growx");
         add(createActionPanel(), "cell 1 0 1 2, aligny center");
         add(createTablePanel(), "cell 0 2 2 1, grow");
+
+        table.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && table.getSelectedRow() >= 0) {
+                loadSelectedRow();
+                setMode(FormMode.EDIT);
+            }
+        });
     }
 
     private JPanel createFormPanel() {
         JPanel panel = new JPanel(new MigLayout("wrap 2, fillx, insets 10, align center", "[right][grow, fill]"));
-        createTitle(panel, "Thông tin chi tiết");
+        panel.setBorder(BorderFactory.createTitledBorder("Thông tin người dùng"));
 
         txtId = new JTextField();
         txtId.setEditable(false);
@@ -68,7 +83,12 @@ public class UserGUI extends JPanel {
         txtEmail = new JTextField();
 
         cbRole = new JComboBox<>();
-        cbStatus = new JComboBox<>(UserStatus.values());
+        cbStatus = new JComboBox<>();
+        cbStatus.addItem("ALL");
+
+        for (UserStatus s : UserStatus.values()) {
+            cbStatus.addItem(s);
+        }
 
         // ID
         panel.add(new JLabel("ID:"));
@@ -105,11 +125,6 @@ public class UserGUI extends JPanel {
         JPanel panel = new JPanel(new MigLayout("wrap 1, fillx, insets 10", "[grow]"));
         createTitle(panel, "Tương tác");
 
-        JButton btnAdd = new JButton("Add");
-        JButton btnUpdate = new JButton("Update");
-        JButton btnDelete = new JButton("Delete");
-        JButton btnRefresh = new JButton("Refresh");
-
         panel.add(btnAdd, "growx");
         panel.add(btnUpdate, "growx");
         panel.add(btnDelete, "growx");
@@ -145,8 +160,6 @@ public class UserGUI extends JPanel {
 
         table = new JTable(tableModel);
 
-        table.getSelectionModel().addListSelectionListener(e -> loadSelectedRow());
-
         JScrollPane scroll = new JScrollPane(table);
 
         scroll.setBorder(BorderFactory.createTitledBorder("Danh sách người dùng"));
@@ -174,12 +187,15 @@ public class UserGUI extends JPanel {
                     u.getStatus()
             });
         }
+
+        table.clearSelection();
+        setMode(FormMode.ADD);
     }
 
     private void loadRoles() {
 
         cbRole.removeAllItems();
-        cbRole.addItem("");
+        cbRole.addItem("ALL");
 
         List<Role> roles = userBUS.getAllRoles();
 
@@ -190,7 +206,7 @@ public class UserGUI extends JPanel {
 
     private User getFormData() {
         try {
-
+            String password = new String(txtPassword.getPassword());
             User u = new User();
 
             if (!txtId.getText().isEmpty()) {
@@ -198,7 +214,10 @@ public class UserGUI extends JPanel {
             }
 
             u.setUsername(txtUsername.getText());
-            u.setPasswordHash(new String(txtPassword.getPassword()));
+            if (mode == FormMode.ADD || !password.isEmpty()) {
+                u.setPasswordHash(new String(txtPassword.getPassword()));
+            }
+
             u.setFullName(txtFullName.getText());
             u.setEmail(txtEmail.getText());
 
@@ -208,7 +227,7 @@ public class UserGUI extends JPanel {
             return u;
 
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Invalid data");
+            JOptionPane.showMessageDialog(this, "Dữ liệu không hợp lệ");
             return null;
         }
     }
@@ -221,7 +240,7 @@ public class UserGUI extends JPanel {
 
         try {
             if (userBUS.insert(u)) {
-                JOptionPane.showMessageDialog(this, "Insert success");
+                JOptionPane.showMessageDialog(this, "Thêm thành công");
                 loadTable();
                 reset();
             }
@@ -232,12 +251,14 @@ public class UserGUI extends JPanel {
 
     private void update() {
         User u = getFormData();
+        if (mode != FormMode.EDIT)
+            return;
         if (u == null)
             return;
 
         try {
             if (userBUS.update(u)) {
-                JOptionPane.showMessageDialog(this, "Update success");
+                JOptionPane.showMessageDialog(this, "Cập nhật thành công");
                 loadTable();
             }
         } catch (ValidationException ex) {
@@ -246,13 +267,15 @@ public class UserGUI extends JPanel {
     }
 
     private void delete() {
+        if (mode != FormMode.EDIT)
+            return;
         if (txtId.getText().isEmpty())
             return;
 
         int id = Integer.parseInt(txtId.getText());
 
         if (userBUS.delete(id)) {
-            JOptionPane.showMessageDialog(this, "Delete success");
+            JOptionPane.showMessageDialog(this, "Xóa thành công");
             loadTable();
             reset();
         }
@@ -261,13 +284,15 @@ public class UserGUI extends JPanel {
     private void search() {
         String keyword = txtSearch.getText().trim();
         String roleCode = (String) cbRole.getSelectedItem();
-        UserStatus status = (UserStatus) cbStatus.getSelectedItem();
+        Object selectedStatus = cbStatus.getSelectedItem();
+        UserStatus status = null;
 
-        if ("".equals(roleCode))
+        if ("ALL".equals(roleCode))
             roleCode = null;
 
-        if (status == null)
-            status = null;
+        if (selectedStatus instanceof UserStatus userStatus) {
+            status = userStatus;
+        }
 
         List<UserDTO> list = userBUS.searchDTO(keyword, roleCode, status);
 
@@ -287,7 +312,7 @@ public class UserGUI extends JPanel {
         cbRole.setSelectedItem(table.getValueAt(row, 4));
         cbStatus.setSelectedItem(table.getValueAt(row, 5));
 
-        txtPassword.setText(""); // KHÔNG hiển thị hash
+        txtPassword.setText("");
     }
 
     private void reset() {
@@ -300,7 +325,32 @@ public class UserGUI extends JPanel {
         cbRole.setSelectedIndex(0);
         cbStatus.setSelectedIndex(0);
         txtSearch.setText("");
+
+        table.clearSelection();
         loadTable();
+    }
+
+    private void setMode(FormMode newMode) {
+        this.mode = newMode;
+
+        switch (mode) {
+            case ADD -> {
+                txtId.setEditable(false);
+
+                btnAdd.setEnabled(true);
+                btnUpdate.setEnabled(false);
+                btnDelete.setEnabled(false);
+            }
+
+            case EDIT -> {
+                txtId.setEditable(false);
+                txtUsername.setEditable(false);
+
+                btnAdd.setEnabled(false);
+                btnUpdate.setEnabled(true);
+                btnDelete.setEnabled(true);
+            }
+        }
     }
 
 }
