@@ -72,7 +72,7 @@ public class UserGUI extends JPanel {
 
     private JPanel createFormPanel() {
         JPanel panel = new JPanel(new MigLayout("wrap 2, fillx, insets 10, align center", "[right][grow, fill]"));
-        panel.setBorder(BorderFactory.createTitledBorder("Thông tin người dùng"));
+        panel.setBorder(BorderFactory.createTitledBorder("Thông tin chi tiết"));
 
         txtId = new JTextField();
         txtId.setEditable(false);
@@ -166,7 +166,7 @@ public class UserGUI extends JPanel {
 
         JScrollPane scroll = new JScrollPane(table);
 
-        scroll.setBorder(BorderFactory.createTitledBorder("Danh sách người dùng"));
+        scroll.setBorder(BorderFactory.createTitledBorder("Danh sách tài khoản"));
         return scroll;
     }
 
@@ -260,10 +260,20 @@ public class UserGUI extends JPanel {
         if (u == null)
             return;
 
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Xác nhận cập nhật user '" + u.getUsername() + "' (ID: " + u.getId() + ")?",
+                "Xác nhận cập nhật",
+                JOptionPane.YES_NO_OPTION);
+
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+
         try {
             if (userBUS.update(u)) {
                 JOptionPane.showMessageDialog(this, "Cập nhật thành công");
                 loadTable();
+                reset();
             }
         } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
@@ -277,6 +287,16 @@ public class UserGUI extends JPanel {
             return;
 
         int id = Integer.parseInt(txtId.getText());
+        String username = txtUsername.getText();
+
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Xác nhận xóa user '" + username + "' (ID: " + id + ")?",
+                "Xác nhận xóa",
+                JOptionPane.YES_NO_OPTION);
+
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
 
         if (userBUS.delete(id)) {
             JOptionPane.showMessageDialog(this, "Xóa thành công");

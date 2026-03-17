@@ -53,17 +53,14 @@ public class UserDAO extends BaseDAO<User> {
     }
 
     public List<UserDTO> findAllDTO() {
-
-        String sql = """
-                    SELECT u.id, u.username, u.full_name, u.email,
-                        r.code AS role_code,
-                        u.status
-                    FROM users u
-                    JOIN roles r ON u.role_id = r.id
+        String baseSql = """
+                SELECT u.id, u.username, u.full_name, u.email,
+                    COALESCE(r.code, 'UNKNOWN') AS role_code,
+                    u.status
+                FROM users u
+                JOIN roles r ON u.role_id = r.id
                 """;
-
-        sql = addNotDeletedCondition(sql, "u");
-
+        String sql = addNotDeletedCondition(baseSql, "u") + " ORDER BY u.id ASC";
         return executeQuery(sql, this::mapToDTO);
     }
 
@@ -187,7 +184,7 @@ public class UserDAO extends BaseDAO<User> {
             sql += " AND id != ?";
             params.add(excludeId);
         }
-        Integer count = executeScalar(sql, params.toArray());
+        Long count = executeScalar(sql, params.toArray());
         return count != null && count > 0;
     }
 

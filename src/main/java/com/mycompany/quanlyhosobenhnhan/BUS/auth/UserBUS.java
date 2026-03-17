@@ -63,7 +63,6 @@ public class UserBUS {
     // =====================================================
 
     public boolean update(User u) throws ValidationException {
-
         if (u.getId() == 0) {
             throw new ValidationException("User ID is required");
         }
@@ -121,6 +120,8 @@ public class UserBUS {
             if (u.getPasswordHash() == null || u.getPasswordHash().length() < 6) {
                 throw new ValidationException("Password phải có ít nhất 6 ký tự");
             }
+        } else if (u.getPasswordHash() != null && !u.getPasswordHash().isEmpty() && u.getPasswordHash().length() < 6) {
+            throw new ValidationException("Password mới phải có ít nhất 6 ký tự");
         }
 
         if (u.getFullName() == null || u.getFullName().length() < 3) {
