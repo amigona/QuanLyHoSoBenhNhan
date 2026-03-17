@@ -7,8 +7,7 @@ package com.mycompany.quanlyhosobenhnhan;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 
-import com.mycompany.quanlyhosobenhnhan.GUI.Login.Login;
-import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management.RoleGUI;
+import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management.DepartmentGUI;
 
 /**
  *
@@ -18,12 +17,12 @@ public class QuanLyHoSoBenhNhan {
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Role Management");
+            JFrame frame = new JFrame("Quan Ly Ho So Benh Nhan - Role Management");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setSize(900, 600);
             frame.setLocationRelativeTo(null);
 
-            frame.add(new RoleGUI());
+            frame.add(new DepartmentGUI());
             frame.setVisible(true);
             // new Login().setVisible(true);
         });

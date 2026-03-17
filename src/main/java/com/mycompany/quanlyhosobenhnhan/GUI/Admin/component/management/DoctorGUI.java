@@ -1,22 +1,32 @@
 package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management;
 
 import java.util.List;
-import javax.swing.*;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
-import net.miginfocom.swing.MigLayout;
 
 import com.mycompany.quanlyhosobenhnhan.BUS.auth.UserBUS;
-import com.mycompany.quanlyhosobenhnhan.BUS.organization.DoctorBUS;
 import com.mycompany.quanlyhosobenhnhan.BUS.organization.DepartmentBUS;
+import com.mycompany.quanlyhosobenhnhan.BUS.organization.DoctorBUS;
 import com.mycompany.quanlyhosobenhnhan.BUS.organization.SpecializationBUS;
-import com.mycompany.quanlyhosobenhnhan.Entity.organization.Department;
 import com.mycompany.quanlyhosobenhnhan.DTO.DoctorDTO;
-import com.mycompany.quanlyhosobenhnhan.DTO.UserDTO;
 import com.mycompany.quanlyhosobenhnhan.DTO.SpecializationDTO;
+import com.mycompany.quanlyhosobenhnhan.DTO.UserDTO;
+import com.mycompany.quanlyhosobenhnhan.Entity.organization.Department;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Doctor;
 import com.mycompany.quanlyhosobenhnhan.enums.DoctorStatus;
 import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
+
+import net.miginfocom.swing.MigLayout;
 
 public class DoctorGUI extends JPanel {
 
@@ -151,7 +161,7 @@ public class DoctorGUI extends JPanel {
         }
         // Department
         cbDepartment.removeAllItems();
-        List<Department> depts = departmentBUS.getAllSimple();
+        List<Department> depts = departmentBUS.getAll();
         for (Department dept : depts) {
             cbDepartment.addItem(dept.getCode() + " - " + dept.getName());
         }

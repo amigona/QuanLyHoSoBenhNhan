@@ -11,15 +11,6 @@ import com.mycompany.quanlyhosobenhnhan.enums.DepartmentStatus;
 
 public class DepartmentDAO extends BaseDAO<Department> {
 
-    public List<Department> findAll() {
-        String baseSql = """
-                SELECT id, code, name, description, status
-                FROM departments
-                """;
-        String sql = addNotDeletedCondition(baseSql) + " ORDER BY id ASC";
-        return executeQuery(sql, this::mapResultSet);
-    }
-
     @Override
     protected Department mapResultSet(ResultSet rs) throws SQLException {
         Department department = new Department();
@@ -28,7 +19,20 @@ public class DepartmentDAO extends BaseDAO<Department> {
         department.setName(rs.getString("name"));
         department.setDescription(rs.getString("description"));
         department.setStatus(DepartmentStatus.fromValue(rs.getInt("status")));
+        department.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+        if (rs.getTimestamp("updated_at") != null) {
+            department.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());
+        }
+        if (rs.getTimestamp("deleted_at") != null) {
+            department.setDeletedAt(rs.getTimestamp("deleted_at").toLocalDateTime());
+        }
         return department;
+    }
+
+    public List<Department> findAll() {
+        String sql = "SELECT * FROM departments";
+        sql = addNotDeletedCondition(sql) + " ORDER BY id ASC";
+        return executeQuery(sql);
     }
 
     public boolean insert(Department department) {
@@ -97,7 +101,7 @@ public class DepartmentDAO extends BaseDAO<Department> {
 
     public List<Department> search(String keyword, String codeFilter, DepartmentStatus status) {
         StringBuilder sql = new StringBuilder("""
-                    SELECT id, code, name, description, status
+                    SELECT *
                     FROM departments
                     WHERE deleted_at IS NULL
                 """);

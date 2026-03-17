@@ -46,8 +46,8 @@ public class UserDAO extends BaseDAO<User> {
     }
 
     public List<User> findAll() {
-        String sql = "SELECT * FROM users ORDER BY id";
-        sql = addNotDeletedCondition(sql);
+        String sql = "SELECT * FROM users";
+        sql = addNotDeletedCondition(sql) + " ORDER BY id ASC";
 
         return executeQuery(sql);
     }

@@ -11,14 +11,6 @@ public class DepartmentBUS {
     private final DepartmentDAO departmentDAO = new DepartmentDAO();
 
     // =====================================================
-    // ===================== Search =======================
-    // =====================================================
-
-    public List<Department> search(String keyword, String codeFilter, DepartmentStatus status) {
-        return departmentDAO.search(keyword, codeFilter, status);
-    }
-
-    // =====================================================
     // ===================== ENTITY =========================
     // =====================================================
 
@@ -28,6 +20,14 @@ public class DepartmentBUS {
 
     public Department getById(int id) {
         return departmentDAO.findById(id);
+    }
+
+    public List<Department> search(
+            String keyword,
+            String codeFilter,
+            DepartmentStatus status) {
+
+        return departmentDAO.search(keyword, codeFilter, status);
     }
 
     // =====================================================
@@ -64,37 +64,32 @@ public class DepartmentBUS {
     // =====================================================
 
     private void validateDepartment(Department d, boolean isInsert) throws ValidationException {
-
-        // Code: exactly 4 uppercase letters
-        String code = d.getCode();
-        if (code == null || code.trim().isEmpty()) {
+        if (d.getCode() == null || d.getCode().trim().isEmpty()) {
             throw new ValidationException("Mã phòng ban không được để trống");
         }
-        String trimmedCode = code.trim().toUpperCase();
+
+        String trimmedCode = d.getCode().trim().toUpperCase();
         if (trimmedCode.length() != 4 || !trimmedCode.matches("[A-Z]{4}")) {
             throw new ValidationException("Mã phòng ban phải đúng 4 ký tự in hoa");
         }
-        d.setCode(trimmedCode); // Normalize to uppercase
+        d.setCode(trimmedCode);
 
-        // Name not null
-        if (d.getName() == null || d.getName().trim().isEmpty()) {
-            throw new ValidationException("Tên phòng ban không được để trống");
+        if (d.getName() == null || d.getName().trim().length() < 3) {
+            throw new ValidationException("Tên khoa phải có ít nhất 3 ký tự");
         }
 
-        // Description can be null/empty
         if (d.getDescription() == null || d.getDescription().trim().isEmpty()) {
             d.setDescription("");
+        } else {
+            d.setDescription(d.getDescription().trim());
         }
 
-        // Status not null
         if (d.getStatus() == null) {
-            throw new ValidationException("Trạng thái không được để trống");
+            throw new ValidationException("Status phải được chọn cụ thể, không được chọn ALL");
         }
 
-        // Unique code
         if (departmentDAO.existsByCode(trimmedCode, d.getId())) {
-            throw new ValidationException("Mã phòng ban đã tồn tại");
+            throw new ValidationException("Code đã tồn tại");
         }
-
     }
 }

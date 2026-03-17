@@ -26,8 +26,8 @@ public class DepartmentGUI extends JPanel {
 
     private JTextField txtId, txtCode, txtName;
     private JTextArea txtDescription;
-    private JComboBox<Object> cbStatus;
 
+    private JComboBox<Object> cbStatus;
     private JTextField txtSearch;
 
     JButton btnAdd = new JButton("Add");
@@ -52,7 +52,6 @@ public class DepartmentGUI extends JPanel {
                 "fill, insets 10",
                 "[grow][right]",
                 "[][][grow]"));
-
         add(createFormPanel(), "cell 0 0, growx");
         add(createSearchPanel(), "cell 0 1, growx");
         add(createActionPanel(), "cell 1 0 1 2, aligny center");
@@ -66,13 +65,9 @@ public class DepartmentGUI extends JPanel {
         });
     }
 
-    // =====================================================
-    // ===================== FORM ===========================
-    // =====================================================
-
     private JPanel createFormPanel() {
         JPanel panel = new JPanel(new MigLayout("wrap 2, fillx, insets 10, align center", "[right][grow, fill]"));
-        panel.setBorder(BorderFactory.createTitledBorder("Thông tin Khoa"));
+        panel.setBorder(BorderFactory.createTitledBorder("Thông tin chi tiết"));
 
         txtId = new JTextField();
         txtId.setEditable(false);
@@ -86,27 +81,28 @@ public class DepartmentGUI extends JPanel {
             cbStatus.addItem(s);
         }
 
+        // ID
         panel.add(new JLabel("ID:"));
         panel.add(txtId, "growx");
 
+        // Code
         panel.add(new JLabel("Mã:"));
         panel.add(txtCode, "growx");
 
+        // Name
         panel.add(new JLabel("Tên:"));
         panel.add(txtName, "growx");
 
+        // Description
         panel.add(new JLabel("Mô tả:"));
         panel.add(new JScrollPane(txtDescription), "growx");
 
+        // Status
         panel.add(new JLabel("Trạng thái:"));
         panel.add(cbStatus, "growx");
 
         return panel;
     }
-
-    // =====================================================
-    // ===================== ACTION =========================
-    // =====================================================
 
     private JPanel createActionPanel() {
         JPanel panel = new JPanel(new MigLayout("wrap 1, fillx, insets 10", "[grow]"));
@@ -125,10 +121,6 @@ public class DepartmentGUI extends JPanel {
         return panel;
     }
 
-    // =====================================================
-    // ===================== SEARCH =========================
-    // =====================================================
-
     private JPanel createSearchPanel() {
         JPanel panel = new JPanel(new MigLayout("insets 5", "[][grow][]"));
         createTitle(panel, "Tìm kiếm");
@@ -141,17 +133,11 @@ public class DepartmentGUI extends JPanel {
         panel.add(btnSearch);
 
         btnSearch.addActionListener(e -> search());
-
-        // Enter key on txtSearch triggers search
         txtSearch.addActionListener(e -> search());
 
         return panel;
 
     }
-
-    // =====================================================
-    // ===================== TABLE ==========================
-    // =====================================================
 
     private JScrollPane createTablePanel() {
         tableModel = new DefaultTableModel(
@@ -169,14 +155,8 @@ public class DepartmentGUI extends JPanel {
         panel.setBorder(BorderFactory.createTitledBorder(title));
     }
 
-    // =====================================================
-    // ===================== LOAD ===========================
-    // =====================================================
-
     private void loadTable() {
         loadTable(departmentBUS.getAll());
-        table.clearSelection();
-        setMode(FormMode.ADD);
     }
 
     private void loadTable(List<Department> list) {
@@ -191,11 +171,10 @@ public class DepartmentGUI extends JPanel {
                     d.getStatus()
             });
         }
-    }
 
-    // =====================================================
-    // ===================== FORM DATA ======================
-    // =====================================================
+        table.clearSelection();
+        setMode(FormMode.ADD);
+    }
 
     private Department getFormData() {
         try {
@@ -218,10 +197,6 @@ public class DepartmentGUI extends JPanel {
         }
     }
 
-    // =====================================================
-    // ===================== CRUD ===========================
-    // =====================================================
-
     private void insert() {
         Department d = getFormData();
         if (d == null)
@@ -235,15 +210,13 @@ public class DepartmentGUI extends JPanel {
             }
         } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
     private void update() {
+        Department d = getFormData();
         if (mode != FormMode.EDIT)
             return;
-        Department d = getFormData();
         if (d == null)
             return;
 
@@ -263,8 +236,6 @@ public class DepartmentGUI extends JPanel {
                 reset();
             }
         } catch (ValidationException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
-        } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
@@ -294,24 +265,19 @@ public class DepartmentGUI extends JPanel {
         }
     }
 
-    // =====================================================
-    // ===================== SEARCH =========================
-    // =====================================================
-
     private void search() {
         String keyword = txtSearch.getText().trim();
-        DepartmentStatus status = null;
         Object selectedStatus = cbStatus.getSelectedItem();
-        if (!"ALL".equals(selectedStatus) && selectedStatus instanceof DepartmentStatus) {
-            status = (DepartmentStatus) selectedStatus;
+        DepartmentStatus status = null;
+
+        if (selectedStatus instanceof DepartmentStatus departmentStatus) {
+            status = departmentStatus;
         }
+
         List<Department> list = departmentBUS.search(keyword, null, status);
+
         loadTable(list);
     }
-
-    // =====================================================
-    // ===================== TABLE SELECT ===================
-    // =====================================================
 
     private void loadSelectedRow() {
         int row = table.getSelectedRow();
@@ -325,10 +291,6 @@ public class DepartmentGUI extends JPanel {
         cbStatus.setSelectedItem(table.getValueAt(row, 4));
     }
 
-    // =====================================================
-    // ===================== RESET ==========================
-    // =====================================================
-
     private void reset() {
         txtId.setText("");
         txtCode.setText("");
@@ -337,14 +299,9 @@ public class DepartmentGUI extends JPanel {
         cbStatus.setSelectedIndex(0);
         txtSearch.setText("");
 
-        cbStatus.setSelectedIndex(0);
         table.clearSelection();
         loadTable();
     }
-
-    // =====================================================
-    // ===================== MODE ===========================
-    // =====================================================
 
     private void setMode(FormMode newMode) {
         this.mode = newMode;
