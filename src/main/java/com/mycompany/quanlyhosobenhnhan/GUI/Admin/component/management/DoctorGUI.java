@@ -3,6 +3,8 @@ package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management;
 import com.mycompany.quanlyhosobenhnhan.BUS.organization.DoctorBUS;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Doctor;
 import com.mycompany.quanlyhosobenhnhan.enums.DoctorStatus;
+import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
+import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
 import net.miginfocom.swing.MigLayout;
 
@@ -12,85 +14,166 @@ import java.util.List;
 
 public class DoctorGUI extends JPanel {
 
-    private JTextField txtId, txtUserId, txtSpecializationId, txtLicenseNumber;
-    private JComboBox<String> cbStatus;
+    private final DoctorBUS doctorBUS = new DoctorBUS();
+
+    private FormMode mode = FormMode.ADD;
 
     private JTable table;
     private DefaultTableModel tableModel;
-    private final DoctorBUS doctorBUS = new DoctorBUS();
+
+    private JTextField searchField;
+
+    private JTextField txtId;
+    private JTextField txtUserId;
+    private JTextField txtSpecializationId;
+    private JTextField txtLicenseNumber;
+
+    private JComboBox<DoctorStatus> cbStatus;
+
+    private JButton btnAdd;
+    private JButton btnEdit;
+    private JButton btnDelete;
+    private JButton btnSearch;
+    private JButton btnRefresh;
 
     public DoctorGUI() {
+
         initUI();
         loadTable();
+        setMode(FormMode.ADD);
     }
 
     private void initUI() {
-        setLayout(new MigLayout("fill"));
 
-        // ===== FORM =====
-        JPanel formPanel = new JPanel(new MigLayout("wrap 2", "[right][grow,fill]"));
+        setLayout(new MigLayout(
+                "fill, insets 10",
+                "[grow][150!]",
+                "[]10[grow]"));
 
-        formPanel.add(new JLabel("ID:"));
         txtId = new JTextField();
+        txtUserId = new JTextField();
+        txtSpecializationId = new JTextField();
+        txtLicenseNumber = new JTextField();
+
         txtId.setEditable(false);
+
+        cbStatus = new JComboBox<>(DoctorStatus.values());
+
+        JPanel formPanel = new JPanel(new MigLayout(
+                "fillx, insets 10",
+                "[right][grow,fill][right][grow,fill]",
+                "[]10[]"));
+
+        formPanel.setBorder(BorderFactory.createTitledBorder("Doctor Detail"));
+
+        formPanel.add(new JLabel("ID"));
         formPanel.add(txtId);
 
-        formPanel.add(new JLabel("User ID:"));
-        txtUserId = new JTextField();
-        formPanel.add(txtUserId);
+        formPanel.add(new JLabel("User ID"));
+        formPanel.add(txtUserId, "wrap");
 
-        formPanel.add(new JLabel("Specialization ID:"));
-        txtSpecializationId = new JTextField();
+        formPanel.add(new JLabel("Specialization ID"));
         formPanel.add(txtSpecializationId);
 
-        formPanel.add(new JLabel("License Number:"));
-        txtLicenseNumber = new JTextField();
+        formPanel.add(new JLabel("Status"));
+        formPanel.add(cbStatus, "wrap");
+
+        formPanel.add(new JLabel("License"));
         formPanel.add(txtLicenseNumber);
 
-        formPanel.add(new JLabel("Status:"));
-        cbStatus = new JComboBox<>(new String[] { "1", "0" });
-        formPanel.add(cbStatus);
+        add(formPanel, "cell 0 0, growx");
 
-        add(formPanel, "cell 0 0, grow");
+        JPanel actionPanel = new JPanel(new MigLayout(
+                "fillx, insets 10",
+                "[grow]",
+                "[]10[]10[]10[]5[]10[]10[]"));
 
-        // ===== BUTTONS =====
-        JPanel buttonPanel = new JPanel(new MigLayout("insets 0, gap 10", "[]10[]10[]10[]"));
+        actionPanel.setBorder(BorderFactory.createTitledBorder("Action"));
 
-        JButton btnAdd = new JButton("Thêm");
-        JButton btnUpdate = new JButton("Sửa");
-        JButton btnDelete = new JButton("Xóa");
-        JButton btnFind = new JButton("Tìm ID");
-        JButton btnClear = new JButton("Làm mới");
+        btnAdd = new JButton("ADD");
+        btnEdit = new JButton("EDIT");
+        btnDelete = new JButton("DELETE");
+        btnRefresh = new JButton("REFRESH");
 
-        buttonPanel.add(btnAdd);
-        buttonPanel.add(btnUpdate);
-        buttonPanel.add(btnDelete);
-        buttonPanel.add(btnFind);
-        buttonPanel.add(btnClear);
+        searchField = new JTextField();
+        btnSearch = new JButton("Search");
 
-        add(buttonPanel, "cell 0 1, center");
+        actionPanel.add(btnAdd, "growx, wrap");
+        actionPanel.add(btnEdit, "growx, wrap");
+        actionPanel.add(btnDelete, "growx, wrap");
+        actionPanel.add(btnRefresh, "growx, wrap");
 
-        // ===== TABLE =====
+        actionPanel.add(new JLabel("Search"), "gaptop 15, wrap");
+        actionPanel.add(searchField, "growx, wrap");
+        actionPanel.add(btnSearch, "growx, wrap");
+
+        add(actionPanel, "cell 1 0, grow");
+
         tableModel = new DefaultTableModel(
-                new String[] { "ID", "User ID", "Specialization ID", "License", "Status" }, 0);
+                new String[] { "ID", "UserID", "Specialization", "License", "Status" },
+                0);
+
         table = new JTable(tableModel);
-        JScrollPane scroll = new JScrollPane(table);
-        add(scroll, "cell 0 2, grow");
+        table.setRowHeight(28);
 
-        // ===== EVENTS =====
+        add(new JScrollPane(table), "cell 0 1, span 2, grow");
+
         btnAdd.addActionListener(e -> addDoctor());
-        btnUpdate.addActionListener(e -> updateDoctor());
+        btnEdit.addActionListener(e -> editDoctor());
         btnDelete.addActionListener(e -> deleteDoctor());
-        btnFind.addActionListener(e -> findDoctor());
-        btnClear.addActionListener(e -> clearForm());
 
-        table.getSelectionModel().addListSelectionListener(e -> loadSelectedRow());
+        btnRefresh.addActionListener(e -> {
+            loadTable();
+            clearDetail();
+            setMode(FormMode.ADD);
+        });
+
+        btnSearch.addActionListener(e -> searchTable(searchField.getText()));
+
+        table.getSelectionModel().addListSelectionListener(e -> {
+
+            if (!e.getValueIsAdjusting()) {
+                loadSelectedRow();
+                setMode(FormMode.EDIT);
+            }
+
+        });
+    }
+
+    private void setMode(FormMode newMode) {
+
+        this.mode = newMode;
+
+        boolean editable = (mode == FormMode.ADD || mode == FormMode.EDIT);
+
+        txtUserId.setEditable(editable);
+        txtSpecializationId.setEditable(editable);
+        txtLicenseNumber.setEditable(editable);
+        cbStatus.setEnabled(editable);
+
+        if (mode == FormMode.ADD) {
+
+            btnAdd.setEnabled(true);
+            btnEdit.setEnabled(false);
+            btnDelete.setEnabled(false);
+
+        } else {
+
+            btnAdd.setEnabled(false);
+            btnEdit.setEnabled(true);
+            btnDelete.setEnabled(true);
+
+        }
     }
 
     private void loadTable() {
+
         tableModel.setRowCount(0);
-        List<Doctor> doctors = doctorBUS.getAll();
+
+        List<Doctor> doctors = doctorBUS.getAllDoctors();
+
         for (Doctor d : doctors) {
+
             tableModel.addRow(new Object[] {
                     d.getId(),
                     d.getUserId(),
@@ -101,102 +184,144 @@ public class DoctorGUI extends JPanel {
         }
     }
 
-    private Doctor getFormData() {
-        try {
-            Doctor doctor = new Doctor();
-            if (!txtId.getText().trim().isEmpty()) {
-                doctor.setId(Integer.parseInt(txtId.getText()));
+    private void searchTable(String keyword) {
+
+        tableModel.setRowCount(0);
+
+        for (Doctor d : doctorBUS.getAllDoctors()) {
+
+            if (keyword.isEmpty()
+                    || d.getLicenseNumber().toLowerCase().contains(keyword.toLowerCase())) {
+
+                tableModel.addRow(new Object[] {
+                        d.getId(),
+                        d.getUserId(),
+                        d.getSpecializationId(),
+                        d.getLicenseNumber(),
+                        d.getStatus()
+                });
             }
+        }
+    }
+
+    private Doctor getFormData() {
+
+        try {
+
+            Doctor doctor = new Doctor();
+
+            if (!txtId.getText().isEmpty())
+                doctor.setId(Integer.parseInt(txtId.getText()));
+
             doctor.setUserId(Integer.parseInt(txtUserId.getText()));
             doctor.setSpecializationId(Integer.parseInt(txtSpecializationId.getText()));
             doctor.setLicenseNumber(txtLicenseNumber.getText().trim());
             doctor.setStatus((DoctorStatus) cbStatus.getSelectedItem());
+
             return doctor;
+
         } catch (Exception e) {
+
             JOptionPane.showMessageDialog(this, "Dữ liệu không hợp lệ");
             return null;
         }
     }
 
     private void addDoctor() {
+
         try {
+
             Doctor doctor = getFormData();
-            if (doctor != null && doctorBUS.add(doctor)) {
-                JOptionPane.showMessageDialog(this, "Thêm bác sĩ thành công");
+
+            if (doctor != null && doctorBUS.addDoctor(doctor)) {
+
+                JOptionPane.showMessageDialog(this, "Add doctor thành công");
+
                 loadTable();
-                clearForm();
+                clearDetail();
+                setMode(FormMode.ADD);
             }
+
+        } catch (ValidationException ex) {
+
+            JOptionPane.showMessageDialog(this, String.join("\n", ex.getErrors()));
+
         } catch (Exception ex) {
+
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
-    private void updateDoctor() {
+    private void editDoctor() {
+
         try {
+
             Doctor doctor = getFormData();
-            if (doctor != null && doctorBUS.update(doctor)) {
-                JOptionPane.showMessageDialog(this, "Cập nhật thành công");
+
+            if (doctor != null && doctorBUS.updateDoctor(doctor)) {
+
+                JOptionPane.showMessageDialog(this, "Update thành công");
                 loadTable();
             }
+
         } catch (Exception ex) {
+
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
     private void deleteDoctor() {
-        try {
-            if (txtId.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Chọn bác sĩ cần xóa");
-                return;
-            }
-            int id = Integer.parseInt(txtId.getText());
-            if (doctorBUS.delete(id)) {
+
+        int row = table.getSelectedRow();
+
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Chọn doctor");
+            return;
+        }
+
+        int id = Integer.parseInt(tableModel.getValueAt(row, 0).toString());
+
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Xóa doctor?",
+                "Confirm",
+                JOptionPane.YES_NO_OPTION);
+
+        if (confirm == JOptionPane.YES_OPTION) {
+
+            if (doctorBUS.deleteDoctor(id)) {
+
                 JOptionPane.showMessageDialog(this, "Xóa thành công");
+
                 loadTable();
-                clearForm();
+                clearDetail();
+                setMode(FormMode.ADD);
             }
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
-    private void findDoctor() {
-        try {
-            if (txtId.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Nhập ID");
-                return;
-            }
-            int id = Integer.parseInt(txtId.getText());
-            Doctor doctor = doctorBUS.getById(id);
-            if (doctor != null) {
-                txtUserId.setText(String.valueOf(doctor.getUserId()));
-                txtSpecializationId.setText(String.valueOf(doctor.getSpecializationId()));
-                txtLicenseNumber.setText(doctor.getLicenseNumber());
-                cbStatus.setSelectedItem(String.valueOf(doctor.getStatus()));
-            } else {
-                JOptionPane.showMessageDialog(this, "Không tìm thấy");
-            }
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
-        }
-    }
+    private void clearDetail() {
 
-    private void clearForm() {
         txtId.setText("");
         txtUserId.setText("");
         txtSpecializationId.setText("");
         txtLicenseNumber.setText("");
+
         cbStatus.setSelectedIndex(0);
     }
 
     private void loadSelectedRow() {
+
         int row = table.getSelectedRow();
-        if (row >= 0) {
-            txtId.setText(tableModel.getValueAt(row, 0).toString());
-            txtUserId.setText(tableModel.getValueAt(row, 1).toString());
-            txtSpecializationId.setText(tableModel.getValueAt(row, 2).toString());
-            txtLicenseNumber.setText(tableModel.getValueAt(row, 3).toString());
-            cbStatus.setSelectedItem(tableModel.getValueAt(row, 4));
-        }
+
+        if (row < 0)
+            return;
+
+        txtId.setText(tableModel.getValueAt(row, 0).toString());
+        txtUserId.setText(tableModel.getValueAt(row, 1).toString());
+        txtSpecializationId.setText(tableModel.getValueAt(row, 2).toString());
+        txtLicenseNumber.setText(tableModel.getValueAt(row, 3).toString());
+
+        cbStatus.setSelectedItem(tableModel.getValueAt(row, 4));
     }
 }

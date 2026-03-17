@@ -1,6 +1,10 @@
 package com.mycompany.quanlyhosobenhnhan.DAO;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -9,6 +13,9 @@ import java.util.logging.Logger;
 import com.mycompany.quanlyhosobenhnhan.util.DBConnection;
 
 public abstract class BaseDAO<T> {
+    public interface ResultSetMapper<T> {
+        T map(ResultSet rs) throws SQLException;
+    }
 
     protected abstract T mapResultSet(ResultSet rs) throws SQLException;
 
@@ -39,6 +46,29 @@ public abstract class BaseDAO<T> {
         return list;
     }
 
+    protected <R> List<R> executeQuery(
+            String sql,
+            ResultSetMapper<R> mapper,
+            Object... params) {
+
+        List<R> list = new ArrayList<>();
+
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            setParameters(ps, params);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                list.add(mapper.map(rs));
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return list;
+    }
     /*
      * =====================================================
      * QUERY - SINGLE

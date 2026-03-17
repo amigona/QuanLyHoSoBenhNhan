@@ -1,14 +1,18 @@
 package com.mycompany.quanlyhosobenhnhan.BUS.organization;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.mycompany.quanlyhosobenhnhan.DAO.organization.DoctorDAO;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Doctor;
-import java.util.List;
+import com.mycompany.quanlyhosobenhnhan.enums.DoctorStatus;
+import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
 public class DoctorBUS {
 
     private final DoctorDAO doctorDAO = new DoctorDAO();
 
-    public List<Doctor> getAll() {
+    public List<Doctor> getAllDoctors() {
         return doctorDAO.findAll();
     }
 
@@ -16,19 +20,52 @@ public class DoctorBUS {
         return doctorDAO.findById(id);
     }
 
-    public boolean add(Doctor doctor) {
+    public boolean addDoctor(Doctor doctor) throws ValidationException {
+
+        validateDoctor(doctor, true);
+
+        if (doctorDAO.findByUserId(doctor.getUserId()) != null) {
+            throw new ValidationException("User đã là bác sĩ");
+        }
+
+        if (doctorDAO.findByLicenseNumber(doctor.getLicenseNumber()) != null) {
+            throw new ValidationException("License number đã tồn tại");
+        }
+
         return doctorDAO.insert(doctor);
     }
 
-    public boolean update(Doctor doctor) {
-        Doctor existing = doctorDAO.findById(doctor.getId());
-        if (existing == null) {
-            throw new RuntimeException("Doctor không tồn tại");
+    public boolean updateDoctor(Doctor doctor) throws ValidationException {
+
+        validateDoctor(doctor, false);
+
+        Doctor existLicense = doctorDAO.findByLicenseNumber(doctor.getLicenseNumber());
+
+        if (existLicense != null && existLicense.getId() != doctor.getId()) {
+            throw new ValidationException("License number đã tồn tại");
         }
+
         return doctorDAO.update(doctor);
     }
 
-    public boolean delete(int id) {
+    public boolean deleteDoctor(int id) {
         return doctorDAO.deleteById(id);
+    }
+
+    private void validateDoctor(Doctor doctor, boolean isCreate) throws ValidationException {
+
+        List<String> errors = new ArrayList<>();
+
+        if (doctor.getUserId() <= 0)
+            errors.add("UserId không hợp lệ");
+
+        if (doctor.getSpecializationId() <= 0)
+            errors.add("SpecializationId không hợp lệ");
+
+        if (doctor.getLicenseNumber() == null || doctor.getLicenseNumber().isBlank())
+            errors.add("License number không được trống");
+
+        if (!errors.isEmpty())
+            throw new ValidationException(errors);
     }
 }

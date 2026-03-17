@@ -1,19 +1,37 @@
 package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management;
 
+import java.util.List;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+
 import com.mycompany.quanlyhosobenhnhan.BUS.auth.UserBUS;
+import com.mycompany.quanlyhosobenhnhan.DTO.UserDTO;
+import com.mycompany.quanlyhosobenhnhan.Entity.auth.Role;
 import com.mycompany.quanlyhosobenhnhan.Entity.auth.User;
 import com.mycompany.quanlyhosobenhnhan.enums.UserStatus;
+import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
 import net.miginfocom.swing.MigLayout;
 
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
-import java.util.List;
-
 public class UserGUI extends JPanel {
 
-    private JTextField txtId, txtUsername, txtPassword, txtFullName, txtEmail, txtRoleId;
+    private JTextField txtId, txtUsername, txtFullName, txtEmail;
+    private JPasswordField txtPassword;
+
+    private JComboBox<String> cbRole;
     private JComboBox<UserStatus> cbStatus;
+
+    private JTextField txtSearch;
 
     private JTable table;
     private DefaultTableModel tableModel;
@@ -22,273 +40,267 @@ public class UserGUI extends JPanel {
 
     public UserGUI() {
         initUI();
+        loadRoles();
         loadTable();
     }
 
     private void initUI() {
         setLayout(new MigLayout(
-                "fill"));
+                "fill, insets 10",
+                "[grow][right]",
+                "[][][grow]"));
+        add(createFormPanel(), "cell 0 0, growx");
+        add(createSearchPanel(), "cell 0 1, growx");
+        add(createActionPanel(), "cell 1 0 1 2, aligny center");
+        add(createTablePanel(), "cell 0 2 2 1, grow");
+    }
 
-        // ===== FORM =====
-        JPanel formPanel = new JPanel(
-                new MigLayout("wrap 2", "[right][grow,fill]"));
+    private JPanel createFormPanel() {
+        JPanel panel = new JPanel(new MigLayout("wrap 2, fillx, insets 10, align center", "[right][grow, fill]"));
+        createTitle(panel, "Thông tin chi tiết");
 
-        formPanel.add(new JLabel("ID:"));
         txtId = new JTextField();
-        formPanel.add(txtId);
+        txtId.setEditable(false);
 
-        formPanel.add(new JLabel("Username:"));
         txtUsername = new JTextField();
-        formPanel.add(txtUsername);
-
-        formPanel.add(new JLabel("Password:"));
-        txtPassword = new JTextField();
-        formPanel.add(txtPassword);
-
-        formPanel.add(new JLabel("Full Name:"));
+        txtPassword = new JPasswordField();
         txtFullName = new JTextField();
-        formPanel.add(txtFullName);
-
-        formPanel.add(new JLabel("Email:"));
         txtEmail = new JTextField();
-        formPanel.add(txtEmail);
 
-        formPanel.add(new JLabel("Role ID:"));
-        txtRoleId = new JTextField();
-        formPanel.add(txtRoleId);
-
-        formPanel.add(new JLabel("Status:"));
+        cbRole = new JComboBox<>();
         cbStatus = new JComboBox<>(UserStatus.values());
-        formPanel.add(cbStatus);
 
-        add(formPanel, "cell 0 0, grow");
+        // ID
+        panel.add(new JLabel("ID:"));
+        panel.add(txtId, "growx");
 
-        // ===== BUTTON =====
-        JPanel buttonPanel = new JPanel(
-                new MigLayout("insets 0, gap 10", "[]10[]10[]10[]"));
+        // Username
+        panel.add(new JLabel("Username:"));
+        panel.add(txtUsername, "growx");
+
+        // Password
+        panel.add(new JLabel("Password:"));
+        panel.add(txtPassword, "growx");
+
+        // Full Name
+        panel.add(new JLabel("Full Name:"));
+        panel.add(txtFullName, "growx");
+
+        // Email
+        panel.add(new JLabel("Email:"));
+        panel.add(txtEmail, "growx");
+
+        // Role
+        panel.add(new JLabel("Role:"));
+        panel.add(cbRole, "growx");
+
+        // Status
+        panel.add(new JLabel("Status:"));
+        panel.add(cbStatus, "growx");
+
+        return panel;
+    }
+
+    private JPanel createActionPanel() {
+        JPanel panel = new JPanel(new MigLayout("wrap 1, fillx, insets 10", "[grow]"));
+        createTitle(panel, "Tương tác");
 
         JButton btnAdd = new JButton("Add");
         JButton btnUpdate = new JButton("Update");
         JButton btnDelete = new JButton("Delete");
-        JButton btnFindId = new JButton("Find ID");
-        JButton btnClear = new JButton("Clear");
+        JButton btnRefresh = new JButton("Refresh");
 
-        buttonPanel.add(btnAdd);
-        buttonPanel.add(btnUpdate);
-        buttonPanel.add(btnDelete);
-        buttonPanel.add(btnFindId);
-        buttonPanel.add(btnClear);
+        panel.add(btnAdd, "growx");
+        panel.add(btnUpdate, "growx");
+        panel.add(btnDelete, "growx");
+        panel.add(btnRefresh, "growx");
 
-        add(buttonPanel, "cell 0 1, center");
+        btnAdd.addActionListener(e -> insert());
+        btnUpdate.addActionListener(e -> update());
+        btnDelete.addActionListener(e -> delete());
+        btnRefresh.addActionListener(e -> reset());
 
-        // ===== TABLE =====
+        return panel;
+    }
+
+    private JPanel createSearchPanel() {
+        JPanel panel = new JPanel(new MigLayout("insets 5", "[][grow][]"));
+        createTitle(panel, "Tìm kiếm");
+
+        txtSearch = new JTextField();
+        JButton btnSearch = new JButton("Find");
+
+        panel.add(new JLabel("Từ khóa:"));
+        panel.add(txtSearch, "growx");
+        panel.add(btnSearch);
+
+        btnSearch.addActionListener(e -> search());
+
+        return panel;
+    }
+
+    private JScrollPane createTablePanel() {
         tableModel = new DefaultTableModel(
-                new String[] { "ID", "Username", "Full Name", "Email", "Role ID", "Status" },
-                0);
+                new String[] { "ID", "Username", "Full Name", "Email", "Role", "Status" }, 0);
 
         table = new JTable(tableModel);
 
+        table.getSelectionModel().addListSelectionListener(e -> loadSelectedRow());
+
         JScrollPane scroll = new JScrollPane(table);
 
-        add(scroll, "cell 0 2, grow");
-
-        // ===== ACTION =====
-        btnAdd.addActionListener(e -> addUser());
-        btnUpdate.addActionListener(e -> updateUser());
-        btnDelete.addActionListener(e -> deleteUser());
-        btnFindId.addActionListener(e -> findUser());
-        btnClear.addActionListener(e -> clearForm());
-
-        table.getSelectionModel().addListSelectionListener(e -> loadSelectedRow());
+        scroll.setBorder(BorderFactory.createTitledBorder("Danh sách người dùng"));
+        return scroll;
     }
 
-    // ===== LOAD TABLE =====
-    private void loadTable() {
+    private void createTitle(JPanel panel, String title) {
+        panel.setBorder(BorderFactory.createTitledBorder(title));
+    }
 
+    private void loadTable() {
+        loadTable(userBUS.getAllDTO());
+    }
+
+    private void loadTable(List<UserDTO> list) {
         tableModel.setRowCount(0);
 
-        List<User> list = userBUS.getAllUsers();
-
-        for (User u : list) {
-
+        for (UserDTO u : list) {
             tableModel.addRow(new Object[] {
                     u.getId(),
                     u.getUsername(),
                     u.getFullName(),
                     u.getEmail(),
-                    u.getRoleId(),
-                    u.getStatus() != null ? u.getStatus().name() : ""
+                    u.getRoleCode(),
+                    u.getStatus()
             });
-
         }
     }
 
-    // ===== GET FORM DATA =====
-    private User getFormData() {
+    private void loadRoles() {
 
+        cbRole.removeAllItems();
+        cbRole.addItem("");
+
+        List<Role> roles = userBUS.getAllRoles();
+
+        for (Role r : roles) {
+            cbRole.addItem(r.getCode());
+        }
+    }
+
+    private User getFormData() {
         try {
 
             User u = new User();
 
-            if (!txtId.getText().trim().isEmpty()) {
+            if (!txtId.getText().isEmpty()) {
                 u.setId(Integer.parseInt(txtId.getText()));
             }
 
-            u.setUsername(txtUsername.getText().trim());
-            u.setPasswordHash(txtPassword.getText().trim());
-            u.setFullName(txtFullName.getText().trim());
-            u.setEmail(txtEmail.getText().trim());
-            u.setRoleId(Integer.parseInt(txtRoleId.getText().trim()));
+            u.setUsername(txtUsername.getText());
+            u.setPasswordHash(new String(txtPassword.getPassword()));
+            u.setFullName(txtFullName.getText());
+            u.setEmail(txtEmail.getText());
+
+            u.setRoleId(userBUS.getRoleIdByCode((String) cbRole.getSelectedItem()));
             u.setStatus((UserStatus) cbStatus.getSelectedItem());
 
             return u;
 
         } catch (Exception e) {
-
-            JOptionPane.showMessageDialog(this, "Invalid input data");
-
+            JOptionPane.showMessageDialog(this, "Invalid data");
             return null;
         }
     }
 
-    // ===== ADD =====
-    private void addUser() {
+    private void insert() {
+
+        User u = getFormData();
+        if (u == null)
+            return;
 
         try {
-
-            User u = getFormData();
-
-            if (u != null && userBUS.addUser(u)) {
-
-                JOptionPane.showMessageDialog(this, "Added successfully");
-
+            if (userBUS.insert(u)) {
+                JOptionPane.showMessageDialog(this, "Insert success");
                 loadTable();
-
-                clearForm();
+                reset();
             }
-
-        } catch (Exception ex) {
-
+        } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
-    // ===== UPDATE =====
-    private void updateUser() {
+    private void update() {
+        User u = getFormData();
+        if (u == null)
+            return;
 
         try {
-
-            User u = getFormData();
-
-            if (u != null && userBUS.updateUser(u)) {
-
-                JOptionPane.showMessageDialog(this, "Updated successfully");
-
+            if (userBUS.update(u)) {
+                JOptionPane.showMessageDialog(this, "Update success");
                 loadTable();
             }
-
-        } catch (Exception ex) {
-
+        } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
-    // ===== DELETE =====
-    private void deleteUser() {
+    private void delete() {
+        if (txtId.getText().isEmpty())
+            return;
 
-        try {
+        int id = Integer.parseInt(txtId.getText());
 
-            if (txtId.getText().trim().isEmpty()) {
-
-                JOptionPane.showMessageDialog(this, "Please select a user");
-
-                return;
-            }
-
-            int id = Integer.parseInt(txtId.getText());
-
-            if (userBUS.deleteUser(id)) {
-
-                JOptionPane.showMessageDialog(this, "Deleted successfully");
-
-                loadTable();
-
-                clearForm();
-            }
-
-        } catch (Exception ex) {
-
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+        if (userBUS.delete(id)) {
+            JOptionPane.showMessageDialog(this, "Delete success");
+            loadTable();
+            reset();
         }
     }
 
-    // ===== FIND =====
-    private void findUser() {
+    private void search() {
+        String keyword = txtSearch.getText().trim();
+        String roleCode = (String) cbRole.getSelectedItem();
+        UserStatus status = (UserStatus) cbStatus.getSelectedItem();
 
-        try {
+        if ("".equals(roleCode))
+            roleCode = null;
 
-            if (txtId.getText().trim().isEmpty()) {
+        if (status == null)
+            status = null;
 
-                JOptionPane.showMessageDialog(this, "Please enter ID");
+        List<UserDTO> list = userBUS.searchDTO(keyword, roleCode, status);
 
-                return;
-            }
-
-            int id = Integer.parseInt(txtId.getText());
-
-            User u = userBUS.getUserById(id);
-
-            if (u != null) {
-
-                txtUsername.setText(u.getUsername());
-                txtPassword.setText(u.getPasswordHash());
-                txtFullName.setText(u.getFullName());
-                txtEmail.setText(u.getEmail());
-                txtRoleId.setText(String.valueOf(u.getRoleId()));
-
-                cbStatus.setSelectedItem(u.getStatus());
-
-            } else {
-
-                JOptionPane.showMessageDialog(this, "User not found");
-
-            }
-
-        } catch (Exception ex) {
-
-            JOptionPane.showMessageDialog(this, ex.getMessage());
-        }
+        loadTable(list);
     }
 
-    // ===== CLEAR =====
-    private void clearForm() {
+    private void loadSelectedRow() {
+        int row = table.getSelectedRow();
+        if (row < 0)
+            return;
 
+        txtId.setText(table.getValueAt(row, 0).toString());
+        txtUsername.setText(table.getValueAt(row, 1).toString());
+        txtFullName.setText(table.getValueAt(row, 2).toString());
+        txtEmail.setText(table.getValueAt(row, 3).toString());
+
+        cbRole.setSelectedItem(table.getValueAt(row, 4));
+        cbStatus.setSelectedItem(table.getValueAt(row, 5));
+
+        txtPassword.setText(""); // KHÔNG hiển thị hash
+    }
+
+    private void reset() {
         txtId.setText("");
         txtUsername.setText("");
         txtPassword.setText("");
         txtFullName.setText("");
         txtEmail.setText("");
-        txtRoleId.setText("");
 
+        cbRole.setSelectedIndex(0);
         cbStatus.setSelectedIndex(0);
+        txtSearch.setText("");
+        loadTable();
     }
 
-    // ===== LOAD ROW =====
-    private void loadSelectedRow() {
-
-        int row = table.getSelectedRow();
-
-        if (row >= 0) {
-
-            txtId.setText(tableModel.getValueAt(row, 0).toString());
-            txtUsername.setText(tableModel.getValueAt(row, 1).toString());
-            txtFullName.setText(tableModel.getValueAt(row, 2).toString());
-            txtEmail.setText(tableModel.getValueAt(row, 3).toString());
-            txtRoleId.setText(tableModel.getValueAt(row, 4).toString());
-
-            cbStatus.setSelectedItem(
-                    UserStatus.valueOf(
-                            tableModel.getValueAt(row, 5).toString()));
-        }
-    }
 }

@@ -64,7 +64,7 @@ VALUES (
     (
         2,
         'ROLE_MANAGE',
-        'Quản lý role',
+        'Quản lý vai trò',
         'Role management',
         'RoleGUI',
         2

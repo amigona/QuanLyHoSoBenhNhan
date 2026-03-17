@@ -42,6 +42,7 @@ public class AdminDashboard extends JFrame {
     private static final Color LOGOUT_BG = new Color(220, 53, 69);
     private static final Color LOGOUT_HOVER = new Color(200, 35, 51);
     private static final Color TEXT_MAIN = new Color(44, 44, 44);
+    private static final Color TITLE_BG = new Color(195, 230, 255, 255);
 
     // ===== COMPONENT PACKAGE CONSTANT =====
     private static final String COMPONENT_PACKAGE = "com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management.";
@@ -71,15 +72,15 @@ public class AdminDashboard extends JFrame {
 
         mainPanel = new JPanel(new MigLayout(
                 "fill, insets 0",
-                "[220!][grow]",
+                "[220!]0[grow]",
                 "[grow]"));
         mainPanel.setBackground(CONTENT_BG);
 
         leftPanel = createLeftPanel();
         rightPanel = createRightPanel();
 
-        mainPanel.add(leftPanel, "grow, pushy");
-        mainPanel.add(rightPanel, "grow,push");
+        mainPanel.add(leftPanel, "grow");
+        mainPanel.add(rightPanel, "grow");
 
         add(mainPanel);
     }
@@ -92,6 +93,7 @@ public class AdminDashboard extends JFrame {
                 "[]3[]3[grow]push"));
         panel.setBackground(SIDEBAR_BG);
         panel.setMinimumSize(new Dimension(220, 0));
+        panel.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, Color.BLACK));
 
         JPanel logoPanel = createLogoPanel();
         JPanel rolePanel = createRolePanel();
@@ -216,10 +218,29 @@ public class AdminDashboard extends JFrame {
     }
 
     // ===== RIGHT PANEL =====
+    private JLabel lblTitle;
+
     private JPanel createRightPanel() {
-        JPanel panel = new JPanel(new MigLayout("fill, insets 0", "[grow]", "[grow]"));
+
+        JPanel panel = new JPanel(new MigLayout(
+                "fill, insets 0",
+                "[grow]",
+                "[]0[grow]")); // row0 = title, row1 = content
+
         panel.setBackground(CONTENT_BG);
 
+        // ===== TITLE =====
+        lblTitle = new JLabel("Dashboard");
+        lblTitle.setVisible(false);
+        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 25));
+        lblTitle.setBorder(BorderFactory.createEmptyBorder(15, 20, 10, 10));
+        lblTitle.setForeground(TEXT_MAIN);
+        lblTitle.setBackground(TITLE_BG);
+        lblTitle.setOpaque(true);
+
+        panel.add(lblTitle, "growx, wrap");
+
+        // ===== CONTENT =====
         cardLayout = new CardLayout();
         contentPanel = new JPanel(cardLayout);
         contentPanel.setOpaque(false);
@@ -228,6 +249,7 @@ public class AdminDashboard extends JFrame {
         contentPanel.add(welcomePanel, "WELCOME");
 
         panel.add(contentPanel, "grow,push");
+
         cardLayout.show(contentPanel, "WELCOME");
 
         return panel;
@@ -321,6 +343,9 @@ public class AdminDashboard extends JFrame {
     }
 
     private void showComponentPanel(String componentClass, String title) {
+        lblTitle.setVisible(true);
+        lblTitle.setText("Trang " + title);
+
         JPanel panel = componentPanels.get(componentClass);
 
         if (panel == null) {
@@ -349,6 +374,7 @@ public class AdminDashboard extends JFrame {
     }
 
     private void showWelcomePanel() {
+        lblTitle.setVisible(false);
         cardLayout.show(contentPanel, "WELCOME");
     }
 
