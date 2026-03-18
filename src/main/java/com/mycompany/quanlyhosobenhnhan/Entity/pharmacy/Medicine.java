@@ -3,18 +3,19 @@ package com.mycompany.quanlyhosobenhnhan.Entity.pharmacy;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
+import com.mycompany.quanlyhosobenhnhan.enums.MedicineStatus;
 
 public class Medicine extends BaseEntity {
     private String medicineName;
     private String unit;
     private BigDecimal currentPrice;
     private String description;
-    private int status;
+    private MedicineStatus status;
 
     public Medicine() {
     }
 
-    public Medicine(String medicineName, String unit, BigDecimal currentPrice, String description, int status) {
+    public Medicine(String medicineName, String unit, BigDecimal currentPrice, String description, MedicineStatus status) {
         this.medicineName = medicineName;
         this.unit = unit;
         this.currentPrice = currentPrice;
@@ -54,11 +55,11 @@ public class Medicine extends BaseEntity {
         this.description = description;
     }
 
-    public int getStatus() {
+    public MedicineStatus getStatus() {
         return status;
     }
 
-    public void setStatus(int status) {
+    public void setStatus(MedicineStatus status) {
         this.status = status;
     }
 

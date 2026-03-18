@@ -6,7 +6,7 @@ package com.mycompany.quanlyhosobenhnhan;
 
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
-
+import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management.MedicineGUI;
 import com.mycompany.quanlyhosobenhnhan.GUI.Login.Login;
 
 /**
@@ -22,7 +22,7 @@ public class QuanLyHoSoBenhNhan {
             frame.setSize(900, 600);
             frame.setLocationRelativeTo(null);
 
-            // frame.add(new PatientGUI());
+            // frame.add(new MedicineGUI());
             // frame.setVisible(true);
             new Login().setVisible(true);
         });

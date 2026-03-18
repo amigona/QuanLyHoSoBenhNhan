@@ -2,13 +2,26 @@ package com.mycompany.quanlyhosobenhnhan.DAO.pharmacy;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
+import com.mycompany.quanlyhosobenhnhan.DTO.MedicineDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.Medicine;
 import com.mycompany.quanlyhosobenhnhan.enums.MedicineStatus;
 
 public class MedicineDAO extends BaseDAO<Medicine> {
+
+    private MedicineDTO mapToDTO(ResultSet rs) throws SQLException {
+        MedicineDTO dto = new MedicineDTO();
+        dto.setId(rs.getInt("id"));
+        dto.setMedicineName(rs.getString("medicine_name"));
+        dto.setUnit(rs.getString("unit"));
+        dto.setCurrentPrice(rs.getBigDecimal("current_price"));
+        dto.setDescription(rs.getString("description"));
+        dto.setStatus(MedicineStatus.fromValue(rs.getInt("status")));
+        return dto;
+    }
 
     @Override
     protected Medicine mapResultSet(ResultSet rs) throws SQLException {
@@ -18,7 +31,7 @@ public class MedicineDAO extends BaseDAO<Medicine> {
         medicine.setUnit(rs.getString("unit"));
         medicine.setCurrentPrice(rs.getBigDecimal("current_price"));
         medicine.setDescription(rs.getString("description"));
-        medicine.setStatus(rs.getInt("status"));
+        medicine.setStatus(MedicineStatus.fromValue(rs.getInt("status")));
         medicine.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
         if (rs.getTimestamp("updated_at") != null) {
             medicine.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());
@@ -40,7 +53,7 @@ public class MedicineDAO extends BaseDAO<Medicine> {
             medicine.getUnit(),
             medicine.getCurrentPrice(),
             medicine.getDescription(),
-            medicine.getStatus()
+            medicine.getStatus().getValue()
         );
     }
 
@@ -56,7 +69,7 @@ public class MedicineDAO extends BaseDAO<Medicine> {
             medicine.getUnit(),
             medicine.getCurrentPrice(),
             medicine.getDescription(),
-            medicine.getStatus(),
+            medicine.getStatus().getValue(),
             medicine.getId()
         );
     }
@@ -86,6 +99,39 @@ public class MedicineDAO extends BaseDAO<Medicine> {
         return executeQuery(
             "SELECT * FROM medicines WHERE deleted_at IS NULL ORDER BY medicine_name"
         );
+    }
+
+    public List<MedicineDTO> findAllDTO() {
+        return executeQuery(
+            "SELECT * FROM medicines WHERE deleted_at IS NULL ORDER BY id",
+            this::mapToDTO
+        );
+    }
+
+    public List<MedicineDTO> searchDTO(String keyword, MedicineStatus status) {
+        StringBuilder sql = new StringBuilder("""
+            SELECT *
+            FROM medicines
+            WHERE deleted_at IS NULL
+        """);
+        List<Object> params = new ArrayList<>();
+
+        if (keyword != null && !keyword.isEmpty()) {
+            sql.append(" AND (medicine_name LIKE ? OR unit LIKE ? OR description LIKE ?)");
+            String like = "%" + keyword + "%";
+            params.add(like);
+            params.add(like);
+            params.add(like);
+        }
+
+        if (status != null) {
+            sql.append(" AND status = ?");
+            params.add(status.getValue());
+        }
+
+        sql.append(" ORDER BY id");
+
+        return executeQuery(sql.toString(), this::mapToDTO, params.toArray());
     }
 
     public List<Medicine> findByStatus(MedicineStatus status) {
@@ -120,4 +166,3 @@ public class MedicineDAO extends BaseDAO<Medicine> {
         return executeUpdate(sql, price, medicineId);
     }
 }
-

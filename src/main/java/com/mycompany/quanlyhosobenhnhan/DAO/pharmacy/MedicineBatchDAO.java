@@ -5,9 +5,23 @@ import java.sql.SQLException;
 import java.util.List;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
+import com.mycompany.quanlyhosobenhnhan.DTO.MedicineBatchDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.MedicineBatch;
 
 public class MedicineBatchDAO extends BaseDAO<MedicineBatch> {
+
+    private MedicineBatchDTO mapToDTO(ResultSet rs) throws SQLException {
+        MedicineBatchDTO dto = new MedicineBatchDTO();
+        dto.setId(rs.getInt("id"));
+        dto.setMedicineId(rs.getInt("medicine_id"));
+        dto.setBatchNumber(rs.getString("batch_number"));
+        dto.setExpiryDate(rs.getDate("expiry_date").toLocalDate());
+        dto.setQuantity(rs.getInt("quantity"));
+        dto.setReservedQuantity(rs.getInt("reserved_quantity"));
+        dto.setAvailableQuantity(rs.getInt("quantity") - rs.getInt("reserved_quantity"));
+        dto.setImportPrice(rs.getBigDecimal("import_price"));
+        return dto;
+    }
 
     @Override
     protected MedicineBatch mapResultSet(ResultSet rs) throws SQLException {
@@ -91,7 +105,14 @@ public class MedicineBatchDAO extends BaseDAO<MedicineBatch> {
 
     public List<MedicineBatch> findByMedicineId(int medicineId) {
         return executeQuery(
-                "SELECT * FROM medicine_batches WHERE medicine_id=? ORDER BY expiry_date",
+                "SELECT * FROM medicine_batches WHERE medicine_id=? ORDER BY id DESC",
+                medicineId);
+    }
+
+    public List<MedicineBatchDTO> findDTOByMedicineIdOrderByIdDesc(int medicineId) {
+        return executeQuery(
+                "SELECT * FROM medicine_batches WHERE medicine_id=? ORDER BY id DESC",
+                this::mapToDTO,
                 medicineId);
     }
 

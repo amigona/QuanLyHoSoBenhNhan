@@ -9,7 +9,7 @@ public class UserDTO {
     private String fullName;
     private String email;
 
-    private String roleCode;;
+    private String roleCode;
     private UserStatus status;
 
     public UserDTO() {

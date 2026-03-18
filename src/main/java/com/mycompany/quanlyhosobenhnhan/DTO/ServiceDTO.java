@@ -2,13 +2,15 @@ package com.mycompany.quanlyhosobenhnhan.DTO;
 
 import java.math.BigDecimal;
 
+import com.mycompany.quanlyhosobenhnhan.enums.ServiceStatus;
+
 public class ServiceDTO {
 
     private int id;
     private String serviceName;
     private BigDecimal price;
     private String description;
-    private int status;
+    private ServiceStatus status;
 
     public ServiceDTO() {
     }
@@ -45,11 +47,11 @@ public class ServiceDTO {
         this.description = description;
     }
 
-    public int getStatus() {
+    public ServiceStatus getStatus() {
         return status;
     }
 
-    public void setStatus(int status) {
+    public void setStatus(ServiceStatus status) {
         this.status = status;
     }
 }

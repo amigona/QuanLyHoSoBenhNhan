@@ -1,270 +1,386 @@
-// package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management;
-
-// import com.mycompany.quanlyhosobenhnhan.BUS.pharmacy.MedicineBUS;
-// import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.Medicine;
-
-// import net.miginfocom.swing.MigLayout;
-
-// import javax.swing.*;
-// import javax.swing.table.DefaultTableModel;
-// import java.math.BigDecimal;
-// import java.util.List;
-
-// import static javax.swing.WindowConstants.EXIT_ON_CLOSE;
-
-// public class MedicineGUI extends JFrame {
-
-//     private JTextField txtId, txtName, txtUnit, txtPrice, txtDescription;
-//     private JComboBox<String> cbStatus;
-
-//     private JTable table;
-//     private DefaultTableModel tableModel;
-
-//     private final MedicineBUS medicineBUS = new MedicineBUS();
-
-//     public MedicineGUI() {
-//         initUI();
-//         loadTable();
-//     }
-
-//     private void initUI() {
-
-//         setTitle("Medicine Management");
-//         setSize(900, 550);
-//         setLocationRelativeTo(null);
-//         setDefaultCloseOperation(EXIT_ON_CLOSE);
-
-//         setLayout(new MigLayout("fill", "[grow]", "[][][]"));
-
-//         // ===== FORM =====
-//         JPanel formPanel = new JPanel(
-//                 new MigLayout("wrap 2", "[right][grow,fill]")
-//         );
-
-//         formPanel.add(new JLabel("ID:"));
-//         txtId = new JTextField();
-//         txtId.setEditable(true);
-//         formPanel.add(txtId);
-
-//         formPanel.add(new JLabel("Medicine Name:"));
-//         txtName = new JTextField();
-//         formPanel.add(txtName);
-
-//         formPanel.add(new JLabel("Unit:"));
-//         txtUnit = new JTextField();
-//         formPanel.add(txtUnit);
-
-//         formPanel.add(new JLabel("Price:"));
-//         txtPrice = new JTextField();
-//         formPanel.add(txtPrice);
-
-//         formPanel.add(new JLabel("Description:"));
-//         txtDescription = new JTextField();
-//         formPanel.add(txtDescription);
-
-//         formPanel.add(new JLabel("Status:"));
-//         cbStatus = new JComboBox<>(new String[]{"ACTIVE", "DISCONTINUED"});
-//         formPanel.add(cbStatus);
-
-//         add(formPanel, "cell 0 0, grow");
-
-//         // ===== BUTTON =====
-//         JPanel buttonPanel = new JPanel(
-//                 new MigLayout("insets 0, gap 10", "[]10[]10[]10[]10[]")
-//         );
-
-//         JButton btnAdd = new JButton("Add");
-//         JButton btnUpdate = new JButton("Update");
-//         JButton btnDelete = new JButton("Delete");
-//         JButton btnFindId = new JButton("Find ID");
-//         JButton btnClear = new JButton("Clear");
-
-//         buttonPanel.add(btnAdd);
-//         buttonPanel.add(btnUpdate);
-//         buttonPanel.add(btnDelete);
-//         buttonPanel.add(btnFindId);
-//         buttonPanel.add(btnClear);
-
-//         add(buttonPanel, "cell 0 1, center");
-
-//         // ===== TABLE =====
-//         tableModel = new DefaultTableModel(
-//                 new String[]{"ID", "Name", "Unit", "Price", "Description", "Status"},
-//                 0
-//         );
-
-//         table = new JTable(tableModel);
-//         JScrollPane scroll = new JScrollPane(table);
-
-//         add(scroll, "cell 0 2, grow");
-
-//         // ===== EVENTS =====
-//         btnAdd.addActionListener(e -> addMedicine());
-//         btnUpdate.addActionListener(e -> updateMedicine());
-//         btnDelete.addActionListener(e -> deleteMedicine());
-//         btnFindId.addActionListener(e -> findMedicine());
-//         btnClear.addActionListener(e -> clearForm());
-
-//         table.getSelectionModel().addListSelectionListener(e -> loadSelectedRow());
-//     }
-
-//     // ===== LOAD TABLE =====
-//     private void loadTable() {
-
-//         tableModel.setRowCount(0);
-
-//         List<Medicine> list = medicineBUS.getAllMedicines();
-
-//         for (Medicine m : list) {
-
-//             tableModel.addRow(new Object[]{
-//                     m.getId(),
-//                     m.getMedicineName(),
-//                     m.getUnit(),
-//                     m.getCurrentPrice(),
-//                     m.getDescription(),
-//                     m.getStatus() == 1 ? "ACTIVE" : "DISCONTINUED"
-//             });
-//         }
-//     }
-
-//     // ===== GET FORM DATA =====
-//     private Medicine getFormData() {
-
-//         try {
-
-//             Medicine m = new Medicine();
-
-//             if (!txtId.getText().trim().isEmpty()) {
-//                 m.setId(Integer.parseInt(txtId.getText()));
-//             }
-
-//             m.setMedicineName(txtName.getText().trim());
-//             m.setUnit(txtUnit.getText().trim());
-
-//             BigDecimal price = new BigDecimal(txtPrice.getText().trim());
-//             m.setCurrentPrice(price);
-
-//             m.setDescription(txtDescription.getText().trim());
-
-//             int status = cbStatus.getSelectedItem().toString().equals("ACTIVE") ? 1 : 0;
-//             m.setStatus(status);
-
-//             return m;
-
-//         } catch (Exception e) {
-
-//             JOptionPane.showMessageDialog(this, "Invalid input data");
-
-//             return null;
-//         }
-//     }
-
-//     // ===== ADD =====
-//     private void addMedicine() {
-
-//         Medicine m = getFormData();
-
-//         if (m != null && medicineBUS.addMedicine(m)) {
-
-//             JOptionPane.showMessageDialog(this, "Added successfully");
-
-//             loadTable();
-//             clearForm();
-//         }
-//     }
-
-//     // ===== UPDATE =====
-//     private void updateMedicine() {
-
-//         Medicine m = getFormData();
-
-//         if (m != null && medicineBUS.updateMedicine(m)) {
-
-//             JOptionPane.showMessageDialog(this, "Updated successfully");
-
-//             loadTable();
-//         }
-//     }
-
-//     // ===== DELETE =====
-//     private void deleteMedicine() {
-
-//         if (txtId.getText().trim().isEmpty()) {
-
-//             JOptionPane.showMessageDialog(this, "Please select a medicine");
-//             return;
-//         }
-
-//         int id = Integer.parseInt(txtId.getText());
-
-//         if (medicineBUS.deleteMedicine(id)) {
-
-//             JOptionPane.showMessageDialog(this, "Deleted successfully");
-
-//             loadTable();
-//             clearForm();
-//         }
-//     }
-
-//     // ===== FIND =====
-//     private void findMedicine() {
-
-//         if (txtId.getText().trim().isEmpty()) {
-
-//             JOptionPane.showMessageDialog(this, "Please enter ID");
-//             return;
-//         }
-
-//         int id = Integer.parseInt(txtId.getText());
-
-//         Medicine m = medicineBUS.getMedicineById(id);
-
-//         if (m != null) {
-
-//             txtName.setText(m.getMedicineName());
-//             txtUnit.setText(m.getUnit());
-//             txtPrice.setText(m.getCurrentPrice().toString());
-//             txtDescription.setText(m.getDescription());
-//             cbStatus.setSelectedItem(m.getStatus() == 1 ? "ACTIVE" : "DISCONTINUED");
-
-//         } else {
-
-//             JOptionPane.showMessageDialog(this, "Medicine not found");
-//         }
-//     }
-
-//     // ===== CLEAR =====
-//     private void clearForm() {
-
-//         txtId.setText("");
-//         txtName.setText("");
-//         txtUnit.setText("");
-//         txtPrice.setText("");
-//         txtDescription.setText("");
-//         cbStatus.setSelectedIndex(0);
-//     }
-
-//     // ===== LOAD ROW =====
-//     private void loadSelectedRow() {
-
-//         int row = table.getSelectedRow();
-
-//         if (row >= 0) {
-
-//             txtId.setText(tableModel.getValueAt(row, 0).toString());
-//             txtName.setText(tableModel.getValueAt(row, 1).toString());
-//             txtUnit.setText(tableModel.getValueAt(row, 2).toString());
-//             txtPrice.setText(tableModel.getValueAt(row, 3).toString());
-//             txtDescription.setText(tableModel.getValueAt(row, 4).toString());
-//             cbStatus.setSelectedItem(tableModel.getValueAt(row, 5).toString());
-//         }
-//     }
-
-//     public static void main(String[] args) {
-
-//         SwingUtilities.invokeLater(() ->
-//                 new MedicineGUI().setVisible(true)
-//         );
-//     }
-// }
+package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+
+import com.mycompany.quanlyhosobenhnhan.BUS.pharmacy.MedicineBUS;
+import com.mycompany.quanlyhosobenhnhan.DTO.MedicineBatchDTO;
+import com.mycompany.quanlyhosobenhnhan.DTO.MedicineDTO;
+import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.Medicine;
+import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
+import com.mycompany.quanlyhosobenhnhan.enums.MedicineStatus;
+import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
+
+import net.miginfocom.swing.MigLayout;
+
+public class MedicineGUI extends JPanel {
+
+    private JTextField txtId, txtMedicineName, txtUnit, txtPrice, txtDescription;
+    private JComboBox<Object> cbStatus;
+    private JTextField txtSearch;
+
+    JButton btnAdd = new JButton("Add");
+    JButton btnUpdate = new JButton("Update");
+    JButton btnDelete = new JButton("Delete");
+    JButton btnRefresh = new JButton("Refresh");
+
+    private JTable medicineTable;
+    private DefaultTableModel medicineTableModel;
+    private JTable batchTable;
+    private DefaultTableModel batchTableModel;
+    private FormMode mode = FormMode.ADD;
+
+    private final MedicineBUS medicineBUS = new MedicineBUS();
+
+    public MedicineGUI() {
+        initUI();
+        loadStatuses();
+        loadMedicineTable();
+        clearBatchTable();
+        setMode(FormMode.ADD);
+    }
+
+    private void initUI() {
+        setLayout(new MigLayout(
+                "fill, insets 10",
+                "[grow][right]",
+                "[][][grow]"));
+
+        add(createFormPanel(), "cell 0 0, growx");
+        add(createSearchPanel(), "cell 0 1, growx");
+        add(createActionPanel(), "cell 1 0 1 2, aligny center");
+        add(createTablesPanel(), "cell 0 2 2 1, grow");
+
+        medicineTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && medicineTable.getSelectedRow() >= 0) {
+                loadSelectedMedicineRow();
+                loadSelectedMedicineBatches();
+                setMode(FormMode.EDIT);
+            }
+        });
+    }
+
+    private JPanel createFormPanel() {
+        JPanel panel = new JPanel(new MigLayout("wrap 2, fillx, insets 10, align center", "[right][grow, fill]"));
+        panel.setBorder(BorderFactory.createTitledBorder("Thông tin thuốc"));
+
+        txtId = new JTextField();
+        txtId.setEditable(false);
+        txtMedicineName = new JTextField();
+        txtUnit = new JTextField();
+        txtPrice = new JTextField();
+        txtDescription = new JTextField();
+        cbStatus = new JComboBox<>();
+
+        panel.add(new JLabel("ID:"));
+        panel.add(txtId, "growx");
+
+        panel.add(new JLabel("Tên thuốc:"));
+        panel.add(txtMedicineName, "growx");
+
+        panel.add(new JLabel("Đơn vị:"));
+        panel.add(txtUnit, "growx");
+
+        panel.add(new JLabel("Giá hiện tại:"));
+        panel.add(txtPrice, "growx");
+
+        panel.add(new JLabel("Mô tả:"));
+        panel.add(txtDescription, "growx");
+
+        panel.add(new JLabel("Trạng thái:"));
+        panel.add(cbStatus, "growx");
+
+        return panel;
+    }
+
+    private JPanel createActionPanel() {
+        JPanel panel = new JPanel(new MigLayout("wrap 1, fillx, insets 10", "[grow]"));
+        panel.setBorder(BorderFactory.createTitledBorder("Tương tác"));
+
+        panel.add(btnAdd, "growx");
+        panel.add(btnUpdate, "growx");
+        panel.add(btnDelete, "growx");
+        panel.add(btnRefresh, "growx");
+
+        btnAdd.addActionListener(e -> insert());
+        btnUpdate.addActionListener(e -> update());
+        btnDelete.addActionListener(e -> delete());
+        btnRefresh.addActionListener(e -> reset());
+
+        return panel;
+    }
+
+    private JPanel createSearchPanel() {
+        JPanel panel = new JPanel(new MigLayout("insets 5", "[][grow][]"));
+        panel.setBorder(BorderFactory.createTitledBorder("Tìm kiếm"));
+
+        txtSearch = new JTextField();
+        JButton btnSearch = new JButton("Tìm kiếm");
+
+        panel.add(new JLabel("Từ khóa:"));
+        panel.add(txtSearch, "growx");
+        panel.add(btnSearch);
+
+        btnSearch.addActionListener(e -> search());
+        txtSearch.addActionListener(e -> search());
+
+        return panel;
+    }
+
+    private JPanel createTablesPanel() {
+        JPanel panel = new JPanel(new MigLayout("wrap 1, fill, insets 0", "[grow]", "[grow][grow]"));
+        panel.add(createMedicineTablePanel(), "grow");
+        panel.add(createBatchTablePanel(), "grow");
+        return panel;
+    }
+
+    private JScrollPane createMedicineTablePanel() {
+        medicineTableModel = new DefaultTableModel(
+                new String[] { "ID", "Tên thuốc", "Đơn vị", "Giá hiện tại", "Mô tả", "Trạng thái" },
+                0);
+        medicineTable = new JTable(medicineTableModel);
+
+        JScrollPane scroll = new JScrollPane(medicineTable);
+        scroll.setBorder(BorderFactory.createTitledBorder("Danh sách thuốc"));
+        return scroll;
+    }
+
+    private JScrollPane createBatchTablePanel() {
+        batchTableModel = new DefaultTableModel(
+                new String[] { "Batch ID", "Mã lô", "Hạn dùng", "Số lượng", "Đã giữ", "Khả dụng", "Giá nhập" },
+                0);
+        batchTable = new JTable(batchTableModel);
+
+        JScrollPane scroll = new JScrollPane(batchTable);
+        scroll.setBorder(BorderFactory.createTitledBorder("Danh sách batch của thuốc đang chọn"));
+        return scroll;
+    }
+
+    private void loadStatuses() {
+        cbStatus.removeAllItems();
+        cbStatus.addItem("ALL");
+        for (MedicineStatus status : MedicineStatus.values()) {
+            cbStatus.addItem(status);
+        }
+    }
+
+    private void loadMedicineTable() {
+        loadMedicineTable(medicineBUS.getAllDTO());
+    }
+
+    private void loadMedicineTable(List<MedicineDTO> list) {
+        medicineTableModel.setRowCount(0);
+
+        for (MedicineDTO medicine : list) {
+            medicineTableModel.addRow(new Object[] {
+                    medicine.getId(),
+                    medicine.getMedicineName(),
+                    medicine.getUnit(),
+                    medicine.getCurrentPrice(),
+                    medicine.getDescription(),
+                    medicine.getStatus()
+            });
+        }
+
+        medicineTable.clearSelection();
+        setMode(FormMode.ADD);
+    }
+
+    private void loadBatchTable(List<MedicineBatchDTO> list) {
+        batchTableModel.setRowCount(0);
+
+        for (MedicineBatchDTO batch : list) {
+            batchTableModel.addRow(new Object[] {
+                    batch.getId(),
+                    batch.getBatchNumber(),
+                    batch.getExpiryDate(),
+                    batch.getQuantity(),
+                    batch.getReservedQuantity(),
+                    batch.getAvailableQuantity(),
+                    batch.getImportPrice()
+            });
+        }
+    }
+
+    private void clearBatchTable() {
+        batchTableModel.setRowCount(0);
+    }
+
+    private Medicine getFormData() {
+        try {
+            Medicine medicine = new Medicine();
+
+            if (!txtId.getText().isEmpty()) {
+                medicine.setId(Integer.parseInt(txtId.getText()));
+            }
+
+            medicine.setMedicineName(txtMedicineName.getText());
+            medicine.setUnit(txtUnit.getText());
+            medicine.setCurrentPrice(new BigDecimal(txtPrice.getText().trim()));
+            medicine.setDescription(txtDescription.getText());
+            medicine.setStatus((MedicineStatus) cbStatus.getSelectedItem());
+
+            return medicine;
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Dữ liệu không hợp lệ");
+            return null;
+        }
+    }
+
+    private void insert() {
+        Medicine medicine = getFormData();
+        if (medicine == null) {
+            return;
+        }
+
+        try {
+            if (medicineBUS.insert(medicine)) {
+                JOptionPane.showMessageDialog(this, "Thêm thành công");
+                loadMedicineTable();
+                reset();
+            }
+        } catch (ValidationException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+
+    private void update() {
+        if (mode != FormMode.EDIT) {
+            return;
+        }
+
+        Medicine medicine = getFormData();
+        if (medicine == null) {
+            return;
+        }
+
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Xác nhận cập nhật thuốc '" + medicine.getMedicineName() + "' (ID: " + medicine.getId() + ")?",
+                "Xác nhận cập nhật",
+                JOptionPane.YES_NO_OPTION);
+
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            if (medicineBUS.update(medicine)) {
+                JOptionPane.showMessageDialog(this, "Cập nhật thành công");
+                loadMedicineTable();
+                reset();
+            }
+        } catch (ValidationException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+
+    private void delete() {
+        if (mode != FormMode.EDIT || txtId.getText().isEmpty()) {
+            return;
+        }
+
+        int id = Integer.parseInt(txtId.getText());
+        String medicineName = txtMedicineName.getText();
+
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Xác nhận xóa thuốc '" + medicineName + "' (ID: " + id + ")?",
+                "Xác nhận xóa",
+                JOptionPane.YES_NO_OPTION);
+
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        if (medicineBUS.delete(id)) {
+            JOptionPane.showMessageDialog(this, "Xóa thành công");
+            loadMedicineTable();
+            reset();
+        }
+    }
+
+    private void search() {
+        String keyword = txtSearch.getText().trim();
+        Object selectedStatus = cbStatus.getSelectedItem();
+        MedicineStatus status = null;
+
+        if (selectedStatus instanceof MedicineStatus medicineStatus) {
+            status = medicineStatus;
+        }
+
+        loadMedicineTable(medicineBUS.searchDTO(keyword, status));
+        clearBatchTable();
+    }
+
+    private void loadSelectedMedicineRow() {
+        int row = medicineTable.getSelectedRow();
+        if (row < 0) {
+            return;
+        }
+
+        txtId.setText(medicineTable.getValueAt(row, 0).toString());
+        txtMedicineName.setText(medicineTable.getValueAt(row, 1).toString());
+        txtUnit.setText(medicineTable.getValueAt(row, 2).toString());
+        txtPrice.setText(medicineTable.getValueAt(row, 3).toString());
+        Object description = medicineTable.getValueAt(row, 4);
+        txtDescription.setText(description != null ? description.toString() : "");
+        cbStatus.setSelectedItem(medicineTable.getValueAt(row, 5));
+    }
+
+    private void loadSelectedMedicineBatches() {
+        int row = medicineTable.getSelectedRow();
+        if (row < 0) {
+            clearBatchTable();
+            return;
+        }
+
+        int medicineId = Integer.parseInt(medicineTable.getValueAt(row, 0).toString());
+        loadBatchTable(medicineBUS.getBatchDTOByMedicineId(medicineId));
+    }
+
+    private void reset() {
+        txtId.setText("");
+        txtMedicineName.setText("");
+        txtUnit.setText("");
+        txtPrice.setText("");
+        txtDescription.setText("");
+        cbStatus.setSelectedIndex(0);
+        txtSearch.setText("");
+
+        medicineTable.clearSelection();
+        clearBatchTable();
+        loadMedicineTable();
+    }
+
+    private void setMode(FormMode newMode) {
+        mode = newMode;
+        switch (mode) {
+            case ADD -> {
+                txtId.setEditable(false);
+                txtMedicineName.setEditable(true);
+                btnAdd.setEnabled(true);
+                btnUpdate.setEnabled(false);
+                btnDelete.setEnabled(false);
+            }
+            case EDIT -> {
+                txtId.setEditable(false);
+                txtMedicineName.setEditable(true);
+                btnAdd.setEnabled(false);
+                btnUpdate.setEnabled(true);
+                btnDelete.setEnabled(true);
+            }
+        }
+    }
+}
