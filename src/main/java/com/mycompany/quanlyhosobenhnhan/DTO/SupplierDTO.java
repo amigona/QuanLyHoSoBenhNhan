@@ -1,13 +1,10 @@
 package com.mycompany.quanlyhosobenhnhan.DTO;
 
-import com.mycompany.quanlyhosobenhnhan.enums.SupplierStatus;
-
 public class SupplierDTO {
     private int id;
     private String supplierName;
     private String phone;
     private String address;
-    private SupplierStatus status;
 
     public int getId() {
         return id;
@@ -41,11 +38,4 @@ public class SupplierDTO {
         this.address = address;
     }
 
-    public SupplierStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(SupplierStatus status) {
-        this.status = status;
-    }
 }

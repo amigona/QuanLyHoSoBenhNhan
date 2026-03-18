@@ -18,6 +18,7 @@ public class SpecializationDAO extends BaseDAO<Specialization> {
         dto.setId(rs.getInt("id"));
         dto.setCode(rs.getString("code"));
         dto.setName(rs.getString("name"));
+        dto.setDepartmentCode(rs.getString("department_code"));
         dto.setDepartmentName(rs.getString("department_name"));
         dto.setDescription(rs.getString("description"));
         dto.setStatus(SpecializationStatus.fromValue(rs.getInt("status")));
@@ -26,7 +27,7 @@ public class SpecializationDAO extends BaseDAO<Specialization> {
 
     public List<SpecializationDTO> getAllDTO() {
         String sql = """
-                    SELECT s.id, s.code, s.name, s.description, s.status, d.name as department_name
+                    SELECT s.id, s.code, s.name, s.description, s.status, d.code as department_code, d.name as department_name
                     FROM specializations s
                     LEFT JOIN departments d ON s.department_id = d.id
                     WHERE s.deleted_at IS NULL
@@ -36,7 +37,7 @@ public class SpecializationDAO extends BaseDAO<Specialization> {
 
     public List<SpecializationDTO> searchDTO(String keyword, SpecializationStatus status) {
         StringBuilder sql = new StringBuilder("""
-                    SELECT s.id, s.code, s.name, s.description, s.status, d.name as department_name
+                    SELECT s.id, s.code, s.name, s.description, s.status, d.code as department_code, d.name as department_name
                     FROM specializations s
                     LEFT JOIN departments d ON s.department_id = d.id
                     WHERE s.deleted_at IS NULL

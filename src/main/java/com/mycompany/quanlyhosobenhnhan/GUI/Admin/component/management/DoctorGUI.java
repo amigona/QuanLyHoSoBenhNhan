@@ -1,6 +1,8 @@
 package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management;
 
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -17,10 +19,10 @@ import com.mycompany.quanlyhosobenhnhan.BUS.auth.UserBUS;
 import com.mycompany.quanlyhosobenhnhan.BUS.organization.DepartmentBUS;
 import com.mycompany.quanlyhosobenhnhan.BUS.organization.DoctorBUS;
 import com.mycompany.quanlyhosobenhnhan.BUS.organization.SpecializationBUS;
+import com.mycompany.quanlyhosobenhnhan.DTO.DepartmentDTO;
 import com.mycompany.quanlyhosobenhnhan.DTO.DoctorDTO;
 import com.mycompany.quanlyhosobenhnhan.DTO.SpecializationDTO;
 import com.mycompany.quanlyhosobenhnhan.DTO.UserDTO;
-import com.mycompany.quanlyhosobenhnhan.Entity.organization.Department;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Doctor;
 import com.mycompany.quanlyhosobenhnhan.enums.DoctorStatus;
 import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
@@ -31,10 +33,10 @@ import net.miginfocom.swing.MigLayout;
 public class DoctorGUI extends JPanel {
 
     private JTextField txtId, txtLicense;
-    private JComboBox cbStatus;
-    private JComboBox cbUser;
-    private JComboBox cbDepartment;
-    private JComboBox cbSpecialization;
+    private JComboBox<Object> cbStatus;
+    private JComboBox<String> cbUser;
+    private JComboBox<String> cbDepartment;
+    private JComboBox<String> cbSpecialization;
     private JTextField txtSearch;
 
     JButton btnAdd = new JButton("Add");
@@ -45,6 +47,9 @@ public class DoctorGUI extends JPanel {
     private JTable table;
     private DefaultTableModel tableModel;
     private FormMode mode = FormMode.ADD;
+
+    private final Map<String, Integer> userMap = new LinkedHashMap<>();
+    private final Map<String, Integer> specializationMap = new LinkedHashMap<>();
 
     private final DoctorBUS doctorBUS = new DoctorBUS();
     private final UserBUS userBUS = new UserBUS();
@@ -80,27 +85,27 @@ public class DoctorGUI extends JPanel {
         txtId = new JTextField();
         txtId.setEditable(false);
         txtLicense = new JTextField();
-        cbUser = new JComboBox();
-        cbDepartment = new JComboBox();
-        cbSpecialization = new JComboBox();
-        cbStatus = new JComboBox();
+        cbUser = new JComboBox<>();
+        cbDepartment = new JComboBox<>();
+        cbSpecialization = new JComboBox<>();
+        cbStatus = new JComboBox<>();
 
         panel.add(new JLabel("ID:"));
         panel.add(txtId, "growx");
 
-        panel.add(new JLabel("User:"));
+        panel.add(new JLabel("Người dùng:"));
         panel.add(cbUser, "growx");
 
-        panel.add(new JLabel("Phòng ban:"));
+        panel.add(new JLabel("Khoa:"));
         panel.add(cbDepartment, "growx");
 
         panel.add(new JLabel("Chuyên khoa:"));
         panel.add(cbSpecialization, "growx");
 
-        panel.add(new JLabel("License:"));
+        panel.add(new JLabel("Số giấy phép:"));
         panel.add(txtLicense, "growx");
 
-        panel.add(new JLabel("Status:"));
+        panel.add(new JLabel("Trạng thái:"));
         panel.add(cbStatus, "growx");
 
         return panel;
@@ -128,7 +133,7 @@ public class DoctorGUI extends JPanel {
         panel.setBorder(BorderFactory.createTitledBorder("Tìm kiếm"));
 
         txtSearch = new JTextField();
-        JButton btnSearch = new JButton("Find");
+        JButton btnSearch = new JButton("Tìm kiếm");
 
         panel.add(new JLabel("Từ khóa:"));
         panel.add(txtSearch, "growx");
@@ -145,7 +150,7 @@ public class DoctorGUI extends JPanel {
 
     private JScrollPane createTablePanel() {
         tableModel = new DefaultTableModel(
-                new String[] { "ID", "User", "Department", "Specialization", "License", "Status" }, 0);
+                new String[] { "ID", "Người dùng", "Khoa", "Chuyên khoa", "Số giấy phép", "Trạng thái" }, 0);
         table = new JTable(tableModel);
         JScrollPane scroll = new JScrollPane(table);
         scroll.setBorder(BorderFactory.createTitledBorder("Danh sách bác sĩ"));
@@ -153,44 +158,65 @@ public class DoctorGUI extends JPanel {
     }
 
     private void loadCombos() {
-        // User
+        loadUsers();
+        loadDepartments();
+        loadSpecializations(null);
+        loadStatuses();
+    }
+
+    private void loadUsers() {
         cbUser.removeAllItems();
+        userMap.clear();
+        cbUser.addItem("ALL");
         List<UserDTO> users = userBUS.getAllDTO();
         for (UserDTO u : users) {
-            cbUser.addItem(u.getUsername() + " (" + u.getFullName() + ")");
+            String display = u.getUsername() + " (" + u.getFullName() + ")";
+            cbUser.addItem(display);
+            userMap.put(display, u.getId());
         }
-        // Department
+    }
+
+    private void loadDepartments() {
         cbDepartment.removeAllItems();
-        List<Department> depts = departmentBUS.getAll();
-        for (Department dept : depts) {
-            cbDepartment.addItem(dept.getCode() + " - " + dept.getName());
+        cbDepartment.addItem("ALL");
+        List<DepartmentDTO> departments = departmentBUS.getAllDTO();
+        for (DepartmentDTO department : departments) {
+            cbDepartment.addItem(department.getCode() + " - " + department.getName());
         }
-        // Specialization
+        cbDepartment.addActionListener(e -> {
+            Object selected = cbDepartment.getSelectedItem();
+            String departmentCode = null;
+            if (selected instanceof String selectedValue && !"ALL".equals(selectedValue) && selectedValue.contains(" - ")) {
+                departmentCode = selectedValue.split(" - ", 2)[0];
+            }
+            loadSpecializations(departmentCode);
+        });
+    }
+
+    private void loadSpecializations(String departmentCode) {
         cbSpecialization.removeAllItems();
+        specializationMap.clear();
+        cbSpecialization.addItem("ALL");
         List<SpecializationDTO> specs = specializationBUS.getAllDTO();
         for (SpecializationDTO s : specs) {
-            cbSpecialization.addItem(s.getName());
+            if (departmentCode == null || departmentCode.equals(s.getDepartmentCode())) {
+                String display = s.getCode() + " - " + s.getName();
+                cbSpecialization.addItem(display);
+                specializationMap.put(display, s.getId());
+            }
         }
-        // Status
+    }
+
+    private void loadStatuses() {
         cbStatus.removeAllItems();
+        cbStatus.addItem("ALL");
         for (DoctorStatus s : DoctorStatus.values()) {
-            cbStatus.addItem(s.name());
+            cbStatus.addItem(s);
         }
     }
 
     private void loadTable() {
-        tableModel.setRowCount(0);
-        List<DoctorDTO> list = doctorBUS.getAllDTO();
-        for (DoctorDTO d : list) {
-            tableModel.addRow(new Object[] {
-                    d.getId(),
-                    d.getUsername(),
-                    d.getDepartmentName(),
-                    d.getSpecializationName(),
-                    d.getLicenseNumber(),
-                    d.getStatus()
-            });
-        }
+        loadTable(doctorBUS.getAllDTO());
     }
 
     private void loadTable(List<DoctorDTO> list) {
@@ -198,13 +224,15 @@ public class DoctorGUI extends JPanel {
         for (DoctorDTO d : list) {
             tableModel.addRow(new Object[] {
                     d.getId(),
-                    d.getUsername(),
-                    d.getDepartmentName(),
-                    d.getSpecializationName(),
+                    d.getUserDisplayName(),
+                    d.getDepartmentCode() + " - " + d.getDepartmentName(),
+                    d.getSpecializationCode() + " - " + d.getSpecializationName(),
                     d.getLicenseNumber(),
                     d.getStatus()
             });
         }
+        table.clearSelection();
+        setMode(FormMode.ADD);
     }
 
     private Doctor getFormData() {
@@ -213,10 +241,12 @@ public class DoctorGUI extends JPanel {
             if (!txtId.getText().isEmpty()) {
                 d.setId(Integer.parseInt(txtId.getText()));
             }
-            d.setUserId(userBUS.getRoleIdByCode((String) cbUser.getSelectedItem())); // adapt
-            d.setSpecializationId(specializationBUS.getIdByCode((String) cbSpecialization.getSelectedItem()));
+            String userDisplay = (String) cbUser.getSelectedItem();
+            String specializationDisplay = (String) cbSpecialization.getSelectedItem();
+            d.setUserId(userDisplay != null ? userMap.getOrDefault(userDisplay, 0) : 0);
+            d.setSpecializationId(specializationDisplay != null ? specializationMap.getOrDefault(specializationDisplay, 0) : 0);
             d.setLicenseNumber(txtLicense.getText());
-            d.setStatus(DoctorStatus.valueOf((String) cbStatus.getSelectedItem()));
+            d.setStatus((DoctorStatus) cbStatus.getSelectedItem());
             return d;
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Dữ liệu không hợp lệ");
@@ -245,10 +275,18 @@ public class DoctorGUI extends JPanel {
         Doctor d = getFormData();
         if (d == null)
             return;
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Xác nhận cập nhật bác sĩ với license '" + d.getLicenseNumber() + "' (ID: " + d.getId() + ")?",
+                "Xác nhận cập nhật",
+                JOptionPane.YES_NO_OPTION);
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
         try {
             if (doctorBUS.update(d)) {
                 JOptionPane.showMessageDialog(this, "Cập nhật thành công");
                 loadTable();
+                reset();
             }
         } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
@@ -259,6 +297,13 @@ public class DoctorGUI extends JPanel {
         if (mode != FormMode.EDIT || txtId.getText().isEmpty())
             return;
         int id = Integer.parseInt(txtId.getText());
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Xác nhận xóa bác sĩ có ID: " + id + "?",
+                "Xác nhận xóa",
+                JOptionPane.YES_NO_OPTION);
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
         if (doctorBUS.delete(id)) {
             JOptionPane.showMessageDialog(this, "Xóa thành công");
             loadTable();
@@ -267,11 +312,33 @@ public class DoctorGUI extends JPanel {
     }
 
     private void search() {
-        String keyword = txtSearch.getText().toLowerCase();
-        DoctorStatus status = cbStatus.getSelectedIndex() > 0
-                ? DoctorStatus.valueOf((String) cbStatus.getSelectedItem())
-                : null;
-        List<DoctorDTO> list = doctorBUS.searchDTO(keyword, status);
+        String keyword = txtSearch.getText().trim();
+        String userDisplay = (String) cbUser.getSelectedItem();
+        String departmentDisplay = (String) cbDepartment.getSelectedItem();
+        String specializationDisplay = (String) cbSpecialization.getSelectedItem();
+        Object selectedStatus = cbStatus.getSelectedItem();
+
+        Integer userId = null;
+        String departmentCode = null;
+        Integer specializationId = null;
+        DoctorStatus status = null;
+
+        if (userDisplay != null && !"ALL".equals(userDisplay)) {
+            userId = userMap.get(userDisplay);
+        }
+
+        if (departmentDisplay != null && !"ALL".equals(departmentDisplay) && departmentDisplay.contains(" - ")) {
+            departmentCode = departmentDisplay.split(" - ", 2)[0];
+        }
+
+        if (specializationDisplay != null && !"ALL".equals(specializationDisplay)) {
+            specializationId = specializationMap.get(specializationDisplay);
+        }
+
+        if (selectedStatus instanceof DoctorStatus doctorStatus) {
+            status = doctorStatus;
+        }
+        List<DoctorDTO> list = doctorBUS.searchDTO(keyword, userId, departmentCode, specializationId, status);
         loadTable(list);
     }
 
@@ -281,19 +348,22 @@ public class DoctorGUI extends JPanel {
             return;
         txtId.setText(table.getValueAt(row, 0).toString());
         txtLicense.setText(table.getValueAt(row, 4).toString());
-        cbStatus.setSelectedItem(table.getValueAt(row, 5).toString());
-        // Set combos approximate
+        cbStatus.setSelectedItem(table.getValueAt(row, 5));
         cbUser.setSelectedItem(table.getValueAt(row, 1).toString());
-        // cbDepartment.setSelectedItem(table.getValueAt(row, 2).toString());
+        cbDepartment.setSelectedItem(table.getValueAt(row, 2));
         cbSpecialization.setSelectedItem(table.getValueAt(row, 3).toString());
     }
 
     private void reset() {
         txtId.setText("");
         txtLicense.setText("");
-        cbUser.setSelectedIndex(0);
+        if (cbUser.getItemCount() > 0) {
+            cbUser.setSelectedIndex(0);
+        }
         cbDepartment.setSelectedIndex(0);
-        cbSpecialization.setSelectedIndex(0);
+        if (cbSpecialization.getItemCount() > 0) {
+            cbSpecialization.setSelectedIndex(0);
+        }
         cbStatus.setSelectedIndex(0);
         txtSearch.setText("");
         table.clearSelection();
@@ -306,13 +376,19 @@ public class DoctorGUI extends JPanel {
             case ADD:
                 txtId.setEditable(false);
                 txtLicense.setEditable(true);
+                cbUser.setEnabled(true);
+                cbDepartment.setEnabled(true);
+                cbSpecialization.setEnabled(true);
                 btnAdd.setEnabled(true);
                 btnUpdate.setEnabled(false);
                 btnDelete.setEnabled(false);
                 break;
             case EDIT:
                 txtId.setEditable(false);
-                txtLicense.setEditable(false);
+                txtLicense.setEditable(true);
+                cbUser.setEnabled(true);
+                cbDepartment.setEnabled(true);
+                cbSpecialization.setEnabled(true);
                 btnAdd.setEnabled(false);
                 btnUpdate.setEnabled(true);
                 btnDelete.setEnabled(true);

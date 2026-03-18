@@ -14,6 +14,7 @@ import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
 import com.mycompany.quanlyhosobenhnhan.BUS.pharmacy.SupplierBUS;
+import com.mycompany.quanlyhosobenhnhan.DTO.SupplierDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.Supplier;
 import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
@@ -139,15 +140,12 @@ public class SupplierGUI extends JPanel {
     }
 
     private void loadTable() {
-        loadTable(supplierBUS.getAll());
-
-        table.clearSelection();
-        setMode(FormMode.ADD);
+        loadTable(supplierBUS.getAllDTO());
     }
 
-    private void loadTable(List<Supplier> list) {
+    private void loadTable(List<SupplierDTO> list) {
         tableModel.setRowCount(0);
-        for (Supplier s : list) {
+        for (SupplierDTO s : list) {
             tableModel.addRow(new Object[] {
                     s.getId(),
                     s.getSupplierName(),
@@ -155,6 +153,9 @@ public class SupplierGUI extends JPanel {
                     s.getAddress()
             });
         }
+
+        table.clearSelection();
+        setMode(FormMode.ADD);
     }
 
     private Supplier getFormData() {
@@ -198,6 +199,7 @@ public class SupplierGUI extends JPanel {
             if (supplierBUS.update(s)) {
                 JOptionPane.showMessageDialog(this, "Cập nhật thành công");
                 loadTable();
+                reset();
             }
         } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
@@ -217,14 +219,7 @@ public class SupplierGUI extends JPanel {
 
     private void search() {
         String keyword = txtSearch.getText().trim().toLowerCase();
-
-        List<Supplier> list = supplierBUS.getAll();
-
-        list = list.stream()
-                .filter(s -> s.getSupplierName().toLowerCase().contains(keyword)
-                        || s.getPhone().toLowerCase().contains(keyword))
-                .toList();
-
+        List<SupplierDTO> list = supplierBUS.searchDTO(keyword);
         loadTable(list);
     }
 
@@ -236,7 +231,8 @@ public class SupplierGUI extends JPanel {
         txtId.setText(table.getValueAt(row, 0).toString());
         txtSupplierName.setText(table.getValueAt(row, 1).toString());
         txtPhone.setText(table.getValueAt(row, 2).toString());
-        txtAddress.setText(table.getValueAt(row, 3).toString());
+        Object address = table.getValueAt(row, 3);
+        txtAddress.setText(address != null ? address.toString() : "");
     }
 
     private void reset() {

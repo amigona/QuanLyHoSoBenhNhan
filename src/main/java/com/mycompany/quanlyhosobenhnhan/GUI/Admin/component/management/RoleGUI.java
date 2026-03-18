@@ -14,6 +14,7 @@ import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
 import com.mycompany.quanlyhosobenhnhan.BUS.auth.RoleBUS;
+import com.mycompany.quanlyhosobenhnhan.DTO.RoleDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.auth.Role;
 import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
@@ -163,16 +164,13 @@ public class RoleGUI extends JPanel {
     // =====================================================
 
     private void loadTable() {
-        loadTable(roleBUS.getAll());
-
-        table.clearSelection();
-        setMode(FormMode.ADD);
+        loadTable(roleBUS.getAllDTO());
     }
 
-    private void loadTable(List<Role> list) {
+    private void loadTable(List<RoleDTO> list) {
         tableModel.setRowCount(0);
 
-        for (Role r : list) {
+        for (RoleDTO r : list) {
             tableModel.addRow(new Object[] {
                     r.getId(),
                     r.getCode(),
@@ -181,6 +179,8 @@ public class RoleGUI extends JPanel {
             });
         }
 
+        table.clearSelection();
+        setMode(FormMode.ADD);
     }
 
     // =====================================================
@@ -248,6 +248,7 @@ public class RoleGUI extends JPanel {
             if (roleBUS.update(r)) {
                 JOptionPane.showMessageDialog(this, "Cập nhật thành công");
                 loadTable();
+                reset();
             }
         } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
@@ -285,14 +286,7 @@ public class RoleGUI extends JPanel {
 
     private void search() {
         String keyword = txtSearch.getText().trim().toLowerCase();
-
-        List<Role> list = roleBUS.getAll();
-
-        list = list.stream()
-                .filter(r -> r.getCode().toLowerCase().contains(keyword)
-                        || r.getName().toLowerCase().contains(keyword))
-                .toList();
-
+        List<RoleDTO> list = roleBUS.searchDTO(keyword);
         loadTable(list);
     }
 
@@ -308,7 +302,8 @@ public class RoleGUI extends JPanel {
         txtId.setText(table.getValueAt(row, 0).toString());
         txtCode.setText(table.getValueAt(row, 1).toString());
         txtName.setText(table.getValueAt(row, 2).toString());
-        txtDescription.setText(table.getValueAt(row, 3).toString());
+        Object description = table.getValueAt(row, 3);
+        txtDescription.setText(description != null ? description.toString() : "");
     }
 
     // =====================================================

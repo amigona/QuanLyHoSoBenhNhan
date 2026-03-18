@@ -8,6 +8,7 @@ import com.mycompany.quanlyhosobenhnhan.DTO.SpecializationDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Specialization;
 import com.mycompany.quanlyhosobenhnhan.enums.SpecializationStatus;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
+import com.mycompany.quanlyhosobenhnhan.util.ValidationUtil;
 
 public class SpecializationBUS {
 
@@ -19,6 +20,10 @@ public class SpecializationBUS {
 
     public List<SpecializationDTO> searchDTO(String keyword, SpecializationStatus status) {
         return specializationDAO.searchDTO(keyword, status);
+    }
+
+    public List<Specialization> getAll() {
+        return specializationDAO.findAll();
     }
 
     public int getIdByCode(String code) {
@@ -37,6 +42,9 @@ public class SpecializationBUS {
     }
 
     public boolean update(Specialization specialization) throws ValidationException {
+        if (specialization.getId() == 0) {
+            throw new ValidationException("ID chuyên khoa là bắt buộc");
+        }
 
         validateSpecialization(specialization, false);
 
@@ -53,16 +61,46 @@ public class SpecializationBUS {
     }
 
     private void validateSpecialization(Specialization specialization, boolean isCreate) throws ValidationException {
-
         List<String> errors = new ArrayList<>();
 
-        if (specialization.getCode() == null || specialization.getCode().isBlank())
-            errors.add("Mã chuyên khoa không được để trống");
+        try {
+            String code = ValidationUtil.normalizeUppercase(
+                    specialization.getCode(),
+                    "Mã chuyên khoa không được để trống");
+            if (code.length() < 3) {
+                errors.add("Mã chuyên khoa phải từ 3 ký tự trở lên");
+            } else {
+                specialization.setCode(code);
+            }
+        } catch (ValidationException ex) {
+            errors.add(ex.getMessage());
+        }
 
-        if (specialization.getName() == null || specialization.getName().isBlank())
-            errors.add("Tên chuyên khoa không được để trống");
+        try {
+            specialization.setName(ValidationUtil.requireMinLength(
+                    specialization.getName(),
+                    3,
+                    "Tên chuyên khoa phải từ 3 ký tự trở lên"));
+        } catch (ValidationException ex) {
+            errors.add(ex.getMessage());
+        }
 
-        if (!errors.isEmpty())
+        if (specialization.getDepartmentId() <= 0) {
+            errors.add("Khoa phải được chọn cụ thể, không được chọn ALL");
+        }
+
+        if (specialization.getDescription() == null || specialization.getDescription().trim().isEmpty()) {
+            specialization.setDescription("");
+        } else {
+            specialization.setDescription(specialization.getDescription().trim());
+        }
+
+        if (specialization.getStatus() == null) {
+            errors.add("Trạng thái phải được chọn cụ thể, không được chọn ALL");
+        }
+
+        if (!errors.isEmpty()) {
             throw new ValidationException(errors);
+        }
     }
 }

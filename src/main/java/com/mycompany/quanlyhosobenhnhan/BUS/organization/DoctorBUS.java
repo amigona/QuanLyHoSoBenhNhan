@@ -7,6 +7,7 @@ import com.mycompany.quanlyhosobenhnhan.DTO.DoctorDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Doctor;
 import com.mycompany.quanlyhosobenhnhan.enums.DoctorStatus;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
+import com.mycompany.quanlyhosobenhnhan.util.ValidationUtil;
 
 public class DoctorBUS {
 
@@ -20,8 +21,9 @@ public class DoctorBUS {
         return doctorDAO.findAllDTO();
     }
 
-    public List<DoctorDTO> searchDTO(String keyword, DoctorStatus status) {
-        return doctorDAO.searchDTO(keyword, status);
+    public List<DoctorDTO> searchDTO(String keyword, Integer userId, String departmentCode, Integer specializationId,
+            DoctorStatus status) {
+        return doctorDAO.searchDTO(keyword, userId, departmentCode, specializationId, status);
     }
 
     // =====================================================
@@ -54,7 +56,7 @@ public class DoctorBUS {
     public boolean update(Doctor d) throws ValidationException {
 
         if (d.getId() == 0) {
-            throw new ValidationException("Doctor ID is required");
+            throw new ValidationException("ID bác sĩ là bắt buộc");
         }
 
         validateDoctor(d, false);
@@ -77,19 +79,20 @@ public class DoctorBUS {
     private void validateDoctor(Doctor d, boolean isInsert) throws ValidationException {
 
         if (d.getUserId() <= 0) {
-            throw new ValidationException("User không hợp lệ");
+            throw new ValidationException("Người dùng không hợp lệ");
         }
 
         if (d.getSpecializationId() <= 0) {
-            throw new ValidationException("Specialization không hợp lệ");
+            throw new ValidationException("Chuyên khoa không hợp lệ");
         }
 
         if (d.getLicenseNumber() == null || d.getLicenseNumber().trim().isEmpty()) {
-            throw new ValidationException("License không được để trống");
+            throw new ValidationException("Số giấy phép không được để trống");
         }
+        d.setLicenseNumber(ValidationUtil.requireTrimmed(d.getLicenseNumber(), "Số giấy phép không được để trống"));
 
         if (d.getStatus() == null) {
-            throw new ValidationException("Status không hợp lệ");
+            throw new ValidationException("Trạng thái không hợp lệ");
         }
 
         // ===== unique license =====
@@ -97,7 +100,7 @@ public class DoctorBUS {
 
         if (exist != null) {
             if (isInsert || exist.getId() != d.getId()) {
-                throw new ValidationException("License đã tồn tại");
+                throw new ValidationException("Số giấy phép đã tồn tại");
             }
         }
 
@@ -106,7 +109,7 @@ public class DoctorBUS {
 
         if (existUser != null) {
             if (isInsert || existUser.getId() != d.getId()) {
-                throw new ValidationException("User đã là doctor");
+                throw new ValidationException("Người dùng này đã là bác sĩ");
             }
         }
     }

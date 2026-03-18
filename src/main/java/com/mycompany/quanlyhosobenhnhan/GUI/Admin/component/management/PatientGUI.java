@@ -1,6 +1,5 @@
 package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management;
 
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -17,8 +16,10 @@ import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
 import com.mycompany.quanlyhosobenhnhan.BUS.patient.PatientBUS;
+import com.mycompany.quanlyhosobenhnhan.DTO.PatientDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.patient.Patient;
 import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
+import com.mycompany.quanlyhosobenhnhan.enums.Gender;
 import com.mycompany.quanlyhosobenhnhan.enums.PatientStatus;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
@@ -27,7 +28,8 @@ import net.miginfocom.swing.MigLayout;
 public class PatientGUI extends JPanel {
 
     private JTextField txtId, txtFullName, txtDob, txtEmail, txtPhone, txtAddress;
-    private JComboBox cbGender, cbStatus;
+    private JComboBox<Object> cbGender;
+    private JComboBox<Object> cbStatus;
     private JTextField txtSearch;
 
     JButton btnAdd = new JButton("Add");
@@ -65,7 +67,7 @@ public class PatientGUI extends JPanel {
 
     private JPanel createFormPanel() {
         JPanel panel = new JPanel(new MigLayout("wrap 2, fillx, insets 10, align center", "[right][grow, fill]"));
-        panel.setBorder(BorderFactory.createTitledBorder("Thông tin bệnh nhân"));
+        panel.setBorder(BorderFactory.createTitledBorder("Thông tin chi tiết"));
 
         txtId = new JTextField();
         txtId.setEditable(false);
@@ -74,8 +76,8 @@ public class PatientGUI extends JPanel {
         txtEmail = new JTextField();
         txtPhone = new JTextField();
         txtAddress = new JTextField();
-        cbGender = new JComboBox();
-        cbStatus = new JComboBox();
+        cbGender = new JComboBox<>();
+        cbStatus = new JComboBox<>();
 
         panel.add(new JLabel("ID:"));
         panel.add(txtId, "growx");
@@ -152,55 +154,40 @@ public class PatientGUI extends JPanel {
     }
 
     private void loadCombos() {
-        // Gender - exact RoleGUI style (no ALL)
         cbGender.removeAllItems();
-        cbGender.addItem("Nam");
-        cbGender.addItem("Nữ");
+        cbGender.addItem("ALL");
+        for (Gender gender : Gender.values()) {
+            cbGender.addItem(gender);
+        }
 
-        // Status - exact RoleGUI (enum values only, no ALL)
         cbStatus.removeAllItems();
+        cbStatus.addItem("ALL");
         for (PatientStatus s : PatientStatus.values()) {
             cbStatus.addItem(s);
         }
     }
 
     private void loadTable() {
-        tableModel.setRowCount(0);
-        List<Patient> list = patientBUS.getAll();
-        SimpleDateFormat sdfOutput = new SimpleDateFormat("dd/MM/yyyy");
-        for (Patient p : list) {
-            String dobDisplay = p.getDateOfBirth() != null ? sdfOutput.format(java.sql.Date.valueOf(p.getDateOfBirth()))
-                    : "";
-            tableModel.addRow(new Object[] {
-                    p.getId(),
-                    p.getFullName(),
-                    dobDisplay,
-                    p.getGender() == 0 ? "Nam" : "Nữ",
-                    p.getEmail(),
-                    p.getPhone(),
-                    p.getAddress(),
-                    p.getStatus()
-            });
-        }
+        loadTable(patientBUS.getAllDTO());
     }
 
-    private void loadTable(List<Patient> list) {
+    private void loadTable(List<PatientDTO> list) {
         tableModel.setRowCount(0);
-        SimpleDateFormat sdfOutput = new SimpleDateFormat("dd/MM/yyyy");
-        for (Patient p : list) {
-            String dobDisplay = p.getDateOfBirth() != null ? sdfOutput.format(java.sql.Date.valueOf(p.getDateOfBirth()))
-                    : "";
+        for (PatientDTO p : list) {
             tableModel.addRow(new Object[] {
                     p.getId(),
                     p.getFullName(),
-                    dobDisplay,
-                    p.getGender() == 0 ? "Nam" : "Nữ",
+                    p.getDateOfBirth(),
+                    p.getGender(),
                     p.getEmail(),
                     p.getPhone(),
                     p.getAddress(),
                     p.getStatus()
             });
         }
+
+        table.clearSelection();
+        setMode(FormMode.ADD);
     }
 
     private Patient getFormData() {
@@ -209,26 +196,24 @@ public class PatientGUI extends JPanel {
             if (!txtId.getText().isEmpty()) {
                 p.setId(Integer.parseInt(txtId.getText()));
             }
-            p.setFullName(txtFullName.getText().trim());
+            p.setFullName(txtFullName.getText());
 
-            // Parse dd/MM/yyyy
             String dobStr = txtDob.getText().trim();
             if (!dobStr.isEmpty()) {
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
                 p.setDateOfBirth(LocalDate.parse(dobStr, formatter));
             }
 
-            String genderStr = (String) cbGender.getSelectedItem();
-            p.setGender("Nam".equals(genderStr) ? 0 : 1);
+            p.setGender((Gender) cbGender.getSelectedItem());
 
-            p.setEmail(txtEmail.getText().trim());
-            p.setPhone(txtPhone.getText().trim());
-            p.setAddress(txtAddress.getText().trim());
+            p.setEmail(txtEmail.getText());
+            p.setPhone(txtPhone.getText());
+            p.setAddress(txtAddress.getText());
             p.setStatus((PatientStatus) cbStatus.getSelectedItem());
 
             return p;
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Dữ liệu không hợp lệ: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Dữ liệu không hợp lệ");
             return null;
         }
     }
@@ -245,15 +230,13 @@ public class PatientGUI extends JPanel {
             }
         } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
     private void update() {
+        Patient p = getFormData();
         if (mode != FormMode.EDIT)
             return;
-        Patient p = getFormData();
         if (p == null)
             return;
         int confirm = JOptionPane.showConfirmDialog(this,
@@ -267,10 +250,9 @@ public class PatientGUI extends JPanel {
             if (patientBUS.update(p)) {
                 JOptionPane.showMessageDialog(this, "Cập nhật thành công");
                 loadTable();
+                reset();
             }
         } catch (ValidationException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
-        } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
@@ -295,9 +277,21 @@ public class PatientGUI extends JPanel {
     }
 
     private void search() {
-        String keyword = txtSearch.getText().trim().toLowerCase();
-        PatientStatus status = (PatientStatus) cbStatus.getSelectedItem();
-        List<Patient> list = patientBUS.search(keyword, status);
+        String keyword = txtSearch.getText().trim();
+        Object selectedGender = cbGender.getSelectedItem();
+        Object selectedStatus = cbStatus.getSelectedItem();
+        Gender gender = null;
+        PatientStatus status = null;
+
+        if (selectedGender instanceof Gender patientGender) {
+            gender = patientGender;
+        }
+
+        if (selectedStatus instanceof PatientStatus patientStatus) {
+            status = patientStatus;
+        }
+
+        List<PatientDTO> list = patientBUS.searchDTO(keyword, gender, status);
         loadTable(list);
     }
 
@@ -308,22 +302,14 @@ public class PatientGUI extends JPanel {
         txtId.setText(table.getValueAt(row, 0).toString());
         txtFullName.setText(table.getValueAt(row, 1).toString());
 
-        // Format LocalDate to dd/MM/yyyy for input
         String dobDisplay = table.getValueAt(row, 2).toString();
-        SimpleDateFormat inputFormat = new SimpleDateFormat("dd/MM/yyyy");
         if (!dobDisplay.isEmpty()) {
-            try {
-                java.util.Date utilDate = inputFormat.parse(dobDisplay);
-                txtDob.setText(dobDisplay);
-            } catch (Exception e) {
-                txtDob.setText("");
-            }
+            txtDob.setText(dobDisplay);
         } else {
             txtDob.setText("");
         }
 
-        String genderDisplay = table.getValueAt(row, 3).toString();
-        cbGender.setSelectedItem(genderDisplay);
+        cbGender.setSelectedItem(table.getValueAt(row, 3));
         txtEmail.setText(table.getValueAt(row, 4).toString());
         txtPhone.setText(table.getValueAt(row, 5).toString());
         txtAddress.setText(table.getValueAt(row, 6).toString());
@@ -356,7 +342,7 @@ public class PatientGUI extends JPanel {
             }
             case EDIT -> {
                 txtId.setEditable(false);
-                txtFullName.setEditable(false);
+                txtFullName.setEditable(true);
                 btnAdd.setEnabled(false);
                 btnUpdate.setEnabled(true);
                 btnDelete.setEnabled(true);

@@ -13,6 +13,8 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
+import com.mycompany.quanlyhosobenhnhan.BUS.organization.DepartmentBUS;
+import com.mycompany.quanlyhosobenhnhan.DTO.DepartmentDTO;
 import com.mycompany.quanlyhosobenhnhan.BUS.organization.SpecializationBUS;
 import com.mycompany.quanlyhosobenhnhan.DTO.SpecializationDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Specialization;
@@ -24,7 +26,8 @@ import net.miginfocom.swing.MigLayout;
 
 public class SpecializationGUI extends JPanel {
 
-    private JTextField txtId, txtCode, txtName, txtDepartmentName, txtDescription;
+    private JTextField txtId, txtCode, txtName, txtDescription;
+    private JComboBox<String> cbDepartment;
     private JComboBox<Object> cbStatus;
 
     private JTextField txtSearch;
@@ -39,9 +42,11 @@ public class SpecializationGUI extends JPanel {
     private FormMode mode = FormMode.ADD;
 
     private final SpecializationBUS specializationBUS = new SpecializationBUS();
+    private final DepartmentBUS departmentBUS = new DepartmentBUS();
 
     public SpecializationGUI() {
         initUI();
+        loadDepartments();
         loadTable();
         setMode(FormMode.ADD);
     }
@@ -73,8 +78,8 @@ public class SpecializationGUI extends JPanel {
 
         txtCode = new JTextField();
         txtName = new JTextField();
-        txtDepartmentName = new JTextField();
         txtDescription = new JTextField();
+        cbDepartment = new JComboBox<>();
 
         cbStatus = new JComboBox<>();
         cbStatus.addItem("ALL");
@@ -97,7 +102,7 @@ public class SpecializationGUI extends JPanel {
 
         // Department
         panel.add(new JLabel("Khoa:"));
-        panel.add(txtDepartmentName, "growx");
+        panel.add(cbDepartment, "growx");
 
         // Description
         panel.add(new JLabel("Mô tả:"));
@@ -163,6 +168,13 @@ public class SpecializationGUI extends JPanel {
         panel.setBorder(BorderFactory.createTitledBorder(title));
     }
 
+    private void loadDepartments() {
+        cbDepartment.removeAllItems();
+        for (DepartmentDTO department : departmentBUS.getAllDTO()) {
+            cbDepartment.addItem(department.getCode() + " - " + department.getName());
+        }
+    }
+
     private void loadTable() {
         loadTable(specializationBUS.getAllDTO());
     }
@@ -175,7 +187,7 @@ public class SpecializationGUI extends JPanel {
                     s.getId(),
                     s.getCode(),
                     s.getName(),
-                    s.getDepartmentName(),
+                    s.getDepartmentCode() + " - " + s.getDepartmentName(),
                     s.getDescription(),
                     s.getStatus()
             });
@@ -195,6 +207,11 @@ public class SpecializationGUI extends JPanel {
 
             s.setCode(txtCode.getText());
             s.setName(txtName.getText());
+            String departmentDisplay = (String) cbDepartment.getSelectedItem();
+            if (departmentDisplay != null && departmentDisplay.contains(" - ")) {
+                String departmentCode = departmentDisplay.split(" - ", 2)[0];
+                s.setDepartmentId(departmentBUS.getIdByCode(departmentCode));
+            }
             s.setDescription(txtDescription.getText());
             s.setStatus((SpecializationStatus) cbStatus.getSelectedItem());
 
@@ -234,6 +251,7 @@ public class SpecializationGUI extends JPanel {
             if (specializationBUS.update(s)) {
                 JOptionPane.showMessageDialog(this, "Cập nhật thành công");
                 loadTable();
+                reset();
             }
         } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
@@ -277,8 +295,10 @@ public class SpecializationGUI extends JPanel {
         txtId.setText(table.getValueAt(row, 0).toString());
         txtCode.setText(table.getValueAt(row, 1).toString());
         txtName.setText(table.getValueAt(row, 2).toString());
-        txtDepartmentName.setText(table.getValueAt(row, 3).toString());
-        txtDescription.setText(table.getValueAt(row, 4).toString());
+        String departmentDisplay = table.getValueAt(row, 3).toString();
+        cbDepartment.setSelectedItem(departmentDisplay);
+        Object description = table.getValueAt(row, 4);
+        txtDescription.setText(description != null ? description.toString() : "");
         cbStatus.setSelectedItem(table.getValueAt(row, 5));
     }
 
@@ -286,8 +306,10 @@ public class SpecializationGUI extends JPanel {
         txtId.setText("");
         txtCode.setText("");
         txtName.setText("");
-        txtDepartmentName.setText("");
         txtDescription.setText("");
+        if (cbDepartment.getItemCount() > 0) {
+            cbDepartment.setSelectedIndex(0);
+        }
 
         cbStatus.setSelectedIndex(0);
         txtSearch.setText("");
@@ -303,6 +325,7 @@ public class SpecializationGUI extends JPanel {
             case ADD -> {
                 txtId.setEditable(false);
                 txtCode.setEditable(true);
+                cbDepartment.setEnabled(true);
 
                 btnAdd.setEnabled(true);
                 btnUpdate.setEnabled(false);
@@ -312,6 +335,7 @@ public class SpecializationGUI extends JPanel {
             case EDIT -> {
                 txtId.setEditable(false);
                 txtCode.setEditable(false);
+                cbDepartment.setEnabled(true);
 
                 btnAdd.setEnabled(false);
                 btnUpdate.setEnabled(true);

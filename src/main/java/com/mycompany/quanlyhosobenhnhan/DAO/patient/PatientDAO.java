@@ -2,21 +2,46 @@ package com.mycompany.quanlyhosobenhnhan.DAO.patient;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
+import com.mycompany.quanlyhosobenhnhan.DTO.PatientDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.patient.Patient;
+import com.mycompany.quanlyhosobenhnhan.enums.Gender;
 import com.mycompany.quanlyhosobenhnhan.enums.PatientStatus;
 
 public class PatientDAO extends BaseDAO<Patient> {
+
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    private PatientDTO mapToDTO(ResultSet rs) throws SQLException {
+        PatientDTO dto = new PatientDTO();
+        dto.setId(rs.getInt("id"));
+        dto.setFullName(rs.getString("full_name"));
+        if (rs.getDate("date_of_birth") != null) {
+            dto.setDateOfBirth(rs.getDate("date_of_birth").toLocalDate().format(DATE_FORMATTER));
+        } else {
+            dto.setDateOfBirth("");
+        }
+        dto.setGender(Gender.fromValue(rs.getInt("gender")));
+        dto.setEmail(rs.getString("email"));
+        dto.setPhone(rs.getString("phone"));
+        dto.setAddress(rs.getString("address"));
+        dto.setStatus(PatientStatus.fromValue(rs.getInt("status")));
+        return dto;
+    }
 
     @Override
     protected Patient mapResultSet(ResultSet rs) throws SQLException {
         Patient patient = new Patient();
         patient.setId(rs.getInt("id"));
         patient.setFullName(rs.getString("full_name"));
-        patient.setDateOfBirth(rs.getDate("date_of_birth").toLocalDate());
-        patient.setGender(rs.getInt("gender"));
+        if (rs.getDate("date_of_birth") != null) {
+            patient.setDateOfBirth(rs.getDate("date_of_birth").toLocalDate());
+        }
+        patient.setGender(Gender.fromValue(rs.getInt("gender")));
         patient.setEmail(rs.getString("email"));
         patient.setPhone(rs.getString("phone"));
         patient.setAddress(rs.getString("address"));
@@ -40,7 +65,7 @@ public class PatientDAO extends BaseDAO<Patient> {
                 sql,
                 patient.getFullName(),
                 patient.getDateOfBirth(),
-                patient.getGender(),
+                patient.getGender().getValue(),
                 patient.getEmail(),
                 patient.getPhone(),
                 patient.getAddress(),
@@ -57,7 +82,7 @@ public class PatientDAO extends BaseDAO<Patient> {
                 sql,
                 patient.getFullName(),
                 patient.getDateOfBirth(),
-                patient.getGender(),
+                patient.getGender().getValue(),
                 patient.getEmail(),
                 patient.getPhone(),
                 patient.getAddress(),
@@ -90,8 +115,15 @@ public class PatientDAO extends BaseDAO<Patient> {
     }
 
     public List<Patient> findAll() {
-        return executeQuery(
-                "SELECT * FROM patients WHERE deleted_at IS NULL ORDER BY id");
+        String sql = "SELECT * FROM patients";
+        sql = addNotDeletedCondition(sql) + " ORDER BY id ASC";
+        return executeQuery(sql);
+    }
+
+    public List<PatientDTO> findAllDTO() {
+        String sql = "SELECT * FROM patients";
+        sql = addNotDeletedCondition(sql) + " ORDER BY id ASC";
+        return executeQuery(sql, this::mapToDTO);
     }
 
     public List<Patient> findByStatus(PatientStatus status) {
@@ -100,7 +132,7 @@ public class PatientDAO extends BaseDAO<Patient> {
                 status.getValue());
     }
 
-    public List<Patient> search(String keyword, PatientStatus status) {
+    public List<Patient> search(String keyword, Gender gender, PatientStatus status) {
         StringBuilder sql = new StringBuilder("""
                 SELECT * FROM patients WHERE deleted_at IS NULL
                 """);
@@ -110,6 +142,10 @@ public class PatientDAO extends BaseDAO<Patient> {
             sql.append(" AND full_name LIKE ?");
             params.add("%" + keyword + "%");
         }
+        if (gender != null) {
+            sql.append(" AND gender = ?");
+            params.add(gender.getValue());
+        }
         if (status != null) {
             sql.append(" AND status = ?");
             params.add(status.getValue());
@@ -117,6 +153,33 @@ public class PatientDAO extends BaseDAO<Patient> {
         sql.append(" ORDER BY id");
 
         return executeQuery(sql.toString(), params.toArray());
+    }
+
+    public List<PatientDTO> searchDTO(String keyword, Gender gender, PatientStatus status) {
+        StringBuilder sql = new StringBuilder("""
+                SELECT * FROM patients WHERE deleted_at IS NULL
+                """);
+        List<Object> params = new ArrayList<>();
+
+        if (keyword != null && !keyword.isEmpty()) {
+            sql.append(" AND (full_name LIKE ? OR email LIKE ? OR phone LIKE ? OR address LIKE ?)");
+            String like = "%" + keyword + "%";
+            params.add(like);
+            params.add(like);
+            params.add(like);
+            params.add(like);
+        }
+        if (gender != null) {
+            sql.append(" AND gender = ?");
+            params.add(gender.getValue());
+        }
+        if (status != null) {
+            sql.append(" AND status = ?");
+            params.add(status.getValue());
+        }
+        sql.append(" ORDER BY id");
+
+        return executeQuery(sql.toString(), this::mapToDTO, params.toArray());
     }
 
     public boolean existsByEmail(String email, Integer excludeId) {

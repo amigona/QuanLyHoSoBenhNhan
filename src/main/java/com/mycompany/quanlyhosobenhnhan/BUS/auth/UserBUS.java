@@ -10,6 +10,7 @@ import com.mycompany.quanlyhosobenhnhan.Entity.auth.User;
 import com.mycompany.quanlyhosobenhnhan.enums.UserStatus;
 import com.mycompany.quanlyhosobenhnhan.util.PasswordUtil;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
+import com.mycompany.quanlyhosobenhnhan.util.ValidationUtil;
 
 public class UserBUS {
 
@@ -64,7 +65,7 @@ public class UserBUS {
 
     public boolean update(User u) throws ValidationException {
         if (u.getId() == 0) {
-            throw new ValidationException("User ID is required");
+            throw new ValidationException("ID người dùng là bắt buộc");
         }
 
         validateUser(u, false);
@@ -111,58 +112,59 @@ public class UserBUS {
     // =====================================================
 
     private void validateUser(User u, boolean isInsert) throws ValidationException {
-
-        if (u.getUsername() == null || u.getUsername().length() < 6) {
-            throw new ValidationException("Username phải có ít nhất 6 ký tự");
-        }
+        String username = ValidationUtil.requireMinLength(
+                u.getUsername(),
+                6,
+                "Tên đăng nhập phải có ít nhất 6 ký tự");
+        u.setUsername(username);
 
         if (isInsert) {
-            if (u.getPasswordHash() == null || u.getPasswordHash().length() < 6) {
-                throw new ValidationException("Password phải có ít nhất 6 ký tự");
+            String password = ValidationUtil.requireMinLength(
+                    u.getPasswordHash(),
+                    6,
+                    "Mật khẩu phải có ít nhất 6 ký tự");
+            u.setPasswordHash(password);
+        } else if (u.getPasswordHash() != null && !u.getPasswordHash().trim().isEmpty()) {
+            String newPassword = u.getPasswordHash().trim();
+            if (newPassword.length() < 6) {
+                throw new ValidationException("Mật khẩu phải có ít nhất 6 ký tự");
             }
-        } else if (u.getPasswordHash() != null && !u.getPasswordHash().isEmpty() && u.getPasswordHash().length() < 6) {
-            throw new ValidationException("Password mới phải có ít nhất 6 ký tự");
+            u.setPasswordHash(newPassword);
         }
 
-        if (u.getFullName() == null || u.getFullName().length() < 3) {
-            throw new ValidationException("Họ tên phải có ít nhất 3 ký tự");
-        }
+        u.setFullName(ValidationUtil.requireMinLength(
+                u.getFullName(),
+                3,
+                "Họ tên phải có ít nhất 3 ký tự"));
 
-        validateEmail(u.getEmail(), u.getId());
+        u.setEmail(validateEmail(u.getEmail(), u.getId()));
 
         if (u.getRoleId() <= 0) {
-            throw new ValidationException("Role phải được chọn cụ thể, không được chọn ALL");
+            throw new ValidationException("Vai trò phải được chọn cụ thể, không được chọn ALL");
         }
 
         if (u.getStatus() == null) {
-            throw new ValidationException("Status phải được chọn cụ thể, không được chọn ALL");
+            throw new ValidationException("Trạng thái phải được chọn cụ thể, không được chọn ALL");
         }
 
         // ===== unique username =====
-        User exist = userDAO.findByUsername(u.getUsername());
+        User exist = userDAO.findByUsername(username);
         if (exist != null) {
             if (isInsert || exist.getId() != u.getId()) {
-                throw new ValidationException("Username đã tồn tại");
+                throw new ValidationException("Tên đăng nhập đã tồn tại");
             }
         }
 
     }
 
-    private void validateEmail(String email, Integer userId) throws ValidationException {
-        if (email == null || email.trim().isEmpty()) {
-            throw new ValidationException("Email không được để trống");
-        }
-
-        email = email.trim();
-
-        String regex = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$";
-        if (!email.matches(regex)) {
-            throw new ValidationException("Email không hợp lệ");
-        }
+    private String validateEmail(String email, Integer userId) throws ValidationException {
+        email = ValidationUtil.validateEmail(email);
 
         // check trùng (trừ chính nó khi update)
         if (userDAO.existsByEmail(email, userId)) {
             throw new ValidationException("Email đã tồn tại");
         }
+
+        return email;
     }
 }

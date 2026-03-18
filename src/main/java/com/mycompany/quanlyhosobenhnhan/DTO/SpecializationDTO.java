@@ -6,6 +6,7 @@ public class SpecializationDTO {
     private int id;
     private String code;
     private String name;
+    private String departmentCode;
     private String departmentName;
     private String description;
     private SpecializationStatus status;
@@ -13,11 +14,12 @@ public class SpecializationDTO {
     public SpecializationDTO() {
     }
 
-    public SpecializationDTO(int id, String code, String name, String departmentName, String description,
+    public SpecializationDTO(int id, String code, String name, String departmentCode, String departmentName, String description,
             SpecializationStatus status) {
         this.id = id;
         this.code = code;
         this.name = name;
+        this.departmentCode = departmentCode;
         this.departmentName = departmentName;
         this.description = description;
         this.status = status;
@@ -45,6 +47,14 @@ public class SpecializationDTO {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getDepartmentCode() {
+        return departmentCode;
+    }
+
+    public void setDepartmentCode(String departmentCode) {
+        this.departmentCode = departmentCode;
     }
 
     public String getDepartmentName() {

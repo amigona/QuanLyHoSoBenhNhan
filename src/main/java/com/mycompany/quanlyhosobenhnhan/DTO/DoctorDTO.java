@@ -6,9 +6,13 @@ public class DoctorDTO {
     private int id;
     private int userId;
     private String username;
+    private String userFullName;
+    private String userDisplayName;
+    private String departmentCode;
     private String departmentName;
 
     private int specializationId;
+    private String specializationCode;
     private String specializationName;
 
     private String licenseNumber;
@@ -38,6 +42,30 @@ public class DoctorDTO {
         this.username = username;
     }
 
+    public String getUserFullName() {
+        return userFullName;
+    }
+
+    public void setUserFullName(String userFullName) {
+        this.userFullName = userFullName;
+    }
+
+    public String getUserDisplayName() {
+        return userDisplayName;
+    }
+
+    public void setUserDisplayName(String userDisplayName) {
+        this.userDisplayName = userDisplayName;
+    }
+
+    public String getDepartmentCode() {
+        return departmentCode;
+    }
+
+    public void setDepartmentCode(String departmentCode) {
+        this.departmentCode = departmentCode;
+    }
+
     public String getDepartmentName() {
         return this.departmentName;
     }
@@ -52,6 +80,14 @@ public class DoctorDTO {
 
     public void setSpecializationId(int specializationId) {
         this.specializationId = specializationId;
+    }
+
+    public String getSpecializationCode() {
+        return specializationCode;
+    }
+
+    public void setSpecializationCode(String specializationCode) {
+        this.specializationCode = specializationCode;
     }
 
     public String getSpecializationName() {

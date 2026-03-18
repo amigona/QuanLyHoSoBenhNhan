@@ -47,8 +47,14 @@ public class DoctorDAO extends BaseDAO<Doctor> {
         DoctorDTO dto = new DoctorDTO();
 
         dto.setId(rs.getInt("id"));
+        dto.setUserId(rs.getInt("user_id"));
         dto.setUsername(rs.getString("username"));
+        dto.setUserFullName(rs.getString("user_full_name"));
+        dto.setUserDisplayName(rs.getString("user_display_name"));
+        dto.setDepartmentCode(rs.getString("department_code"));
         dto.setDepartmentName(rs.getString("department_name"));
+        dto.setSpecializationId(rs.getInt("specialization_id"));
+        dto.setSpecializationCode(rs.getString("specialization_code"));
         dto.setSpecializationName(rs.getString("specialization_name"));
         dto.setLicenseNumber(rs.getString("license_number"));
         dto.setStatus(DoctorStatus.fromValue(rs.getInt("status")));
@@ -71,8 +77,14 @@ public class DoctorDAO extends BaseDAO<Doctor> {
 
         String sql = """
                 SELECT d.id,
+                       d.user_id,
+                       d.specialization_id,
                        u.username,
+                       u.full_name AS user_full_name,
+                       CONCAT(u.username, ' (', u.full_name, ')') AS user_display_name,
+                       de.code AS department_code,
                        de.name AS department_name,
+                       s.code AS specialization_code,
                        s.name AS specialization_name,
                        d.license_number,
                        d.status
@@ -161,12 +173,19 @@ public class DoctorDAO extends BaseDAO<Doctor> {
     // ===================== SEARCH =========================
     // =====================================================
 
-    public List<DoctorDTO> searchDTO(String keyword, DoctorStatus status) {
+    public List<DoctorDTO> searchDTO(String keyword, Integer userId, String departmentCode, Integer specializationId,
+            DoctorStatus status) {
 
         StringBuilder sql = new StringBuilder("""
                 SELECT d.id,
+                    d.user_id,
+                    d.specialization_id,
                     u.username,
+                    u.full_name AS user_full_name,
+                    CONCAT(u.username, ' (', u.full_name, ')') AS user_display_name,
+                    de.code AS department_code,
                     de.name AS department_name,
+                    s.code AS specialization_code,
                     s.name AS specialization_name,
                     d.license_number,
                     d.status
@@ -184,6 +203,21 @@ public class DoctorDAO extends BaseDAO<Doctor> {
             String like = "%" + keyword + "%";
             params.add(like);
             params.add(like);
+        }
+
+        if (userId != null) {
+            sql.append(" AND d.user_id = ?");
+            params.add(userId);
+        }
+
+        if (departmentCode != null && !departmentCode.isEmpty()) {
+            sql.append(" AND de.code = ?");
+            params.add(departmentCode);
+        }
+
+        if (specializationId != null) {
+            sql.append(" AND d.specialization_id = ?");
+            params.add(specializationId);
         }
 
         if (status != null) {

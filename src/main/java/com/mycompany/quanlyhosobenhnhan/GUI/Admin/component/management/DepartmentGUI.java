@@ -15,6 +15,7 @@ import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
 import com.mycompany.quanlyhosobenhnhan.BUS.organization.DepartmentBUS;
+import com.mycompany.quanlyhosobenhnhan.DTO.DepartmentDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Department;
 import com.mycompany.quanlyhosobenhnhan.enums.DepartmentStatus;
 import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
@@ -156,13 +157,13 @@ public class DepartmentGUI extends JPanel {
     }
 
     private void loadTable() {
-        loadTable(departmentBUS.getAll());
+        loadTable(departmentBUS.getAllDTO());
     }
 
-    private void loadTable(List<Department> list) {
+    private void loadTable(List<DepartmentDTO> list) {
         tableModel.setRowCount(0);
 
-        for (Department d : list) {
+        for (DepartmentDTO d : list) {
             tableModel.addRow(new Object[] {
                     d.getId(),
                     d.getCode(),
@@ -274,7 +275,7 @@ public class DepartmentGUI extends JPanel {
             status = departmentStatus;
         }
 
-        List<Department> list = departmentBUS.search(keyword, null, status);
+        List<DepartmentDTO> list = departmentBUS.searchDTO(keyword, null, status);
 
         loadTable(list);
     }
@@ -287,7 +288,8 @@ public class DepartmentGUI extends JPanel {
         txtId.setText(table.getValueAt(row, 0).toString());
         txtCode.setText(table.getValueAt(row, 1).toString());
         txtName.setText(table.getValueAt(row, 2).toString());
-        txtDescription.setText(table.getValueAt(row, 3).toString());
+        Object description = table.getValueAt(row, 3);
+        txtDescription.setText(description != null ? description.toString() : "");
         cbStatus.setSelectedItem(table.getValueAt(row, 4));
     }
 

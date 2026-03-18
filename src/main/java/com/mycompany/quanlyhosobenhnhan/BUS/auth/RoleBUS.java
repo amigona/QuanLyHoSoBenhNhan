@@ -3,12 +3,26 @@ package com.mycompany.quanlyhosobenhnhan.BUS.auth;
 import java.util.List;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.auth.RoleDAO;
+import com.mycompany.quanlyhosobenhnhan.DTO.RoleDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.auth.Role;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
+import com.mycompany.quanlyhosobenhnhan.util.ValidationUtil;
 
 public class RoleBUS {
 
     private final RoleDAO roleDAO = new RoleDAO();
+
+    // =====================================================
+    // ===================== DTO (UI) =======================
+    // =====================================================
+
+    public List<RoleDTO> getAllDTO() {
+        return roleDAO.findAllDTO();
+    }
+
+    public List<RoleDTO> searchDTO(String keyword) {
+        return roleDAO.searchDTO(keyword);
+    }
 
     // =====================================================
     // ===================== GET ============================
@@ -44,7 +58,7 @@ public class RoleBUS {
     public boolean update(Role role) throws ValidationException {
 
         if (role.getId() == 0) {
-            throw new ValidationException("Role ID is required");
+            throw new ValidationException("ID vai trò là bắt buộc");
         }
 
         validateRole(role, false);
@@ -65,27 +79,19 @@ public class RoleBUS {
     // =====================================================
 
     private void validateRole(Role role, boolean isInsert) throws ValidationException {
-        String code = role.getCode();
-        String name = role.getName();
-
-        if (code == null || code.trim().isEmpty()) {
-            throw new ValidationException("Mã vai trò không được để trống");
-        }
-
-        if (code.trim().length() < 3) {
-            throw new ValidationException("Mã vai trò phải từ 3 ký tự trở lên");
-        }
-
-        if (name == null || name.trim().isEmpty()) {
-            throw new ValidationException("Tên vai trò không được để trống");
-        }
-
-        if (name.trim().length() < 3) {
-            throw new ValidationException("Tên vai trò phải từ 3 ký tự trở lên");
-        }
+        String code = ValidationUtil.requireMinLength(
+                role.getCode(),
+                3,
+                "Mã vai trò phải từ 3 ký tự trở lên");
+        String name = ValidationUtil.requireMinLength(
+                role.getName(),
+                3,
+                "Tên vai trò phải từ 3 ký tự trở lên");
+        role.setCode(code);
+        role.setName(name);
 
         // ===== unique code =====
-        Role exist = roleDAO.findByCode(code.trim());
+        Role exist = roleDAO.findByCode(code);
 
         if (exist != null) {
             if (isInsert || exist.getId() != role.getId()) {

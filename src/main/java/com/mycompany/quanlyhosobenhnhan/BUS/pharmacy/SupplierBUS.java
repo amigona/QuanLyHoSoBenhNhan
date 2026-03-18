@@ -3,12 +3,26 @@ package com.mycompany.quanlyhosobenhnhan.BUS.pharmacy;
 import java.util.List;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.pharmacy.SupplierDAO;
+import com.mycompany.quanlyhosobenhnhan.DTO.SupplierDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.Supplier;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
+import com.mycompany.quanlyhosobenhnhan.util.ValidationUtil;
 
 public class SupplierBUS {
 
     private final SupplierDAO supplierDAO = new SupplierDAO();
+
+    // =====================================================
+    // ===================== DTO (UI) =======================
+    // =====================================================
+
+    public List<SupplierDTO> getAllDTO() {
+        return supplierDAO.findAllDTO();
+    }
+
+    public List<SupplierDTO> searchDTO(String keyword) {
+        return supplierDAO.searchDTO(keyword);
+    }
 
     // =====================================================
     // ===================== GET ============================
@@ -40,7 +54,7 @@ public class SupplierBUS {
     public boolean update(Supplier s) throws ValidationException {
 
         if (s.getId() == 0) {
-            throw new ValidationException("Supplier ID is required");
+            throw new ValidationException("ID nhà cung cấp là bắt buộc");
         }
 
         validateSupplier(s, false);
@@ -53,33 +67,22 @@ public class SupplierBUS {
     }
 
     private void validateSupplier(Supplier s, boolean isInsert) throws ValidationException {
-
-        if (s.getSupplierName() == null || s.getSupplierName().isEmpty()) {
-            throw new ValidationException("Supplier name is required");
-        }
-
-        if (s.getSupplierName().length() < 3) {
-            throw new ValidationException("Supplier name must be at least 3 characters long");
-        }
-
-        if (s.getPhone() == null || s.getPhone().isEmpty()) {
-            throw new ValidationException("Phone is required");
-        }
-
-        if (!s.getPhone().matches("^0\\d{9}$")) {
-            throw new ValidationException("Phone must start with 0 followed by exactly 9 digits (e.g. 0123456789)");
-        }
-
-        if (s.getAddress() == null || s.getAddress().isEmpty()) {
-            throw new ValidationException("Address is required");
-        }
+        String supplierName = ValidationUtil.requireMinLength(
+                s.getSupplierName(),
+                3,
+                "Tên nhà cung cấp phải có ít nhất 3 ký tự");
+        String phone = ValidationUtil.validatePhone(s.getPhone());
+        String address = ValidationUtil.requireTrimmed(s.getAddress(), "Địa chỉ không được để trống");
+        s.setSupplierName(supplierName);
+        s.setPhone(phone);
+        s.setAddress(address);
 
         // ===== unique supplier_name =====
-        Supplier exist = supplierDAO.findBySupplierName(s.getSupplierName());
+        Supplier exist = supplierDAO.findBySupplierName(supplierName);
 
         if (exist != null) {
             if (isInsert || exist.getId() != s.getId()) {
-                throw new ValidationException("Supplier name already exists");
+                throw new ValidationException("Tên nhà cung cấp đã tồn tại");
             }
         }
     }
