@@ -23,13 +23,15 @@ import com.mycompany.quanlyhosobenhnhan.BUS.organization.DoctorWorkScheduleBUS;
 import com.mycompany.quanlyhosobenhnhan.BUS.organization.DoctorWorkScheduleBUS.WeekSummary;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Doctor;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.DoctorWorkSchedule;
+import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.DashboardContentPanel;
+import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.TableColumnUtils;
 import com.mycompany.quanlyhosobenhnhan.enums.WorkShift;
 import com.mycompany.quanlyhosobenhnhan.util.SessionContext;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
 import net.miginfocom.swing.MigLayout;
 
-public class DoctorScheduleGUI extends JPanel {
+public class DoctorScheduleGUI extends DashboardContentPanel {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final DoctorBUS doctorBUS = new DoctorBUS();
@@ -64,7 +66,7 @@ public class DoctorScheduleGUI extends JPanel {
     }
 
     private void initUI() {
-        setLayout(new MigLayout("fill, insets 10", "[grow, fill][220!][grow]"));
+        setLayout(new MigLayout("fillx, insets 10", "[grow, fill][210::230, fill]", "[grow, fill][grow, fill]"));
 
         schedulePanel = createSchedulePanel();
         JPanel actionPanel = createActionPanel();
@@ -99,6 +101,11 @@ public class DoctorScheduleGUI extends JPanel {
 
         scheduleTable = new JTable(scheduleTableModel);
         scheduleTable.setRowHeight(30);
+        scheduleTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        TableColumnUtils.setFixedWidth(scheduleTable, 0, 120);
+        TableColumnUtils.setFixedWidth(scheduleTable, 1, 90);
+        TableColumnUtils.setFixedWidth(scheduleTable, 2, 70);
+        TableColumnUtils.setFixedWidth(scheduleTable, 3, 70);
 
         return new JScrollPane(scheduleTable);
     }
@@ -136,6 +143,7 @@ public class DoctorScheduleGUI extends JPanel {
 
         historyTable = new JTable(historyTableModel);
         historyTable.setRowHeight(28);
+        historyTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
         historyTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         historyTable.getSelectionModel().addListSelectionListener(e -> {
             if (e.getValueIsAdjusting() || suppressHistorySelectionEvent) {
@@ -252,6 +260,9 @@ public class DoctorScheduleGUI extends JPanel {
             });
         }
 
+        TableColumnUtils.setFixedWidth(historyTable, 0, 120);
+        TableColumnUtils.setFixedWidth(historyTable, 1, 120);
+        TableColumnUtils.setFixedWidth(historyTable, 2, 90);
         selectWeekInHistory();
     }
 

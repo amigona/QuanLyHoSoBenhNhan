@@ -18,13 +18,14 @@ import com.mycompany.quanlyhosobenhnhan.BUS.auth.UserBUS;
 import com.mycompany.quanlyhosobenhnhan.DTO.UserDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.auth.Role;
 import com.mycompany.quanlyhosobenhnhan.Entity.auth.User;
+import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.DashboardContentPanel;
 import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
 import com.mycompany.quanlyhosobenhnhan.enums.UserStatus;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
 import net.miginfocom.swing.MigLayout;
 
-public class UserGUI extends JPanel {
+public class UserGUI extends DashboardContentPanel {
 
     private JTextField txtId, txtUsername, txtFullName, txtEmail;
     private JPasswordField txtPassword;

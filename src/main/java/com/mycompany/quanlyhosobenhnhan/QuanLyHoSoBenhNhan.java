@@ -4,10 +4,9 @@
 
 package com.mycompany.quanlyhosobenhnhan;
 
-import java.sql.SQLException;
-
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
+
 import com.mycompany.quanlyhosobenhnhan.GUI.Login.Login;
 
 /**

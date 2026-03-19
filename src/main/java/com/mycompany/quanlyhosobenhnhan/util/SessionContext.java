@@ -41,6 +41,12 @@ public class SessionContext {
                         && "APPOINTMENT_MANAGE".equals(permission.getCode())) {
                     permission.setComponentClass("AppointmentGUI");
                 }
+                if ("PRESCRIPTION_MANAGE".equals(permission.getCode())
+                        && (permission.getComponentClass() == null
+                                || permission.getComponentClass().isBlank()
+                                || "PresciptionUI".equals(permission.getComponentClass()))) {
+                    permission.setComponentClass("PrescriptionGUI");
+                }
                 if (currentUser != null
                         && currentUser.getRoleId() == 2
                         && "MEDICAL_RECORD_MANAGE".equals(permission.getCode())) {

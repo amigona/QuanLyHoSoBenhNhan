@@ -17,6 +17,7 @@ import com.mycompany.quanlyhosobenhnhan.BUS.organization.DepartmentBUS;
 import com.mycompany.quanlyhosobenhnhan.DTO.DepartmentDTO;
 import com.mycompany.quanlyhosobenhnhan.BUS.organization.SpecializationBUS;
 import com.mycompany.quanlyhosobenhnhan.DTO.SpecializationDTO;
+import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.DashboardContentPanel;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Specialization;
 import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
 import com.mycompany.quanlyhosobenhnhan.enums.SpecializationStatus;
@@ -24,7 +25,7 @@ import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
 import net.miginfocom.swing.MigLayout;
 
-public class SpecializationGUI extends JPanel {
+public class SpecializationGUI extends DashboardContentPanel {
 
     private JTextField txtId, txtCode, txtName, txtDescription;
     private JComboBox<String> cbDepartment;

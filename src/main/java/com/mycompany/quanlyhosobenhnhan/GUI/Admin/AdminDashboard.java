@@ -25,6 +25,7 @@ import javax.swing.SwingConstants;
 import javax.swing.border.Border;
 
 import com.mycompany.quanlyhosobenhnhan.Entity.auth.Permission;
+import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.TableColumnUtils;
 import com.mycompany.quanlyhosobenhnhan.util.SessionContext;
 
 import net.miginfocom.swing.MigLayout;
@@ -359,6 +360,14 @@ public class AdminDashboard extends JFrame {
         }
 
         cardLayout.show(contentPanel, componentClass);
+        JPanel currentPanel = panel;
+        javax.swing.SwingUtilities.invokeLater(() -> {
+            currentPanel.revalidate();
+            currentPanel.repaint();
+            TableColumnUtils.applyStandardSizingRecursively(currentPanel);
+            currentPanel.revalidate();
+            currentPanel.repaint();
+        });
     }
 
     private JPanel createComponentPanel(String componentClass, String title) {
@@ -371,7 +380,24 @@ public class AdminDashboard extends JFrame {
                 Object instance = clazz.getDeclaredConstructor().newInstance();
 
                 if (instance instanceof JPanel panel) {
-                    return panel;
+                    panel.setMinimumSize(new Dimension(0, 0));
+
+                    JPanel hostPanel = new JPanel(new MigLayout("fill, insets 0", "[grow, fill]", "[grow, fill]")) {
+                        @Override
+                        public Dimension getPreferredSize() {
+                            if (getParent() != null) {
+                                Dimension parentSize = getParent().getSize();
+                                if (parentSize.width > 0 && parentSize.height > 0) {
+                                    return parentSize;
+                                }
+                            }
+                            return super.getPreferredSize();
+                        }
+                    };
+                    hostPanel.setOpaque(false);
+                    hostPanel.setMinimumSize(new Dimension(0, 0));
+                    hostPanel.add(panel, "grow, push");
+                    return hostPanel;
                 }
 
                 throw new IllegalStateException("Component phải kế thừa JPanel");

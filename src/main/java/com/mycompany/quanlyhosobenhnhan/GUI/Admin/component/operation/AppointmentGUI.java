@@ -40,13 +40,15 @@ import com.mycompany.quanlyhosobenhnhan.DTO.DepartmentDTO;
 import com.mycompany.quanlyhosobenhnhan.DTO.DoctorDTO;
 import com.mycompany.quanlyhosobenhnhan.DTO.SpecializationDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.patient.Patient;
+import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.DashboardContentPanel;
+import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.TableColumnUtils;
 import com.mycompany.quanlyhosobenhnhan.enums.AppointmentStatus;
 import com.mycompany.quanlyhosobenhnhan.enums.WorkShift;
 import com.toedter.calendar.JDateChooser;
 
 import net.miginfocom.swing.MigLayout;
 
-public class AppointmentGUI extends JPanel {
+public class AppointmentGUI extends DashboardContentPanel {
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final AppointmentBUS appointmentBUS = new AppointmentBUS();
@@ -76,11 +78,7 @@ public class AppointmentGUI extends JPanel {
     }
 
     private void initComponents() {
-        setLayout(new MigLayout("fill, insets 10", "[430!, fill][grow, fill]", "[][grow, fill]"));
-
-        JLabel lblTitle = new JLabel("QUẢN LÝ LỊCH HẸN");
-        lblTitle.setFont(lblTitle.getFont().deriveFont(24f));
-        add(lblTitle, "span, center, wrap 10");
+        setLayout(new MigLayout("fillx, insets 10", "[grow 46, fill][grow 54, fill]", "[grow, fill]"));
 
         JPanel leftPanel = new JPanel(new MigLayout("fill, insets 0", "[fill]", "[grow][grow]"));
         leftPanel.add(createBookingPanel(), "growx, wrap");
@@ -91,7 +89,7 @@ public class AppointmentGUI extends JPanel {
     }
 
     private JPanel createBookingPanel() {
-        JPanel panel = new JPanel(new MigLayout("wrap 2, fillx, insets 10", "[right][grow, fill]"));
+        JPanel panel = new JPanel(new MigLayout("wrap 2, fillx, insets 10", "[90::110, right][grow, fill]"));
         panel.setBorder(BorderFactory.createTitledBorder("Đặt lịch hẹn"));
 
         cboDepartment = new JComboBox<>();
@@ -163,7 +161,7 @@ public class AppointmentGUI extends JPanel {
         panel.add(cboPatient, "growx");
 
         panel.add(new JLabel("Lý do:"), "aligny top");
-        panel.add(new JScrollPane(txtReason), "growx, h 90!");
+        panel.add(new JScrollPane(txtReason), "growx, hmin 90");
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 0));
         JButton btnBook = new JButton("Đặt lịch");
@@ -178,7 +176,7 @@ public class AppointmentGUI extends JPanel {
     }
 
     private JPanel createSearchPanel() {
-        JPanel panel = new JPanel(new MigLayout("wrap 3, fillx, insets 10", "[right][grow, fill][]"));
+        JPanel panel = new JPanel(new MigLayout("wrap 3, fillx, insets 10", "[90::110, right][grow, fill][160::210]"));
         panel.setBorder(BorderFactory.createTitledBorder("Tra cứu lịch hẹn"));
 
         cboSearchPatient = new JComboBox<>();
@@ -228,12 +226,16 @@ public class AppointmentGUI extends JPanel {
         activeTableModel = createTableModel();
         activeTable = new JTable(activeTableModel);
         activeTable.setAutoCreateRowSorter(true);
+        activeTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
         activeTable.setRowHeight(26);
+        configureTable(activeTable);
 
         historyTableModel = createTableModel();
         historyTable = new JTable(historyTableModel);
         historyTable.setAutoCreateRowSorter(true);
+        historyTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
         historyTable.setRowHeight(26);
+        configureTable(historyTable);
 
         JPanel currentPanel = new JPanel(new BorderLayout());
         currentPanel.setBorder(BorderFactory.createTitledBorder("Lịch đang hiệu lực"));
@@ -374,6 +376,15 @@ public class AppointmentGUI extends JPanel {
                 historyTableModel.addRow(rowData);
             }
         }
+
+        TableColumnUtils.packColumns(activeTable, 180, 0, 4, 5);
+        TableColumnUtils.packColumns(historyTable, 180, 0, 4, 5);
+    }
+
+    private void configureTable(JTable table) {
+        TableColumnUtils.setFixedWidth(table, 0, 55);
+        TableColumnUtils.setFixedWidth(table, 4, 75);
+        TableColumnUtils.setFixedWidth(table, 5, 45);
     }
 
     private void addAppointment() {
