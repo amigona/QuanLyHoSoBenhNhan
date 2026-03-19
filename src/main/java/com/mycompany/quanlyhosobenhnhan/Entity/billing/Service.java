@@ -4,17 +4,18 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
+import com.mycompany.quanlyhosobenhnhan.enums.ServiceStatus;
 
 public class Service extends BaseEntity {
     private String serviceName;
     private BigDecimal price;
     private String description;
-    private int status;
+    private ServiceStatus status;
 
     public Service() {
     }
 
-    public Service(String serviceName, BigDecimal price, String description, int status) {
+    public Service(String serviceName, BigDecimal price, String description, ServiceStatus status) {
         this.serviceName = serviceName;
         this.price = price;
         this.description = description;
@@ -45,11 +46,11 @@ public class Service extends BaseEntity {
         this.description = description;
     }
 
-    public int getStatus() {
+    public ServiceStatus getStatus() {
         return status;
     }
 
-    public void setStatus(int status) {
+    public void setStatus(ServiceStatus status) {
         this.status = status;
     }
 

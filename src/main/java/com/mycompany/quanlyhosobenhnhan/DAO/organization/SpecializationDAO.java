@@ -5,10 +5,62 @@ import java.sql.SQLException;
 import java.util.List;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
+import com.mycompany.quanlyhosobenhnhan.DTO.SpecializationDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Specialization;
 import com.mycompany.quanlyhosobenhnhan.enums.SpecializationStatus;
+import java.util.ArrayList;
+import java.util.List;
 
 public class SpecializationDAO extends BaseDAO<Specialization> {
+
+    private SpecializationDTO mapToDTO(ResultSet rs) throws SQLException {
+        SpecializationDTO dto = new SpecializationDTO();
+        dto.setId(rs.getInt("id"));
+        dto.setCode(rs.getString("code"));
+        dto.setName(rs.getString("name"));
+        dto.setDepartmentCode(rs.getString("department_code"));
+        dto.setDepartmentName(rs.getString("department_name"));
+        dto.setDescription(rs.getString("description"));
+        dto.setStatus(SpecializationStatus.fromValue(rs.getInt("status")));
+        return dto;
+    }
+
+    public List<SpecializationDTO> getAllDTO() {
+        String sql = """
+                    SELECT s.id, s.code, s.name, s.description, s.status, d.code as department_code, d.name as department_name
+                    FROM specializations s
+                    LEFT JOIN departments d ON s.department_id = d.id
+                    WHERE s.deleted_at IS NULL
+                """;
+        return executeQuery(sql, this::mapToDTO);
+    }
+
+    public List<SpecializationDTO> searchDTO(String keyword, SpecializationStatus status) {
+        StringBuilder sql = new StringBuilder("""
+                    SELECT s.id, s.code, s.name, s.description, s.status, d.code as department_code, d.name as department_name
+                    FROM specializations s
+                    LEFT JOIN departments d ON s.department_id = d.id
+                    WHERE s.deleted_at IS NULL
+                """);
+        List<Object> params = new ArrayList<>();
+
+        if (keyword != null && !keyword.isEmpty()) {
+            sql.append(" AND (s.code LIKE ? OR s.name LIKE ? OR d.name LIKE ?)");
+            String like = "%" + keyword + "%";
+            params.add(like);
+            params.add(like);
+            params.add(like);
+        }
+
+        if (status != null) {
+            sql.append(" AND s.status = ?");
+            params.add(status.getValue());
+        }
+
+        sql.append(" ORDER BY s.id");
+
+        return executeQuery(sql.toString(), this::mapToDTO, params.toArray());
+    }
 
     @Override
     protected Specialization mapResultSet(ResultSet rs) throws SQLException {

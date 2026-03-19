@@ -42,9 +42,13 @@ public class AdminDashboard extends JFrame {
     private static final Color LOGOUT_BG = new Color(220, 53, 69);
     private static final Color LOGOUT_HOVER = new Color(200, 35, 51);
     private static final Color TEXT_MAIN = new Color(44, 44, 44);
+    private static final Color TITLE_BG = new Color(195, 230, 255, 255);
 
-    // ===== COMPONENT PACKAGE CONSTANT =====
-    private static final String COMPONENT_PACKAGE = "com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management.";
+    // ===== COMPONENT PACKAGE CONSTANTS =====
+    private static final String[] COMPONENT_PACKAGES = {
+            "com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management.",
+            "com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.operation."
+    };
 
     // Panels
     private JPanel mainPanel;
@@ -64,22 +68,22 @@ public class AdminDashboard extends JFrame {
     }
 
     private void initComponents() {
-        setTitle("Admin Dashboard");
+        setTitle("Bảng điều khiển");
         setSize(1100, 700);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
         mainPanel = new JPanel(new MigLayout(
                 "fill, insets 0",
-                "[220!][grow]",
+                "[220!]0[grow]",
                 "[grow]"));
         mainPanel.setBackground(CONTENT_BG);
 
         leftPanel = createLeftPanel();
         rightPanel = createRightPanel();
 
-        mainPanel.add(leftPanel, "grow, pushy");
-        mainPanel.add(rightPanel, "grow,push");
+        mainPanel.add(leftPanel, "grow");
+        mainPanel.add(rightPanel, "grow");
 
         add(mainPanel);
     }
@@ -92,6 +96,7 @@ public class AdminDashboard extends JFrame {
                 "[]3[]3[grow]push"));
         panel.setBackground(SIDEBAR_BG);
         panel.setMinimumSize(new Dimension(220, 0));
+        panel.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, Color.BLACK));
 
         JPanel logoPanel = createLogoPanel();
         JPanel rolePanel = createRolePanel();
@@ -139,15 +144,15 @@ public class AdminDashboard extends JFrame {
         JPanel panel = new JPanel(new MigLayout("fill, center", "[center]", "[center]"));
         panel.setOpaque(false);
 
-        String roleName = "Error_Role";
+        String roleName = "Không xác định";
         if (SessionContext.getUser() != null) {
             int roleId = SessionContext.getUser().getRoleId();
             roleName = switch (roleId) {
-                case 1 -> "ADMIN";
-                case 2 -> "DOCTOR";
-                case 3 -> "RECEPTIONIST";
-                case 4 -> "PHARMACIST";
-                default -> "Error_Role";
+                case 1 -> "Quản trị viên";
+                case 2 -> "Bác sĩ";
+                case 3 -> "Lễ tân";
+                case 4 -> "Dược sĩ";
+                default -> "Không xác định";
             };
         }
 
@@ -216,10 +221,29 @@ public class AdminDashboard extends JFrame {
     }
 
     // ===== RIGHT PANEL =====
+    private JLabel lblTitle;
+
     private JPanel createRightPanel() {
-        JPanel panel = new JPanel(new MigLayout("fill, insets 0", "[grow]", "[grow]"));
+
+        JPanel panel = new JPanel(new MigLayout(
+                "fill, insets 0",
+                "[grow]",
+                "[]0[grow]"));
+
         panel.setBackground(CONTENT_BG);
 
+        // ===== TITLE =====
+        lblTitle = new JLabel("Bảng điều khiển");
+        lblTitle.setVisible(false);
+        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 25));
+        lblTitle.setBorder(BorderFactory.createEmptyBorder(15, 20, 10, 10));
+        lblTitle.setForeground(TEXT_MAIN);
+        lblTitle.setBackground(TITLE_BG);
+        lblTitle.setOpaque(true);
+
+        panel.add(lblTitle, "growx, wrap");
+
+        // ===== CONTENT =====
         cardLayout = new CardLayout();
         contentPanel = new JPanel(cardLayout);
         contentPanel.setOpaque(false);
@@ -228,6 +252,7 @@ public class AdminDashboard extends JFrame {
         contentPanel.add(welcomePanel, "WELCOME");
 
         panel.add(contentPanel, "grow,push");
+
         cardLayout.show(contentPanel, "WELCOME");
 
         return panel;
@@ -238,13 +263,14 @@ public class AdminDashboard extends JFrame {
         panel.setBackground(CONTENT_BG);
 
         JLabel lblWelcome = new JLabel(
-                "<html><div style='text-align: center;'>Welcome to<br>MedicalRecord Application</div></html>");
+                "<html><div style='text-align: center;'>Chào mừng đến với<br>Ứng dụng quản lý hồ sơ bệnh nhân</div></html>");
         lblWelcome.setFont(new Font("Segoe UI", Font.BOLD, 32));
         lblWelcome.setForeground(LOGO_BG);
         lblWelcome.setHorizontalAlignment(SwingConstants.CENTER);
 
         String userName = SessionContext.getUser() != null ? SessionContext.getUser().getFullName() : "";
-        JLabel lblGreeting = new JLabel(userName.isEmpty() ? "Have a good day!" : "Have a good day, " + userName + "!");
+        JLabel lblGreeting = new JLabel(userName.isEmpty() ? "Chúc bạn một ngày làm việc hiệu quả!"
+                : "Chúc bạn một ngày làm việc hiệu quả, " + userName + "!");
         lblGreeting.setFont(new Font("Segoe UI", Font.PLAIN, 20));
         lblGreeting.setForeground(TEXT_MAIN);
         lblGreeting.setHorizontalAlignment(SwingConstants.CENTER);
@@ -271,7 +297,7 @@ public class AdminDashboard extends JFrame {
         }
 
         if (menuPanel.getComponentCount() == 0) {
-            JLabel lblNoPermission = new JLabel("Bạn không có quyền truy cập panel nào");
+            JLabel lblNoPermission = new JLabel("Bạn không có quyền truy cập chức năng nào");
             lblNoPermission.setFont(new Font("Segoe UI", Font.PLAIN, 14));
             lblNoPermission.setForeground(Color.RED);
             menuPanel.add(lblNoPermission, "center");
@@ -321,6 +347,9 @@ public class AdminDashboard extends JFrame {
     }
 
     private void showComponentPanel(String componentClass, String title) {
+        lblTitle.setVisible(true);
+        lblTitle.setText("Trang " + title);
+
         JPanel panel = componentPanels.get(componentClass);
 
         if (panel == null) {
@@ -333,22 +362,40 @@ public class AdminDashboard extends JFrame {
     }
 
     private JPanel createComponentPanel(String componentClass, String title) {
-        try {
-            String fullClassName = COMPONENT_PACKAGE + componentClass;
-            Class<?> clazz = Class.forName(fullClassName);
-            return (JPanel) clazz.getDeclaredConstructor().newInstance();
-        } catch (Exception e) {
-            e.printStackTrace();
-            JPanel panel = new JPanel(new MigLayout("fill, insets 20", "[grow]", "[]10[]"));
-            panel.setBackground(CONTENT_BG);
-            JLabel lblError = new JLabel("Panel '" + componentClass + "' not found: " + e.getMessage());
-            lblError.setForeground(Color.RED);
-            panel.add(lblError);
-            return panel;
+        Exception lastException = null;
+
+        for (String componentPackage : COMPONENT_PACKAGES) {
+            try {
+                String fullClassName = componentPackage + componentClass;
+                Class<?> clazz = Class.forName(fullClassName);
+                Object instance = clazz.getDeclaredConstructor().newInstance();
+
+                if (instance instanceof JPanel panel) {
+                    return panel;
+                }
+
+                throw new IllegalStateException("Component phải kế thừa JPanel");
+            } catch (Exception e) {
+                lastException = e;
+            }
         }
+
+        if (lastException != null) {
+            System.err.println("=== REFLECTION ERROR for " + componentClass + " ===");
+            lastException.printStackTrace();
+            System.err.println("==========================================");
+        }
+
+        JPanel panel = new JPanel(new MigLayout("fill, insets 20", "[grow]", "[]10[]"));
+        panel.setBackground(CONTENT_BG);
+        JLabel lblError = new JLabel("Không tìm thấy màn hình '" + componentClass + "' - check console");
+        lblError.setForeground(Color.RED);
+        panel.add(lblError);
+        return panel;
     }
 
     private void showWelcomePanel() {
+        lblTitle.setVisible(false);
         cardLayout.show(contentPanel, "WELCOME");
     }
 

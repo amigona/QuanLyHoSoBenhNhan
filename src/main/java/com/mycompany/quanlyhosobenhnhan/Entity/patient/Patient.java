@@ -3,12 +3,13 @@ package com.mycompany.quanlyhosobenhnhan.Entity.patient;
 import java.time.LocalDate;
 
 import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
+import com.mycompany.quanlyhosobenhnhan.enums.Gender;
 import com.mycompany.quanlyhosobenhnhan.enums.PatientStatus;
 
 public class Patient extends BaseEntity {
     private String fullName;
     private LocalDate dateOfBirth;
-    private int gender;
+    private Gender gender;
     private String email;
     private String phone;
     private String address;
@@ -17,7 +18,7 @@ public class Patient extends BaseEntity {
     public Patient() {
     }
 
-    public Patient(String fullName, LocalDate dateOfBirth, int gender, String email, String phone, String address,
+    public Patient(String fullName, LocalDate dateOfBirth, Gender gender, String email, String phone, String address,
             PatientStatus status) {
         this.fullName = fullName;
         this.dateOfBirth = dateOfBirth;
@@ -52,11 +53,11 @@ public class Patient extends BaseEntity {
         this.dateOfBirth = dateOfBirth;
     }
 
-    public int getGender() {
+    public Gender getGender() {
         return gender;
     }
 
-    public void setGender(int gender) {
+    public void setGender(Gender gender) {
         this.gender = gender;
     }
 

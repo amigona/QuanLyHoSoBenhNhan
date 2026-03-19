@@ -2,9 +2,11 @@ package com.mycompany.quanlyhosobenhnhan.DAO.auth;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
+import com.mycompany.quanlyhosobenhnhan.DTO.UserDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.auth.User;
 import com.mycompany.quanlyhosobenhnhan.enums.UserStatus;
 
@@ -28,6 +30,38 @@ public class UserDAO extends BaseDAO<User> {
             user.setDeletedAt(rs.getTimestamp("deleted_at").toLocalDateTime());
         }
         return user;
+    }
+
+    private UserDTO mapToDTO(ResultSet rs) throws SQLException {
+        UserDTO dto = new UserDTO();
+
+        dto.setId(rs.getInt("id"));
+        dto.setUsername(rs.getString("username"));
+        dto.setFullName(rs.getString("full_name"));
+        dto.setEmail(rs.getString("email"));
+        dto.setRoleCode(rs.getString("role_code"));
+        dto.setStatus(UserStatus.fromValue(rs.getInt("status")));
+
+        return dto;
+    }
+
+    public List<User> findAll() {
+        String sql = "SELECT * FROM users";
+        sql = addNotDeletedCondition(sql) + " ORDER BY id ASC";
+
+        return executeQuery(sql);
+    }
+
+    public List<UserDTO> findAllDTO() {
+        String baseSql = """
+                SELECT u.id, u.username, u.full_name, u.email,
+                    COALESCE(r.code, 'UNKNOWN') AS role_code,
+                    u.status
+                FROM users u
+                JOIN roles r ON u.role_id = r.id
+                """;
+        String sql = addNotDeletedCondition(baseSql, "u") + " ORDER BY u.id ASC";
+        return executeQuery(sql, this::mapToDTO);
     }
 
     public boolean insert(User user) {
@@ -86,11 +120,6 @@ public class UserDAO extends BaseDAO<User> {
                 email);
     }
 
-    public List<User> findAll() {
-        return executeQuery(
-                "SELECT * FROM users WHERE deleted_at IS NULL ORDER BY id");
-    }
-
     public List<User> findByRoleId(int roleId) {
         return executeQuery(
                 "SELECT * FROM users WHERE role_id=? AND deleted_at IS NULL ORDER BY id",
@@ -113,6 +142,50 @@ public class UserDAO extends BaseDAO<User> {
                     WHERE id=? AND deleted_at IS NULL
                 """;
         return executeUpdate(sql, status.getValue(), userId);
+    }
+
+    public List<UserDTO> searchDTO(String keyword, String roleCode, UserStatus status) {
+
+        StringBuilder sql = new StringBuilder("""
+                    SELECT u.id, u.username, u.full_name, u.email, r.code AS role_code, u.status
+                    FROM users u
+                    JOIN roles r ON u.role_id = r.id
+                    WHERE u.deleted_at IS NULL
+                """);
+
+        List<Object> params = new ArrayList<>();
+
+        if (keyword != null && !keyword.isEmpty()) {
+            sql.append(" AND (u.username LIKE ? OR u.full_name LIKE ? OR u.email LIKE ?)");
+            String like = "%" + keyword + "%";
+            params.add(like);
+            params.add(like);
+            params.add(like);
+        }
+
+        if (roleCode != null) {
+            sql.append(" AND r.code = ?");
+            params.add(roleCode);
+        }
+
+        if (status != null) {
+            sql.append(" AND u.status = ?");
+            params.add(status.getValue());
+        }
+
+        return executeQuery(sql.toString(), this::mapToDTO, params.toArray());
+    }
+
+    public boolean existsByEmail(String email, Integer excludeId) {
+        String sql = "SELECT COUNT(*) FROM users WHERE email = ? AND deleted_at IS NULL";
+        List<Object> params = new ArrayList<>();
+        params.add(email.trim());
+        if (excludeId != null) {
+            sql += " AND id != ?";
+            params.add(excludeId);
+        }
+        Long count = executeScalar(sql, params.toArray());
+        return count != null && count > 0;
     }
 
     public User authenticate(String username, String password) {

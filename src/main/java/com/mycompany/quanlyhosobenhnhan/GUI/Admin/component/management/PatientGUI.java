@@ -1,116 +1,179 @@
 package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+
 import com.mycompany.quanlyhosobenhnhan.BUS.patient.PatientBUS;
+import com.mycompany.quanlyhosobenhnhan.DTO.PatientDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.patient.Patient;
+import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
+import com.mycompany.quanlyhosobenhnhan.enums.Gender;
 import com.mycompany.quanlyhosobenhnhan.enums.PatientStatus;
+import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
 import net.miginfocom.swing.MigLayout;
-
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
-import java.util.List;
 
 public class PatientGUI extends JPanel {
 
     private JTextField txtId, txtFullName, txtDob, txtEmail, txtPhone, txtAddress;
-    private JComboBox<Integer> cbGender;
-    private JComboBox<PatientStatus> cbStatus;
+    private JComboBox<Object> cbGender;
+    private JComboBox<Object> cbStatus;
+    private JTextField txtSearch;
+
+    JButton btnAdd = new JButton("Thêm");
+    JButton btnUpdate = new JButton("Sửa");
+    JButton btnDelete = new JButton("Xóa");
+    JButton btnRefresh = new JButton("Làm mới");
 
     private JTable table;
     private DefaultTableModel tableModel;
+    private FormMode mode = FormMode.ADD;
 
     private final PatientBUS patientBUS = new PatientBUS();
 
     public PatientGUI() {
         initUI();
+        loadCombos();
         loadTable();
+        setMode(FormMode.ADD);
     }
 
     private void initUI() {
-        setLayout(new MigLayout("fill"));
+        setLayout(new MigLayout("fill, insets 10", "[grow][right]", "[][][grow]"));
+        add(createFormPanel(), "cell 0 0, growx");
+        add(createSearchPanel(), "cell 0 1, growx");
+        add(createActionPanel(), "cell 1 0 1 2, aligny center");
+        add(createTablePanel(), "cell 0 2 2 1, grow");
 
-        // ===== FORM =====
-        JPanel formPanel = new JPanel(new MigLayout("wrap 2", "[right][grow,fill]"));
+        table.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && table.getSelectedRow() >= 0) {
+                loadSelectedRow();
+                setMode(FormMode.EDIT);
+            }
+        });
+    }
 
-        formPanel.add(new JLabel("ID:"));
+    private JPanel createFormPanel() {
+        JPanel panel = new JPanel(new MigLayout("wrap 2, fillx, insets 10, align center", "[right][grow, fill]"));
+        panel.setBorder(BorderFactory.createTitledBorder("Thông tin chi tiết"));
+
         txtId = new JTextField();
-        formPanel.add(txtId);
-
-        formPanel.add(new JLabel("Họ tên:"));
+        txtId.setEditable(false);
         txtFullName = new JTextField();
-        formPanel.add(txtFullName);
-
-        formPanel.add(new JLabel("Ngày sinh (dd-MM-yyyy):"));
         txtDob = new JTextField();
-        formPanel.add(txtDob);
-
-        formPanel.add(new JLabel("Giới tính:"));
-        cbGender = new JComboBox<>(new Integer[] { 0, 1 });
-        formPanel.add(cbGender);
-
-        formPanel.add(new JLabel("Email:"));
         txtEmail = new JTextField();
-        formPanel.add(txtEmail);
-
-        formPanel.add(new JLabel("Điện thoại:"));
         txtPhone = new JTextField();
-        formPanel.add(txtPhone);
-
-        formPanel.add(new JLabel("Địa chỉ:"));
         txtAddress = new JTextField();
-        formPanel.add(txtAddress);
+        cbGender = new JComboBox<>();
+        cbStatus = new JComboBox<>();
 
-        formPanel.add(new JLabel("Trạng thái:"));
-        cbStatus = new JComboBox<>(PatientStatus.values());
-        formPanel.add(cbStatus);
+        panel.add(new JLabel("ID:"));
+        panel.add(txtId, "growx");
 
-        add(formPanel, "cell 0 0, grow");
+        panel.add(new JLabel("Họ tên:"));
+        panel.add(txtFullName, "growx");
 
-        // ===== BUTTONS =====
-        JPanel buttonPanel = new JPanel(new MigLayout("insets 0, gap 10", "[]10[]10[]10[]"));
+        panel.add(new JLabel("Ngày sinh (dd/MM/yyyy):"));
+        panel.add(txtDob, "growx");
 
-        JButton btnAdd = new JButton("Thêm");
-        JButton btnUpdate = new JButton("Sửa");
-        JButton btnDelete = new JButton("Xóa");
-        JButton btnFindId = new JButton("Tìm ID");
-        JButton btnClear = new JButton("Làm mới");
+        panel.add(new JLabel("Giới tính:"));
+        panel.add(cbGender, "growx");
 
-        buttonPanel.add(btnAdd);
-        buttonPanel.add(btnUpdate);
-        buttonPanel.add(btnDelete);
-        buttonPanel.add(btnFindId);
-        buttonPanel.add(btnClear);
+        panel.add(new JLabel("Email:"));
+        panel.add(txtEmail, "growx");
 
-        add(buttonPanel, "cell 0 1, center");
+        panel.add(new JLabel("Điện thoại:"));
+        panel.add(txtPhone, "growx");
 
-        // ===== TABLE =====
+        panel.add(new JLabel("Địa chỉ:"));
+        panel.add(txtAddress, "growx");
+
+        panel.add(new JLabel("Trạng thái:"));
+        panel.add(cbStatus, "growx");
+
+        return panel;
+    }
+
+    private JPanel createActionPanel() {
+        JPanel panel = new JPanel(new MigLayout("wrap 1, fillx, insets 10", "[grow]"));
+        panel.setBorder(BorderFactory.createTitledBorder("Tương tác"));
+
+        panel.add(btnAdd, "growx");
+        panel.add(btnUpdate, "growx");
+        panel.add(btnDelete, "growx");
+        panel.add(btnRefresh, "growx");
+
+        btnAdd.addActionListener(e -> insert());
+        btnUpdate.addActionListener(e -> update());
+        btnDelete.addActionListener(e -> delete());
+        btnRefresh.addActionListener(e -> reset());
+
+        return panel;
+    }
+
+    private JPanel createSearchPanel() {
+        JPanel panel = new JPanel(new MigLayout("insets 5", "[][grow][]"));
+        panel.setBorder(BorderFactory.createTitledBorder("Tìm kiếm"));
+
+        txtSearch = new JTextField();
+        JButton btnSearch = new JButton("Tìm kiếm");
+
+        panel.add(new JLabel("Từ khóa:"));
+        panel.add(txtSearch, "growx");
+        panel.add(btnSearch);
+
+        btnSearch.addActionListener(e -> search());
+
+        txtSearch.addActionListener(e -> search());
+
+        return panel;
+
+    }
+
+    private JScrollPane createTablePanel() {
         tableModel = new DefaultTableModel(
                 new String[] { "ID", "Họ tên", "Ngày sinh", "Giới tính", "Email", "Điện thoại", "Địa chỉ",
                         "Trạng thái" },
                 0);
-
         table = new JTable(tableModel);
-
         JScrollPane scroll = new JScrollPane(table);
+        scroll.setBorder(BorderFactory.createTitledBorder("Danh sách bệnh nhân"));
+        return scroll;
+    }
 
-        add(scroll, "cell 0 2, grow");
+    private void loadCombos() {
+        cbGender.removeAllItems();
+        cbGender.addItem("ALL");
+        for (Gender gender : Gender.values()) {
+            cbGender.addItem(gender);
+        }
 
-        // ===== ACTIONS =====
-        btnAdd.addActionListener(e -> addPatient());
-        btnUpdate.addActionListener(e -> updatePatient());
-        btnDelete.addActionListener(e -> deletePatient());
-        btnFindId.addActionListener(e -> findPatient());
-        btnClear.addActionListener(e -> clearForm());
-
-        table.getSelectionModel().addListSelectionListener(e -> loadSelectedRow());
+        cbStatus.removeAllItems();
+        cbStatus.addItem("ALL");
+        for (PatientStatus s : PatientStatus.values()) {
+            cbStatus.addItem(s);
+        }
     }
 
     private void loadTable() {
+        loadTable(patientBUS.getAllDTO());
+    }
+
+    private void loadTable(List<PatientDTO> list) {
         tableModel.setRowCount(0);
-
-        List<Patient> list = patientBUS.getAllPatients();
-
-        for (Patient p : list) {
+        for (PatientDTO p : list) {
             tableModel.addRow(new Object[] {
                     p.getId(),
                     p.getFullName(),
@@ -122,104 +185,138 @@ public class PatientGUI extends JPanel {
                     p.getStatus()
             });
         }
+
+        table.clearSelection();
+        setMode(FormMode.ADD);
     }
 
     private Patient getFormData() {
         try {
             Patient p = new Patient();
-
-            if (!txtId.getText().trim().isEmpty()) {
+            if (!txtId.getText().isEmpty()) {
                 p.setId(Integer.parseInt(txtId.getText()));
             }
+            p.setFullName(txtFullName.getText());
 
-            p.setFullName(txtFullName.getText().trim());
-            p.setEmail(txtEmail.getText().trim());
-            p.setPhone(txtPhone.getText().trim());
-            p.setAddress(txtAddress.getText().trim());
-            p.setGender((Integer) cbGender.getSelectedItem());
+            String dobStr = txtDob.getText().trim();
+            if (!dobStr.isEmpty()) {
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                p.setDateOfBirth(LocalDate.parse(dobStr, formatter));
+            }
+
+            p.setGender((Gender) cbGender.getSelectedItem());
+
+            p.setEmail(txtEmail.getText());
+            p.setPhone(txtPhone.getText());
+            p.setAddress(txtAddress.getText());
             p.setStatus((PatientStatus) cbStatus.getSelectedItem());
 
             return p;
-
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Dữ liệu không hợp lệ");
             return null;
         }
     }
 
-    private void addPatient() {
+    private void insert() {
+        Patient p = getFormData();
+        if (p == null)
+            return;
         try {
-            Patient p = getFormData();
-
-            if (p != null && patientBUS.addPatient(p)) {
+            if (patientBUS.insert(p)) {
                 JOptionPane.showMessageDialog(this, "Thêm thành công");
                 loadTable();
-                clearForm();
+                reset();
             }
-        } catch (Exception ex) {
+        } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
-    private void updatePatient() {
+    private void update() {
+        Patient p = getFormData();
+        if (mode != FormMode.EDIT)
+            return;
+        if (p == null)
+            return;
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Xác nhận cập nhật bệnh nhân '" + p.getFullName() + "' (ID: " + p.getId() + ")?",
+                "Xác nhận cập nhật",
+                JOptionPane.YES_NO_OPTION);
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
         try {
-            Patient p = getFormData();
-
-            if (p != null && patientBUS.updatePatient(p)) {
+            if (patientBUS.update(p)) {
                 JOptionPane.showMessageDialog(this, "Cập nhật thành công");
                 loadTable();
+                reset();
             }
-        } catch (Exception ex) {
+        } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
-    private void deletePatient() {
-        try {
-            if (txtId.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Vui lòng chọn bệnh nhân");
-                return;
-            }
-
-            int id = Integer.parseInt(txtId.getText());
-
-            if (patientBUS.deletePatient(id)) {
-                JOptionPane.showMessageDialog(this, "Xóa thành công");
-                loadTable();
-                clearForm();
-            }
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+    private void delete() {
+        if (mode != FormMode.EDIT || txtId.getText().isEmpty())
+            return;
+        int id = Integer.parseInt(txtId.getText());
+        String fullName = txtFullName.getText();
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Xác nhận xóa bệnh nhân '" + fullName + "' (ID: " + id + ")?",
+                "Xác nhận xóa",
+                JOptionPane.YES_NO_OPTION);
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+        if (patientBUS.delete(id)) {
+            JOptionPane.showMessageDialog(this, "Xóa thành công");
+            loadTable();
+            reset();
         }
     }
 
-    private void findPatient() {
-        try {
-            if (txtId.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Vui lòng nhập ID");
-                return;
-            }
+    private void search() {
+        String keyword = txtSearch.getText().trim();
+        Object selectedGender = cbGender.getSelectedItem();
+        Object selectedStatus = cbStatus.getSelectedItem();
+        Gender gender = null;
+        PatientStatus status = null;
 
-            int id = Integer.parseInt(txtId.getText());
-
-            Patient p = patientBUS.getPatientById(id);
-
-            if (p != null) {
-                txtFullName.setText(p.getFullName());
-                txtEmail.setText(p.getEmail());
-                txtPhone.setText(p.getPhone());
-                txtAddress.setText(p.getAddress());
-                cbGender.setSelectedItem(p.getGender());
-                cbStatus.setSelectedItem(p.getStatus());
-            } else {
-                JOptionPane.showMessageDialog(this, "Không tìm thấy");
-            }
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+        if (selectedGender instanceof Gender patientGender) {
+            gender = patientGender;
         }
+
+        if (selectedStatus instanceof PatientStatus patientStatus) {
+            status = patientStatus;
+        }
+
+        List<PatientDTO> list = patientBUS.searchDTO(keyword, gender, status);
+        loadTable(list);
     }
 
-    private void clearForm() {
+    private void loadSelectedRow() {
+        int row = table.getSelectedRow();
+        if (row < 0)
+            return;
+        txtId.setText(table.getValueAt(row, 0).toString());
+        txtFullName.setText(table.getValueAt(row, 1).toString());
+
+        String dobDisplay = table.getValueAt(row, 2).toString();
+        if (!dobDisplay.isEmpty()) {
+            txtDob.setText(dobDisplay);
+        } else {
+            txtDob.setText("");
+        }
+
+        cbGender.setSelectedItem(table.getValueAt(row, 3));
+        txtEmail.setText(table.getValueAt(row, 4).toString());
+        txtPhone.setText(table.getValueAt(row, 5).toString());
+        txtAddress.setText(table.getValueAt(row, 6).toString());
+        cbStatus.setSelectedItem(table.getValueAt(row, 7));
+    }
+
+    private void reset() {
         txtId.setText("");
         txtFullName.setText("");
         txtDob.setText("");
@@ -228,20 +325,28 @@ public class PatientGUI extends JPanel {
         txtAddress.setText("");
         cbGender.setSelectedIndex(0);
         cbStatus.setSelectedIndex(0);
+        txtSearch.setText("");
+        table.clearSelection();
+        loadTable();
     }
 
-    private void loadSelectedRow() {
-        int row = table.getSelectedRow();
-
-        if (row >= 0) {
-            txtId.setText(tableModel.getValueAt(row, 0).toString());
-            txtFullName.setText(tableModel.getValueAt(row, 1).toString());
-            txtDob.setText(tableModel.getValueAt(row, 2).toString());
-            cbGender.setSelectedItem(tableModel.getValueAt(row, 3));
-            txtEmail.setText(tableModel.getValueAt(row, 4).toString());
-            txtPhone.setText(tableModel.getValueAt(row, 5).toString());
-            txtAddress.setText(tableModel.getValueAt(row, 6).toString());
-            cbStatus.setSelectedItem(tableModel.getValueAt(row, 7));
+    private void setMode(FormMode newMode) {
+        this.mode = newMode;
+        switch (mode) {
+            case ADD -> {
+                txtId.setEditable(false);
+                txtFullName.setEditable(true);
+                btnAdd.setEnabled(true);
+                btnUpdate.setEnabled(false);
+                btnDelete.setEnabled(false);
+            }
+            case EDIT -> {
+                txtId.setEditable(false);
+                txtFullName.setEditable(true);
+                btnAdd.setEnabled(false);
+                btnUpdate.setEnabled(true);
+                btnDelete.setEnabled(true);
+            }
         }
     }
 }

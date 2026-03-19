@@ -1,102 +1,169 @@
 package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management;
 
+import java.util.List;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+
 import com.mycompany.quanlyhosobenhnhan.BUS.organization.DepartmentBUS;
+import com.mycompany.quanlyhosobenhnhan.DTO.DepartmentDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Department;
 import com.mycompany.quanlyhosobenhnhan.enums.DepartmentStatus;
+import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
+import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
 import net.miginfocom.swing.MigLayout;
 
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
-import java.util.List;
-
 public class DepartmentGUI extends JPanel {
 
-    private JTextField txtId, txtCode, txtName, txtDescription;
-    private JComboBox<DepartmentStatus> cbStatus;
+    private JTextField txtId, txtCode, txtName;
+    private JTextArea txtDescription;
+
+    private JComboBox<Object> cbStatus;
+    private JTextField txtSearch;
+
+    JButton btnAdd = new JButton("Thêm");
+    JButton btnUpdate = new JButton("Sửa");
+    JButton btnDelete = new JButton("Xóa");
+    JButton btnRefresh = new JButton("Làm mới");
 
     private JTable table;
     private DefaultTableModel tableModel;
+    private FormMode mode = FormMode.ADD;
 
     private final DepartmentBUS departmentBUS = new DepartmentBUS();
 
     public DepartmentGUI() {
         initUI();
         loadTable();
+        setMode(FormMode.ADD);
     }
 
     private void initUI() {
-        setLayout(new MigLayout("fill"));
+        setLayout(new MigLayout(
+                "fill, insets 10",
+                "[grow][right]",
+                "[][][grow]"));
+        add(createFormPanel(), "cell 0 0, growx");
+        add(createSearchPanel(), "cell 0 1, growx");
+        add(createActionPanel(), "cell 1 0 1 2, aligny center");
+        add(createTablePanel(), "cell 0 2 2 1, grow");
 
-        // ===== FORM =====
-        JPanel formPanel = new JPanel(new MigLayout("wrap 2", "[right][grow,fill]"));
+        table.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && table.getSelectedRow() >= 0) {
+                loadSelectedRow();
+                setMode(FormMode.EDIT);
+            }
+        });
+    }
 
-        formPanel.add(new JLabel("ID:"));
+    private JPanel createFormPanel() {
+        JPanel panel = new JPanel(new MigLayout("wrap 2, fillx, insets 10, align center", "[right][grow, fill]"));
+        panel.setBorder(BorderFactory.createTitledBorder("Thông tin chi tiết"));
+
         txtId = new JTextField();
-        formPanel.add(txtId);
+        txtId.setEditable(false);
 
-        formPanel.add(new JLabel("Code:"));
         txtCode = new JTextField();
-        formPanel.add(txtCode);
-
-        formPanel.add(new JLabel("Name:"));
         txtName = new JTextField();
-        formPanel.add(txtName);
+        txtDescription = new JTextArea(3, 20);
+        cbStatus = new JComboBox<>();
+        cbStatus.addItem("ALL");
+        for (DepartmentStatus s : DepartmentStatus.values()) {
+            cbStatus.addItem(s);
+        }
 
-        formPanel.add(new JLabel("Description:"));
-        txtDescription = new JTextField();
-        formPanel.add(txtDescription);
+        // ID
+        panel.add(new JLabel("ID:"));
+        panel.add(txtId, "growx");
 
-        formPanel.add(new JLabel("Status:"));
-        cbStatus = new JComboBox<>(DepartmentStatus.values());
-        formPanel.add(cbStatus);
+        // Code
+        panel.add(new JLabel("Mã:"));
+        panel.add(txtCode, "growx");
 
-        add(formPanel, "cell 0 0, grow");
+        // Name
+        panel.add(new JLabel("Tên:"));
+        panel.add(txtName, "growx");
 
-        // ===== BUTTON =====
-        JPanel buttonPanel = new JPanel(new MigLayout("insets 0, gap 10", "[]10[]10[]10[]"));
+        // Description
+        panel.add(new JLabel("Mô tả:"));
+        panel.add(new JScrollPane(txtDescription), "growx");
 
-        JButton btnAdd = new JButton("Thêm");
-        JButton btnUpdate = new JButton("Sửa");
-        JButton btnDelete = new JButton("Xóa");
-        JButton btnFindId = new JButton("Tìm ID");
-        JButton btnClear = new JButton("Làm mới");
+        // Status
+        panel.add(new JLabel("Trạng thái:"));
+        panel.add(cbStatus, "growx");
 
-        buttonPanel.add(btnAdd);
-        buttonPanel.add(btnUpdate);
-        buttonPanel.add(btnDelete);
-        buttonPanel.add(btnFindId);
-        buttonPanel.add(btnClear);
+        return panel;
+    }
 
-        add(buttonPanel, "cell 0 1, center");
+    private JPanel createActionPanel() {
+        JPanel panel = new JPanel(new MigLayout("wrap 1, fillx, insets 10", "[grow]"));
+        createTitle(panel, "Tương tác");
 
-        // ===== TABLE =====
+        panel.add(btnAdd, "growx");
+        panel.add(btnUpdate, "growx");
+        panel.add(btnDelete, "growx");
+        panel.add(btnRefresh, "growx");
+
+        btnAdd.addActionListener(e -> insert());
+        btnUpdate.addActionListener(e -> update());
+        btnDelete.addActionListener(e -> delete());
+        btnRefresh.addActionListener(e -> reset());
+
+        return panel;
+    }
+
+    private JPanel createSearchPanel() {
+        JPanel panel = new JPanel(new MigLayout("insets 5", "[][grow][]"));
+        createTitle(panel, "Tìm kiếm");
+
+        txtSearch = new JTextField();
+        JButton btnSearch = new JButton("Tìm kiếm");
+
+        panel.add(new JLabel("Từ khóa:"));
+        panel.add(txtSearch, "growx");
+        panel.add(btnSearch);
+
+        btnSearch.addActionListener(e -> search());
+        txtSearch.addActionListener(e -> search());
+
+        return panel;
+
+    }
+
+    private JScrollPane createTablePanel() {
         tableModel = new DefaultTableModel(
-                new String[] { "ID", "Code", "Name", "Description", "Status" },
-                0);
+                new String[] { "ID", "Mã", "Tên", "Mô tả", "Trạng thái" }, 0);
 
         table = new JTable(tableModel);
 
         JScrollPane scroll = new JScrollPane(table);
+        scroll.setBorder(BorderFactory.createTitledBorder("Danh sách Khoa"));
 
-        add(scroll, "cell 0 2, grow");
+        return scroll;
+    }
 
-        // ===== ACTION =====
-        btnAdd.addActionListener(e -> addDepartment());
-        btnUpdate.addActionListener(e -> updateDepartment());
-        btnDelete.addActionListener(e -> deleteDepartment());
-        btnFindId.addActionListener(e -> findDepartment());
-        btnClear.addActionListener(e -> clearForm());
-
-        table.getSelectionModel().addListSelectionListener(e -> loadSelectedRow());
+    private void createTitle(JPanel panel, String title) {
+        panel.setBorder(BorderFactory.createTitledBorder(title));
     }
 
     private void loadTable() {
+        loadTable(departmentBUS.getAllDTO());
+    }
+
+    private void loadTable(List<DepartmentDTO> list) {
         tableModel.setRowCount(0);
 
-        List<Department> list = departmentBUS.getAll();
-
-        for (Department d : list) {
+        for (DepartmentDTO d : list) {
             tableModel.addRow(new Object[] {
                     d.getId(),
                     d.getCode(),
@@ -105,19 +172,22 @@ public class DepartmentGUI extends JPanel {
                     d.getStatus()
             });
         }
+
+        table.clearSelection();
+        setMode(FormMode.ADD);
     }
 
     private Department getFormData() {
         try {
             Department d = new Department();
 
-            if (!txtId.getText().trim().isEmpty()) {
+            if (!txtId.getText().isEmpty()) {
                 d.setId(Integer.parseInt(txtId.getText()));
             }
 
-            d.setCode(txtCode.getText().trim());
-            d.setName(txtName.getText().trim());
-            d.setDescription(txtDescription.getText().trim());
+            d.setCode(txtCode.getText());
+            d.setName(txtName.getText());
+            d.setDescription(txtDescription.getText());
             d.setStatus((DepartmentStatus) cbStatus.getSelectedItem());
 
             return d;
@@ -128,93 +198,134 @@ public class DepartmentGUI extends JPanel {
         }
     }
 
-    private void addDepartment() {
-        try {
-            Department d = getFormData();
+    private void insert() {
+        Department d = getFormData();
+        if (d == null)
+            return;
 
-            if (d != null && departmentBUS.add(d)) {
+        try {
+            if (departmentBUS.insert(d)) {
                 JOptionPane.showMessageDialog(this, "Thêm thành công");
                 loadTable();
-                clearForm();
+                reset();
             }
-        } catch (Exception ex) {
+        } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
-    private void updateDepartment() {
-        try {
-            Department d = getFormData();
+    private void update() {
+        Department d = getFormData();
+        if (mode != FormMode.EDIT)
+            return;
+        if (d == null)
+            return;
 
-            if (d != null && departmentBUS.update(d)) {
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Xác nhận cập nhật khoa '" + d.getCode() + "' (ID: " + d.getId() + ")?",
+                "Xác nhận cập nhật",
+                JOptionPane.YES_NO_OPTION);
+
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            if (departmentBUS.update(d)) {
                 JOptionPane.showMessageDialog(this, "Cập nhật thành công");
                 loadTable();
+                reset();
             }
-        } catch (Exception ex) {
+        } catch (ValidationException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }
 
-    private void deleteDepartment() {
-        try {
-            if (txtId.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Vui lòng chọn khoa");
-                return;
-            }
+    private void delete() {
+        if (mode != FormMode.EDIT)
+            return;
+        if (txtId.getText().isEmpty())
+            return;
 
-            int id = Integer.parseInt(txtId.getText());
+        int id = Integer.parseInt(txtId.getText());
+        String code = txtCode.getText();
 
-            if (departmentBUS.delete(id)) {
-                JOptionPane.showMessageDialog(this, "Xóa thành công");
-                loadTable();
-                clearForm();
-            }
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Xác nhận xóa khoa '" + code + "' (ID: " + id + ")?",
+                "Xác nhận xóa",
+                JOptionPane.YES_NO_OPTION);
+
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        if (departmentBUS.delete(id)) {
+            JOptionPane.showMessageDialog(this, "Xóa thành công");
+            loadTable();
+            reset();
         }
     }
 
-    private void findDepartment() {
-        try {
-            if (txtId.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Vui lòng nhập ID");
-                return;
-            }
+    private void search() {
+        String keyword = txtSearch.getText().trim();
+        Object selectedStatus = cbStatus.getSelectedItem();
+        DepartmentStatus status = null;
 
-            int id = Integer.parseInt(txtId.getText());
-
-            Department d = departmentBUS.getById(id);
-
-            if (d != null) {
-                txtCode.setText(d.getCode());
-                txtName.setText(d.getName());
-                txtDescription.setText(d.getDescription());
-                cbStatus.setSelectedItem(d.getStatus());
-            } else {
-                JOptionPane.showMessageDialog(this, "Không tìm thấy");
-            }
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage());
+        if (selectedStatus instanceof DepartmentStatus departmentStatus) {
+            status = departmentStatus;
         }
+
+        List<DepartmentDTO> list = departmentBUS.searchDTO(keyword, null, status);
+
+        loadTable(list);
     }
 
-    private void clearForm() {
+    private void loadSelectedRow() {
+        int row = table.getSelectedRow();
+        if (row < 0)
+            return;
+
+        txtId.setText(table.getValueAt(row, 0).toString());
+        txtCode.setText(table.getValueAt(row, 1).toString());
+        txtName.setText(table.getValueAt(row, 2).toString());
+        Object description = table.getValueAt(row, 3);
+        txtDescription.setText(description != null ? description.toString() : "");
+        cbStatus.setSelectedItem(table.getValueAt(row, 4));
+    }
+
+    private void reset() {
         txtId.setText("");
         txtCode.setText("");
         txtName.setText("");
         txtDescription.setText("");
         cbStatus.setSelectedIndex(0);
+        txtSearch.setText("");
+
+        table.clearSelection();
+        loadTable();
     }
 
-    private void loadSelectedRow() {
-        int row = table.getSelectedRow();
+    private void setMode(FormMode newMode) {
+        this.mode = newMode;
 
-        if (row >= 0) {
-            txtId.setText(tableModel.getValueAt(row, 0).toString());
-            txtCode.setText(tableModel.getValueAt(row, 1).toString());
-            txtName.setText(tableModel.getValueAt(row, 2).toString());
-            txtDescription.setText(tableModel.getValueAt(row, 3).toString());
-            cbStatus.setSelectedItem(tableModel.getValueAt(row, 4));
+        switch (mode) {
+            case ADD -> {
+                txtId.setEditable(false);
+                txtCode.setEditable(true);
+
+                btnAdd.setEnabled(true);
+                btnUpdate.setEnabled(false);
+                btnDelete.setEnabled(false);
+            }
+
+            case EDIT -> {
+                txtId.setEditable(false);
+                txtCode.setEditable(false);
+
+                btnAdd.setEnabled(false);
+                btnUpdate.setEnabled(true);
+                btnDelete.setEnabled(true);
+            }
         }
     }
 }

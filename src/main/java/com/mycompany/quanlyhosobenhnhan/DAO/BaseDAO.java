@@ -1,6 +1,10 @@
 package com.mycompany.quanlyhosobenhnhan.DAO;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -9,6 +13,9 @@ import java.util.logging.Logger;
 import com.mycompany.quanlyhosobenhnhan.util.DBConnection;
 
 public abstract class BaseDAO<T> {
+    public interface ResultSetMapper<T> {
+        T map(ResultSet rs) throws SQLException;
+    }
 
     protected abstract T mapResultSet(ResultSet rs) throws SQLException;
 
@@ -39,6 +46,29 @@ public abstract class BaseDAO<T> {
         return list;
     }
 
+    protected <R> List<R> executeQuery(
+            String sql,
+            ResultSetMapper<R> mapper,
+            Object... params) {
+
+        List<R> list = new ArrayList<>();
+
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            setParameters(ps, params);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                list.add(mapper.map(rs));
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return list;
+    }
     /*
      * =====================================================
      * QUERY - SINGLE
@@ -74,6 +104,23 @@ public abstract class BaseDAO<T> {
      * INSERT WITH GENERATED KEY
      * =====================================================
      */
+
+    protected <T> T executeScalar(String sql, Object... params) {
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            setParameters(stmt, params);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return (T) rs.getObject(1);
+                }
+            }
+        } catch (SQLException e) {
+            logError(e, sql, params);
+        }
+        return null;
+    }
 
     protected Long executeInsertAndReturnId(String sql, Object... params) {
         try (Connection conn = DBConnection.getConnection();
@@ -206,5 +253,26 @@ public abstract class BaseDAO<T> {
         }
 
         logger.log(Level.SEVERE, "Exception:", e);
+    }
+
+    // Helper
+    protected String addNotDeletedCondition(String sql, String alias) {
+        String condition = (alias != null && !alias.isEmpty())
+                ? alias + ".deleted_at IS NULL"
+                : "deleted_at IS NULL";
+
+        if (sql.toLowerCase().contains("where")) {
+            return sql + " AND " + condition;
+        } else {
+            return sql + " WHERE " + condition;
+        }
+    }
+
+    protected String addNotDeletedCondition(String sql) {
+        if (sql.toLowerCase().contains("where")) {
+            return sql + " AND deleted_at IS NULL";
+        } else {
+            return sql + " WHERE deleted_at IS NULL";
+        }
     }
 }

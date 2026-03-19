@@ -92,12 +92,12 @@ public class Login extends javax.swing.JFrame {
         formPanel.setBackground(Color.WHITE);
 
         // Title
-        lblTitle = new JLabel("Login");
+        lblTitle = new JLabel("Đăng nhập");
         lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 50));
         lblTitle.setForeground(new Color(0, 122, 204));
         formPanel.add(lblTitle, "span 2, center, wrap, gapbottom 25");
         // Username
-        lblUsername = new JLabel("Username:");
+        lblUsername = new JLabel("Tên đăng nhập:");
         lblUsername.setFont(new Font("Segoe UI", Font.BOLD, 16));
         formPanel.add(lblUsername, "aligny center");
 
@@ -110,7 +110,7 @@ public class Login extends javax.swing.JFrame {
         formPanel.add(txtUsername, "growx, aligny center, wrap");
 
         // Password
-        lblPassword = new JLabel("Password:");
+        lblPassword = new JLabel("Mật khẩu:");
         lblPassword.setFont(new Font("Segoe UI", Font.BOLD, 16));
         formPanel.add(lblPassword, "aligny center, left");
 
@@ -125,7 +125,7 @@ public class Login extends javax.swing.JFrame {
         formPanel.add(txtPassword, "growx, left, aligny center, wrap");
 
         // Login Button
-        btnLogin = new JButton("Enter");
+        btnLogin = new JButton("Đăng nhập");
         btnLogin.setFont(new Font("Segoe UI", Font.BOLD, 16));
         btnLogin.setForeground(Color.WHITE);
         btnLogin.setBackground(new Color(0, 122, 204));

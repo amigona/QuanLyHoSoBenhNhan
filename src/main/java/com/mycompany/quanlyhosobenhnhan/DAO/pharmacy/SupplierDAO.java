@@ -2,12 +2,23 @@ package com.mycompany.quanlyhosobenhnhan.DAO.pharmacy;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.BaseDAO;
+import com.mycompany.quanlyhosobenhnhan.DTO.SupplierDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.Supplier;
 
 public class SupplierDAO extends BaseDAO<Supplier> {
+
+    private SupplierDTO mapToDTO(ResultSet rs) throws SQLException {
+        SupplierDTO dto = new SupplierDTO();
+        dto.setId(rs.getInt("id"));
+        dto.setSupplierName(rs.getString("supplier_name"));
+        dto.setPhone(rs.getString("phone"));
+        dto.setAddress(rs.getString("address"));
+        return dto;
+    }
 
     @Override
     protected Supplier mapResultSet(ResultSet rs) throws SQLException {
@@ -59,25 +70,52 @@ public class SupplierDAO extends BaseDAO<Supplier> {
     }
 
     public Supplier findById(int id) {
+
         return executeQuerySingle(
-                "SELECT * FROM suppliers WHERE id=? AND deleted_at IS NULL",
+                addNotDeletedCondition("SELECT * FROM suppliers WHERE id=?"),
                 id);
     }
 
     public Supplier findBySupplierName(String supplierName) {
+
         return executeQuerySingle(
-                "SELECT * FROM suppliers WHERE supplier_name=? AND deleted_at IS NULL",
+                addNotDeletedCondition("SELECT * FROM suppliers WHERE supplier_name=?"),
                 supplierName);
     }
 
     public List<Supplier> findAll() {
-        return executeQuery(
-                "SELECT * FROM suppliers WHERE deleted_at IS NULL ORDER BY supplier_name");
+        String sql = "SELECT * FROM suppliers";
+        sql = addNotDeletedCondition(sql);
+        sql += " ORDER BY id";
+
+        return executeQuery(sql);
     }
 
-    public List<Supplier> searchByName(String name) {
-        return executeQuery(
-                "SELECT * FROM suppliers WHERE supplier_name LIKE ? AND deleted_at IS NULL ORDER BY supplier_name",
-                "%" + name + "%");
+    public List<SupplierDTO> findAllDTO() {
+        String sql = "SELECT * FROM suppliers";
+        sql = addNotDeletedCondition(sql) + " ORDER BY id ASC";
+        return executeQuery(sql, this::mapToDTO);
     }
+
+    public List<SupplierDTO> searchDTO(String keyword) {
+        StringBuilder sql = new StringBuilder("""
+                SELECT *
+                FROM suppliers
+                WHERE deleted_at IS NULL
+                """);
+        List<Object> params = new ArrayList<>();
+
+        if (keyword != null && !keyword.isEmpty()) {
+            sql.append(" AND (supplier_name LIKE ? OR phone LIKE ? OR address LIKE ?)");
+            String like = "%" + keyword + "%";
+            params.add(like);
+            params.add(like);
+            params.add(like);
+        }
+
+        sql.append(" ORDER BY id");
+
+        return executeQuery(sql.toString(), this::mapToDTO, params.toArray());
+    }
+
 }
