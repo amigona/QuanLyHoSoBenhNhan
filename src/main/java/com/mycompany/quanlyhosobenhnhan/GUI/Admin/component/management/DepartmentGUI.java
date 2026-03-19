@@ -16,6 +16,7 @@ import javax.swing.table.DefaultTableModel;
 
 import com.mycompany.quanlyhosobenhnhan.BUS.organization.DepartmentBUS;
 import com.mycompany.quanlyhosobenhnhan.DTO.DepartmentDTO;
+import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.DashboardContentPanel;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Department;
 import com.mycompany.quanlyhosobenhnhan.enums.DepartmentStatus;
 import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
@@ -23,7 +24,7 @@ import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
 import net.miginfocom.swing.MigLayout;
 
-public class DepartmentGUI extends JPanel {
+public class DepartmentGUI extends DashboardContentPanel {
 
     private JTextField txtId, txtCode, txtName;
     private JTextArea txtDescription;
