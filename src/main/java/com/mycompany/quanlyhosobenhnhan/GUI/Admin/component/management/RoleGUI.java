@@ -28,10 +28,10 @@ public class RoleGUI extends JPanel {
 
     private JTextField txtSearch;
 
-    JButton btnAdd = new JButton("Add");
-    JButton btnUpdate = new JButton("Update");
-    JButton btnDelete = new JButton("Delete");
-    JButton btnRefresh = new JButton("Refresh");
+    JButton btnAdd = new JButton("Thêm");
+    JButton btnUpdate = new JButton("Sửa");
+    JButton btnDelete = new JButton("Xóa");
+    JButton btnRefresh = new JButton("Làm mới");
 
     private JTable table;
     private DefaultTableModel tableModel;
@@ -70,7 +70,7 @@ public class RoleGUI extends JPanel {
 
     private JPanel createFormPanel() {
         JPanel panel = new JPanel(new MigLayout("wrap 2, fillx, insets 10, align center", "[right][grow, fill]"));
-        panel.setBorder(BorderFactory.createTitledBorder("Thông tin Role"));
+        panel.setBorder(BorderFactory.createTitledBorder("Thông tin vai trò"));
 
         txtId = new JTextField();
         txtId.setEditable(false);
@@ -82,13 +82,13 @@ public class RoleGUI extends JPanel {
         panel.add(new JLabel("ID:"));
         panel.add(txtId, "growx");
 
-        panel.add(new JLabel("Code:"));
+        panel.add(new JLabel("Mã:"));
         panel.add(txtCode, "growx");
 
-        panel.add(new JLabel("Name:"));
+        panel.add(new JLabel("Tên:"));
         panel.add(txtName, "growx");
 
-        panel.add(new JLabel("Description:"));
+        panel.add(new JLabel("Mô tả:"));
         panel.add(new JScrollPane(txtDescription), "growx");
 
         return panel;
@@ -124,7 +124,7 @@ public class RoleGUI extends JPanel {
         createTitle(panel, "Tìm kiếm");
 
         txtSearch = new JTextField();
-        JButton btnSearch = new JButton("Find");
+        JButton btnSearch = new JButton("Tìm kiếm");
 
         panel.add(new JLabel("Từ khóa:"));
         panel.add(txtSearch, "growx");
@@ -145,12 +145,12 @@ public class RoleGUI extends JPanel {
 
     private JScrollPane createTablePanel() {
         tableModel = new DefaultTableModel(
-                new String[] { "ID", "Code", "Name", "Description" }, 0);
+                new String[] { "ID", "Mã", "Tên", "Mô tả" }, 0);
 
         table = new JTable(tableModel);
 
         JScrollPane scroll = new JScrollPane(table);
-        scroll.setBorder(BorderFactory.createTitledBorder("Danh sách Role"));
+        scroll.setBorder(BorderFactory.createTitledBorder("Danh sách vai trò"));
 
         return scroll;
     }
@@ -236,7 +236,7 @@ public class RoleGUI extends JPanel {
             return;
 
         int confirm = JOptionPane.showConfirmDialog(this,
-                "Xác nhận cập nhật Role '" + r.getCode() + " - " + r.getName() + "' (ID: " + r.getId() + ")?",
+                "Xác nhận cập nhật vai trò '" + r.getCode() + " - " + r.getName() + "' (ID: " + r.getId() + ")?",
                 "Xác nhận cập nhật",
                 JOptionPane.YES_NO_OPTION);
 
@@ -265,7 +265,7 @@ public class RoleGUI extends JPanel {
         Role r = getFormData();
 
         int confirm = JOptionPane.showConfirmDialog(this,
-                "Xác nhận xóa Role '" + r.getCode() + " - " + r.getName() + "' (ID: " + id + ")?",
+                "Xác nhận xóa vai trò '" + r.getCode() + " - " + r.getName() + "' (ID: " + id + ")?",
                 "Xác nhận xóa",
                 JOptionPane.YES_NO_OPTION);
 

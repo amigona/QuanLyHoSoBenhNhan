@@ -34,10 +34,10 @@ public class UserGUI extends JPanel {
 
     private JTextField txtSearch;
 
-    JButton btnAdd = new JButton("Add");
-    JButton btnUpdate = new JButton("Update");
-    JButton btnDelete = new JButton("Delete");
-    JButton btnRefresh = new JButton("Refresh");
+    JButton btnAdd = new JButton("Thêm");
+    JButton btnUpdate = new JButton("Sửa");
+    JButton btnDelete = new JButton("Xóa");
+    JButton btnRefresh = new JButton("Làm mới");
 
     private JTable table;
     private DefaultTableModel tableModel;
@@ -95,15 +95,15 @@ public class UserGUI extends JPanel {
         panel.add(txtId, "growx");
 
         // Username
-        panel.add(new JLabel("Username:"));
+        panel.add(new JLabel("Tên đăng nhập:"));
         panel.add(txtUsername, "growx");
 
         // Password
-        panel.add(new JLabel("Password:"));
+        panel.add(new JLabel("Mật khẩu:"));
         panel.add(txtPassword, "growx");
 
         // Full Name
-        panel.add(new JLabel("Full Name:"));
+        panel.add(new JLabel("Họ và tên:"));
         panel.add(txtFullName, "growx");
 
         // Email
@@ -111,11 +111,11 @@ public class UserGUI extends JPanel {
         panel.add(txtEmail, "growx");
 
         // Role
-        panel.add(new JLabel("Role:"));
+        panel.add(new JLabel("Vai trò:"));
         panel.add(cbRole, "growx");
 
         // Status
-        panel.add(new JLabel("Status:"));
+        panel.add(new JLabel("Trạng thái:"));
         panel.add(cbStatus, "growx");
 
         return panel;
@@ -143,7 +143,7 @@ public class UserGUI extends JPanel {
         createTitle(panel, "Tìm kiếm");
 
         txtSearch = new JTextField();
-        JButton btnSearch = new JButton("Find");
+        JButton btnSearch = new JButton("Tìm kiếm");
 
         panel.add(new JLabel("Từ khóa:"));
         panel.add(txtSearch, "growx");
@@ -160,7 +160,7 @@ public class UserGUI extends JPanel {
 
     private JScrollPane createTablePanel() {
         tableModel = new DefaultTableModel(
-                new String[] { "ID", "Username", "Full Name", "Email", "Role", "Status" }, 0);
+                new String[] { "ID", "Tên đăng nhập", "Họ và tên", "Email", "Vai trò", "Trạng thái" }, 0);
 
         table = new JTable(tableModel);
 
@@ -199,7 +199,7 @@ public class UserGUI extends JPanel {
     private void loadRoles() {
 
         cbRole.removeAllItems();
-        cbRole.addItem("ALL");
+        cbRole.addItem("Tất cả");
 
         List<Role> roles = userBUS.getAllRoles();
 
@@ -261,7 +261,7 @@ public class UserGUI extends JPanel {
             return;
 
         int confirm = JOptionPane.showConfirmDialog(this,
-                "Xác nhận cập nhật user '" + u.getUsername() + "' (ID: " + u.getId() + ")?",
+                "Xác nhận cập nhật người dùng '" + u.getUsername() + "' (ID: " + u.getId() + ")?",
                 "Xác nhận cập nhật",
                 JOptionPane.YES_NO_OPTION);
 
@@ -290,7 +290,7 @@ public class UserGUI extends JPanel {
         String username = txtUsername.getText();
 
         int confirm = JOptionPane.showConfirmDialog(this,
-                "Xác nhận xóa user '" + username + "' (ID: " + id + ")?",
+                "Xác nhận xóa người dùng '" + username + "' (ID: " + id + ")?",
                 "Xác nhận xóa",
                 JOptionPane.YES_NO_OPTION);
 
@@ -311,7 +311,7 @@ public class UserGUI extends JPanel {
         Object selectedStatus = cbStatus.getSelectedItem();
         UserStatus status = null;
 
-        if ("ALL".equals(roleCode))
+        if ("Tất cả".equals(roleCode))
             roleCode = null;
 
         if (selectedStatus instanceof UserStatus userStatus) {

@@ -36,6 +36,24 @@ public class SessionContext {
         for (RolePermission rp : rolePermissions) {
             Permission permission = permissionDAO.findById(rp.getPermissionId());
             if (permission != null) {
+                // Fallback cho DB cũ chưa set component_class nhưng role vẫn cần hiện menu.
+                if ((permission.getComponentClass() == null || permission.getComponentClass().isBlank())
+                        && "APPOINTMENT_MANAGE".equals(permission.getCode())) {
+                    permission.setComponentClass("AppointmentGUI");
+                }
+                if (currentUser != null
+                        && currentUser.getRoleId() == 2
+                        && "MEDICAL_RECORD_MANAGE".equals(permission.getCode())) {
+                    permission.setName("Lịch khám tuần");
+                    permission.setComponentClass("DoctorScheduleGUI");
+                }
+                // Admin fallback for DoctorScheduleGUI
+                if (currentUser != null
+                        && currentUser.getRoleId() == 1
+                        && "DOCTORSCHEDULE_MANAGE".equals(permission.getCode())) {
+                    permission.setName("Lịch khám tuần");
+                    permission.setComponentClass("DoctorScheduleGUI");
+                }
                 permissions.add(permission);
             }
         }

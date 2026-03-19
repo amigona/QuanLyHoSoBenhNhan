@@ -169,6 +169,12 @@ public class DoctorDAO extends BaseDAO<Doctor> {
                 userId);
     }
 
+    public List<Doctor> findByStatus(DoctorStatus status) {
+        return executeQuery(
+                "SELECT * FROM doctors WHERE status=? AND deleted_at IS NULL ORDER BY id",
+                status.getValue());
+    }
+
     // =====================================================
     // ===================== SEARCH =========================
     // =====================================================

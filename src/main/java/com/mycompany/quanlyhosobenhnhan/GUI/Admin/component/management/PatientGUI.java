@@ -32,10 +32,10 @@ public class PatientGUI extends JPanel {
     private JComboBox<Object> cbStatus;
     private JTextField txtSearch;
 
-    JButton btnAdd = new JButton("Add");
-    JButton btnUpdate = new JButton("Update");
-    JButton btnDelete = new JButton("Delete");
-    JButton btnRefresh = new JButton("Refresh");
+    JButton btnAdd = new JButton("Thêm");
+    JButton btnUpdate = new JButton("Sửa");
+    JButton btnDelete = new JButton("Xóa");
+    JButton btnRefresh = new JButton("Làm mới");
 
     private JTable table;
     private DefaultTableModel tableModel;
@@ -128,7 +128,7 @@ public class PatientGUI extends JPanel {
         panel.setBorder(BorderFactory.createTitledBorder("Tìm kiếm"));
 
         txtSearch = new JTextField();
-        JButton btnSearch = new JButton("Find");
+        JButton btnSearch = new JButton("Tìm kiếm");
 
         panel.add(new JLabel("Từ khóa:"));
         panel.add(txtSearch, "growx");

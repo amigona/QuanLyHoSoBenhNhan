@@ -13,6 +13,7 @@ import com.mycompany.quanlyhosobenhnhan.util.DBConnection;
 public class DatabaseInit {
 
     public static void init() {
+        ensureDatabase();
         executeSqlFile("db/schema.sql");
         executeSqlFile("db/seed.sql");
     }
@@ -62,7 +63,7 @@ public class DatabaseInit {
         }
     }
 
-    private static void ensureDatabase() {
+    public static void ensureDatabase() {
 
         String dbName = "quanlyhosobenhnhan";
 
@@ -85,7 +86,6 @@ public class DatabaseInit {
     }
 
     public static void main(String[] args) {
-        ensureDatabase();
         init();
         try {
 

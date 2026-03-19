@@ -39,10 +39,10 @@ public class DoctorGUI extends JPanel {
     private JComboBox<String> cbSpecialization;
     private JTextField txtSearch;
 
-    JButton btnAdd = new JButton("Add");
-    JButton btnUpdate = new JButton("Update");
-    JButton btnDelete = new JButton("Delete");
-    JButton btnRefresh = new JButton("Refresh");
+    JButton btnAdd = new JButton("Thêm");
+    JButton btnUpdate = new JButton("Sửa");
+    JButton btnDelete = new JButton("Xóa");
+    JButton btnRefresh = new JButton("Làm mới");
 
     private JTable table;
     private DefaultTableModel tableModel;

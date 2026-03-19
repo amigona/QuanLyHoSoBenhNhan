@@ -87,6 +87,19 @@ CREATE TABLE doctors (
 );
 CREATE INDEX idx_doctor_user ON doctors(user_id);
 CREATE INDEX idx_doctor_specialization ON doctors(specialization_id);
+CREATE TABLE doctor_work_schedules (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    doctor_id INT NOT NULL,
+    work_date DATE NOT NULL,
+    shift VARCHAR(20) NOT NULL,
+    is_available TINYINT(1) DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME,
+    deleted_at DATETIME,
+    CONSTRAINT fk_doctor_work_schedule_doctor FOREIGN KEY (doctor_id) REFERENCES doctors(id),
+    CONSTRAINT uq_doctor_work_schedule UNIQUE (doctor_id, work_date, shift)
+);
+CREATE INDEX idx_doctor_work_schedule_lookup ON doctor_work_schedules(doctor_id, work_date, shift);
 -- =====================================================
 -- MODULE PATIENT
 -- =====================================================
@@ -108,6 +121,9 @@ CREATE TABLE appointments (
     id INT AUTO_INCREMENT PRIMARY KEY,
     patient_id INT NOT NULL,
     doctor_id INT NOT NULL,
+    appointment_date DATE NOT NULL,
+    shift VARCHAR(20) NOT NULL,
+    slot_number INT NOT NULL,
     appointment_time DATETIME NOT NULL,
     status INT DEFAULT 1,
     reason TEXT,
@@ -121,6 +137,7 @@ CREATE INDEX idx_appointment_patient ON appointments(patient_id);
 CREATE INDEX idx_appointment_doctor ON appointments(doctor_id);
 CREATE INDEX idx_appointment_time ON appointments(appointment_time);
 CREATE INDEX idx_appointment_doctor_time ON appointments(doctor_id, appointment_time);
+CREATE INDEX idx_appointment_schedule_lookup ON appointments(doctor_id, appointment_date, shift, slot_number);
 -- =====================================================
 -- MODULE MEDICAL RECORD
 -- =====================================================

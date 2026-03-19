@@ -38,6 +38,14 @@ public class DoctorBUS {
         return doctorDAO.findById(id);
     }
 
+    public Doctor getByUserId(int userId) {
+        return doctorDAO.findByUserId(userId);
+    }
+
+    public List<DoctorDTO> getActiveBySpecialization(int specializationId) {
+        return doctorDAO.searchDTO(null, null, null, specializationId, DoctorStatus.ACTIVE);
+    }
+
     // =====================================================
     // ===================== INSERT =========================
     // =====================================================

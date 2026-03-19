@@ -4,9 +4,10 @@
 
 package com.mycompany.quanlyhosobenhnhan;
 
+import java.sql.SQLException;
+
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
-import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management.MedicineGUI;
 import com.mycompany.quanlyhosobenhnhan.GUI.Login.Login;
 
 /**
@@ -14,7 +15,6 @@ import com.mycompany.quanlyhosobenhnhan.GUI.Login.Login;
  * @author phamq
  */
 public class QuanLyHoSoBenhNhan {
-
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("Quan Ly Ho So Benh Nhan - Role Management");
@@ -22,7 +22,7 @@ public class QuanLyHoSoBenhNhan {
             frame.setSize(900, 600);
             frame.setLocationRelativeTo(null);
 
-            // frame.add(new MedicineGUI());
+            // frame.add(new DepartmentGUI());
             // frame.setVisible(true);
             new Login().setVisible(true);
         });
