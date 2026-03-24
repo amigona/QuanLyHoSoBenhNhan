@@ -1,10 +1,12 @@
 package com.mycompany.quanlyhosobenhnhan.BUS.pharmacy;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.pharmacy.SupplierDAO;
 import com.mycompany.quanlyhosobenhnhan.DTO.SupplierDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.Supplier;
+import com.mycompany.quanlyhosobenhnhan.enums.SupplierStatus;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationUtil;
 
@@ -16,12 +18,32 @@ public class SupplierBUS {
     // ===================== DTO (UI) =======================
     // =====================================================
 
-    public List<SupplierDTO> getAllDTO() {
-        return supplierDAO.findAllDTO();
+    private SupplierDTO mapToDTO(Supplier s) {
+        SupplierDTO dto = new SupplierDTO();
+        dto.setId(s.getId());
+        dto.setSupplierName(s.getSupplierName());
+        dto.setPhone(s.getPhone());
+        dto.setAddress(s.getAddress());
+        dto.setStatus(s.getStatus());
+        return dto;
     }
 
-    public List<SupplierDTO> searchDTO(String keyword) {
-        return supplierDAO.searchDTO(keyword);
+    public List<SupplierDTO> getAllDTO() {
+        List<Supplier> entities = supplierDAO.findAll();
+        List<SupplierDTO> dtos = new ArrayList<>();
+        for (Supplier s : entities) {
+            dtos.add(mapToDTO(s));
+        }
+        return dtos;
+    }
+
+    public List<SupplierDTO> searchDTO(String keyword, SupplierStatus status) {
+        List<Supplier> entities = supplierDAO.search(keyword, status);
+        List<SupplierDTO> dtos = new ArrayList<>();
+        for (Supplier s : entities) {
+            dtos.add(mapToDTO(s));
+        }
+        return dtos;
     }
 
     // =====================================================
@@ -76,6 +98,10 @@ public class SupplierBUS {
         s.setSupplierName(supplierName);
         s.setPhone(phone);
         s.setAddress(address);
+
+        if (s.getStatus() == null) {
+            throw new ValidationException("Trạng thái nhà cung cấp không được để trống");
+        }
 
         // ===== unique supplier_name =====
         Supplier exist = supplierDAO.findBySupplierName(supplierName);

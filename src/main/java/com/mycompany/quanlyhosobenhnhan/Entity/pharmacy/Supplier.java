@@ -2,11 +2,13 @@ package com.mycompany.quanlyhosobenhnhan.Entity.pharmacy;
 
 import java.time.LocalDateTime;
 import com.mycompany.quanlyhosobenhnhan.Entity.BaseEntity;
+import com.mycompany.quanlyhosobenhnhan.enums.SupplierStatus;
 
 public class Supplier extends BaseEntity {
     private String supplierName;
     private String phone;
     private String address;
+    private SupplierStatus status = SupplierStatus.ACTIVE; // Mặc định là ACTIVE
 
     public Supplier() {
     }
@@ -39,6 +41,14 @@ public class Supplier extends BaseEntity {
 
     public void setAddress(String address) {
         this.address = address;
+    }
+
+    public SupplierStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(SupplierStatus status) {
+        this.status = status;
     }
 
     public LocalDateTime getCreatedAt() {

@@ -45,7 +45,7 @@ public class PrescriptionGUI extends DashboardContentPanel {
 
     private void initUI() {
         setLayout(new MigLayout(
-                "fillx, insets 10",
+                "fill, insets 10",
                 "[grow, fill]",
                 "[]10[]10[grow, fill]"));
 

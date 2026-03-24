@@ -226,6 +226,7 @@ CREATE TABLE suppliers (
     supplier_name VARCHAR(100) NOT NULL,
     phone VARCHAR(20),
     address VARCHAR(255),
+    status INT DEFAULT 1,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME,
     deleted_at DATETIME

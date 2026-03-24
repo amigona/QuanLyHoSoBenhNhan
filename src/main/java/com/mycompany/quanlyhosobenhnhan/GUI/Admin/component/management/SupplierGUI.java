@@ -4,6 +4,7 @@ import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -17,6 +18,7 @@ import com.mycompany.quanlyhosobenhnhan.BUS.pharmacy.SupplierBUS;
 import com.mycompany.quanlyhosobenhnhan.DTO.SupplierDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.Supplier;
 import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
+import com.mycompany.quanlyhosobenhnhan.enums.SupplierStatus;
 import com.mycompany.quanlyhosobenhnhan.util.DashboardContentPanel;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
@@ -26,8 +28,10 @@ public class SupplierGUI extends DashboardContentPanel {
 
     private JTextField txtId, txtSupplierName, txtPhone;
     private JTextArea txtAddress;
+    private JComboBox<SupplierStatus> cbStatus;
 
     private JTextField txtSearch;
+    private JComboBox<Object> cbSearchStatus;
 
     JButton btnAdd = new JButton("Thêm");
     JButton btnUpdate = new JButton("Sửa");
@@ -76,6 +80,7 @@ public class SupplierGUI extends DashboardContentPanel {
         txtSupplierName = new JTextField();
         txtPhone = new JTextField();
         txtAddress = new JTextArea(3, 20);
+        cbStatus = new JComboBox<>(SupplierStatus.values());
 
         panel.add(new JLabel("ID:"));
         panel.add(txtId, "growx");
@@ -88,6 +93,9 @@ public class SupplierGUI extends DashboardContentPanel {
 
         panel.add(new JLabel("Địa chỉ:"));
         panel.add(new JScrollPane(txtAddress), "growx");
+
+        panel.add(new JLabel("Trạng thái:"));
+        panel.add(cbStatus, "growx");
 
         return panel;
     }
@@ -110,19 +118,28 @@ public class SupplierGUI extends DashboardContentPanel {
     }
 
     private JPanel createSearchPanel() {
-        JPanel panel = new JPanel(new MigLayout("insets 5", "[][grow][]"));
+        JPanel panel = new JPanel(new MigLayout("insets 5", "[][grow][][][]"));
         panel.setBorder(BorderFactory.createTitledBorder("Tìm kiếm"));
 
         txtSearch = new JTextField();
+        cbSearchStatus = new JComboBox<>();
+        cbSearchStatus.addItem("Tất cả");
+        for (SupplierStatus s : SupplierStatus.values()) {
+            cbSearchStatus.addItem(s);
+        }
+        
         JButton btnSearch = new JButton("Tìm kiếm");
 
         panel.add(new JLabel("Từ khóa:"));
         panel.add(txtSearch, "growx");
+        panel.add(new JLabel("Trạng thái:"));
+        panel.add(cbSearchStatus);
         panel.add(btnSearch);
 
         btnSearch.addActionListener(e -> search());
 
         txtSearch.addActionListener(e -> search());
+        cbSearchStatus.addActionListener(e -> search());
 
         return panel;
 
@@ -130,7 +147,7 @@ public class SupplierGUI extends DashboardContentPanel {
 
     private JScrollPane createTablePanel() {
         tableModel = new DefaultTableModel(
-                new String[] { "ID", "Tên nhà cung cấp", "Điện thoại", "Địa chỉ" }, 0);
+                new String[] { "ID", "Tên nhà cung cấp", "Điện thoại", "Địa chỉ", "Trạng thái" }, 0);
 
         table = new JTable(tableModel);
 
@@ -151,7 +168,8 @@ public class SupplierGUI extends DashboardContentPanel {
                     s.getId(),
                     s.getSupplierName(),
                     s.getPhone(),
-                    s.getAddress()
+                    s.getAddress(),
+                    s.getStatus() != null && s.getStatus() == SupplierStatus.ACTIVE ? "Hoạt động" : "Ngừng hoạt động"
             });
         }
 
@@ -168,6 +186,7 @@ public class SupplierGUI extends DashboardContentPanel {
             s.setSupplierName(txtSupplierName.getText());
             s.setPhone(txtPhone.getText());
             s.setAddress(txtAddress.getText());
+            s.setStatus((SupplierStatus) cbStatus.getSelectedItem());
             return s;
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Dữ liệu không hợp lệ");
@@ -220,7 +239,11 @@ public class SupplierGUI extends DashboardContentPanel {
 
     private void search() {
         String keyword = txtSearch.getText().trim().toLowerCase();
-        List<SupplierDTO> list = supplierBUS.searchDTO(keyword);
+        SupplierStatus status = null;
+        if (cbSearchStatus.getSelectedIndex() > 0) {
+            status = (SupplierStatus) cbSearchStatus.getSelectedItem();
+        }
+        List<SupplierDTO> list = supplierBUS.searchDTO(keyword, status);
         loadTable(list);
     }
 
@@ -234,6 +257,11 @@ public class SupplierGUI extends DashboardContentPanel {
         txtPhone.setText(table.getValueAt(row, 2).toString());
         Object address = table.getValueAt(row, 3);
         txtAddress.setText(address != null ? address.toString() : "");
+        
+        Object statusObj = table.getValueAt(row, 4);
+        if (statusObj != null) {
+            cbStatus.setSelectedItem(statusObj.toString().equals("Hoạt động") ? SupplierStatus.ACTIVE : SupplierStatus.INACTIVE);
+        }
     }
 
     private void reset() {
@@ -242,6 +270,8 @@ public class SupplierGUI extends DashboardContentPanel {
         txtPhone.setText("");
         txtAddress.setText("");
         txtSearch.setText("");
+        cbStatus.setSelectedIndex(0);
+        if (cbSearchStatus != null) cbSearchStatus.setSelectedIndex(0);
 
         table.clearSelection();
         loadTable();
