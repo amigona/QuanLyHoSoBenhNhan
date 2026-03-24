@@ -1,4 +1,4 @@
-package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component;
+package com.mycompany.quanlyhosobenhnhan.util;
 
 import java.awt.Component;
 import java.awt.Container;

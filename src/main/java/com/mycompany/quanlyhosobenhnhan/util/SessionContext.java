@@ -47,11 +47,18 @@ public class SessionContext {
                                 || "PresciptionUI".equals(permission.getComponentClass()))) {
                     permission.setComponentClass("PrescriptionGUI");
                 }
+                if ("INVOICE_MANAGE".equals(permission.getCode())
+                        && (permission.getComponentClass() == null
+                                || permission.getComponentClass().isBlank()
+                                || "InvoiceUI".equals(permission.getComponentClass()))) {
+                    permission.setName("Hóa đơn");
+                    permission.setComponentClass("InvoiceGUI");
+                }
                 if (currentUser != null
                         && currentUser.getRoleId() == 2
                         && "MEDICAL_RECORD_MANAGE".equals(permission.getCode())) {
-                    permission.setName("Lịch khám tuần");
-                    permission.setComponentClass("DoctorScheduleGUI");
+                    permission.setName("Khám bệnh");
+                    permission.setComponentClass("DoctorAppointmentModulePanel");
                 }
                 // Admin fallback for DoctorScheduleGUI
                 if (currentUser != null

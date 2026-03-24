@@ -77,4 +77,9 @@ public class Service extends BaseEntity {
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
+
+    @Override
+    public String toString() {
+        return serviceName != null ? serviceName : "";
+    }
 }

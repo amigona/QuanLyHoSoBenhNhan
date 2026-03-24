@@ -28,7 +28,7 @@ public class ServiceDAO extends BaseDAO<Service> {
         service.setId(rs.getInt("id"));
         service.setServiceName(rs.getString("service_name"));
         service.setPrice(rs.getBigDecimal("price"));
-        service.setDescription(rs.getString("description"));
+        service.setDescription(rs.wasNull() ? null : rs.getString("description"));
         service.setStatus(ServiceStatus.fromValue(rs.getInt("status")));
         service.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
         if (rs.getTimestamp("updated_at") != null) {
@@ -72,6 +72,10 @@ public class ServiceDAO extends BaseDAO<Service> {
         return executeUpdate(
                 "UPDATE services SET deleted_at=CURRENT_TIMESTAMP WHERE id=?",
                 id);
+    }
+
+    public boolean delete(int id) {
+        return deleteById(id);
     }
 
     public Service findById(int id) {
@@ -119,5 +123,22 @@ public class ServiceDAO extends BaseDAO<Service> {
         sql.append(" ORDER BY id");
 
         return executeQuery(sql.toString(), this::mapToDTO, params.toArray());
+    }
+
+    public List<Service> searchByKeyword(String keyword) {
+        String normalizedKeyword = keyword == null ? "" : keyword.trim();
+        if (normalizedKeyword.isEmpty()) {
+            return List.of();
+        }
+
+        String sql = """
+                SELECT id, service_name, price
+                FROM services
+                WHERE deleted_at IS NULL
+                AND service_name LIKE ?
+                ORDER BY service_name
+                LIMIT 10
+                """;
+        return executeQuery(sql, "%" + normalizedKeyword + "%");
     }
 }

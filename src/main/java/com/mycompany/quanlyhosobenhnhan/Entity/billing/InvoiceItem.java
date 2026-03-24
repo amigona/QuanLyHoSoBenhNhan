@@ -3,10 +3,10 @@ package com.mycompany.quanlyhosobenhnhan.Entity.billing;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-public class BillingItems {
+public class InvoiceItem {
     private int id;
-    private int serviceId; // int theo schema (NOT NULL)
-    private int billingRecordId;
+    private int serviceId;
+    private int invoiceId;
     private int itemType;
     private String itemName;
     private BigDecimal price;
@@ -14,15 +14,14 @@ public class BillingItems {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    public BillingItems() {
+    public InvoiceItem() {
     }
 
-    public BillingItems(int id, int serviceId, int billingRecordId, int itemType, String itemName, BigDecimal price,
-            int status,
-            LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public InvoiceItem(int id, int serviceId, int invoiceId, int itemType, String itemName, BigDecimal price,
+            int status, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.serviceId = serviceId;
-        this.billingRecordId = billingRecordId;
+        this.invoiceId = invoiceId;
         this.itemType = itemType;
         this.itemName = itemName;
         this.price = price;
@@ -47,12 +46,12 @@ public class BillingItems {
         this.serviceId = serviceId;
     }
 
-    public int getBillingRecordId() {
-        return billingRecordId;
+    public int getInvoiceId() {
+        return invoiceId;
     }
 
-    public void setBillingRecordId(int billingRecordId) {
-        this.billingRecordId = billingRecordId;
+    public void setInvoiceId(int invoiceId) {
+        this.invoiceId = invoiceId;
     }
 
     public int getItemType() {
@@ -102,5 +101,4 @@ public class BillingItems {
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
-
 }

@@ -1,7 +1,7 @@
 USE quanlyhosobenhnhan;
 SET FOREIGN_KEY_CHECKS = 0;
-DELETE FROM billing_items;
-DELETE FROM billing_records;
+DELETE FROM invoice_items;
+DELETE FROM invoices;
 DELETE FROM prescription_details;
 DELETE FROM prescriptions;
 DELETE FROM medical_record_diagnoses;
@@ -36,8 +36,8 @@ ALTER TABLE medical_records AUTO_INCREMENT = 1;
 ALTER TABLE medical_record_symptoms AUTO_INCREMENT = 1;
 ALTER TABLE medical_record_diagnoses AUTO_INCREMENT = 1;
 ALTER TABLE services AUTO_INCREMENT = 1;
-ALTER TABLE billing_records AUTO_INCREMENT = 1;
-ALTER TABLE billing_items AUTO_INCREMENT = 1;
+ALTER TABLE invoices AUTO_INCREMENT = 1;
+ALTER TABLE invoice_items AUTO_INCREMENT = 1;
 ALTER TABLE medicines AUTO_INCREMENT = 1;
 ALTER TABLE suppliers AUTO_INCREMENT = 1;
 ALTER TABLE import_receipts AUTO_INCREMENT = 1;
@@ -145,10 +145,10 @@ VALUES (
     ),
     (
         9,
-        'BILLING_MANAGE',
+        'INVOICE_MANAGE',
         'Quản lý hóa đơn',
         'Tạo và cập nhật thanh toán',
-        'BillingGUI',
+        'InvoiceGUI',
         9
     ),
     (
@@ -739,7 +739,7 @@ VALUES (
         'Nội soi chẩn đoán dạ dày',
         1
     );
-INSERT INTO billing_records (
+INSERT INTO invoices (
         id,
         medical_record_id,
         total_amount,
@@ -780,23 +780,24 @@ VALUES (
         1,
         '2026-03-12 09:20:00'
     );
-INSERT INTO billing_items (
+INSERT INTO invoice_items (
         service_id,
-        billing_record_id,
+        invoice_id,
         item_type,
+        item_name,
         price,
         status
     )
-VALUES (1, 1, 1, 150000.00, 1),
-    (6, 1, 2, 120000.00, 1),
-    (2, 2, 1, 250000.00, 1),
-    (7, 2, 2, 180000.00, 1),
-    (3, 3, 1, 220000.00, 1),
-    (8, 3, 2, 850000.00, 0),
-    (1, 4, 1, 150000.00, 1),
-    (6, 4, 2, 120000.00, 0),
-    (5, 5, 1, 200000.00, 1),
-    (6, 5, 2, 120000.00, 1);
+VALUES (1, 1, 1, 'Khám nội tổng quát', 150000.00, 1),
+    (6, 1, 2, 'Xét nghiệm máu cơ bản', 120000.00, 1),
+    (2, 2, 1, 'Khám tim mạch', 250000.00, 1),
+    (7, 2, 2, 'Điện tim ECG', 180000.00, 1),
+    (3, 3, 1, 'Khám tiêu hóa', 220000.00, 1),
+    (8, 3, 2, 'Nội soi dạ dày', 850000.00, 0),
+    (1, 4, 1, 'Khám nội tổng quát', 150000.00, 1),
+    (6, 4, 2, 'Xét nghiệm máu cơ bản', 120000.00, 0),
+    (5, 5, 1, 'Khám da liễu', 200000.00, 1),
+    (6, 5, 2, 'Xét nghiệm máu cơ bản', 120000.00, 1);
 INSERT INTO medicines (
         id,
         medicine_name,

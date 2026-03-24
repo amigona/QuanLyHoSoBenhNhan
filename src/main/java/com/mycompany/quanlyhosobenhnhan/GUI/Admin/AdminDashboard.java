@@ -25,8 +25,9 @@ import javax.swing.SwingConstants;
 import javax.swing.border.Border;
 
 import com.mycompany.quanlyhosobenhnhan.Entity.auth.Permission;
-import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.TableColumnUtils;
+import com.mycompany.quanlyhosobenhnhan.util.NavigationGuard;
 import com.mycompany.quanlyhosobenhnhan.util.SessionContext;
+import com.mycompany.quanlyhosobenhnhan.util.TableColumnUtils;
 
 import net.miginfocom.swing.MigLayout;
 
@@ -38,6 +39,7 @@ public class AdminDashboard extends JFrame {
     // ===== THEME COLORS =====
     private static final Color SIDEBAR_BG = new Color(195, 230, 255, 255);
     private static final Color SIDEBAR_HOVER = new Color(138, 191, 248);
+    private static final Color SIDEBAR_ACTIVE = Color.WHITE;
     private static final Color CONTENT_BG = new Color(231, 237, 246);
     private static final Color LOGO_BG = new Color(0, 122, 204);
     private static final Color LOGOUT_BG = new Color(220, 53, 69);
@@ -48,7 +50,12 @@ public class AdminDashboard extends JFrame {
     // ===== COMPONENT PACKAGE CONSTANTS =====
     private static final String[] COMPONENT_PACKAGES = {
             "com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.management.",
-            "com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.operation."
+            "com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.operation.",
+            "com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.operation.patient.",
+            "com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.operation.organization.",
+            "com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.operation.medical.",
+            "com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.operation.billing.",
+            "com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.operation.pharmacy."
     };
 
     // Panels
@@ -61,7 +68,9 @@ public class AdminDashboard extends JFrame {
 
     // Cache for loaded components
     private final Map<String, JPanel> componentPanels = new HashMap<>();
+    private final Map<String, JButton> menuButtons = new HashMap<>();
     private CardLayout cardLayout;
+    private String activeComponentClass;
 
     public AdminDashboard() {
         initComponents();
@@ -285,6 +294,7 @@ public class AdminDashboard extends JFrame {
     // ===== LOAD USER PERMISSIONS =====
     private void loadUserPermissions() {
         menuPanel.removeAll();
+        menuButtons.clear();
 
         List<Permission> perms = SessionContext.getPermissions()
                 .stream()
@@ -326,28 +336,42 @@ public class AdminDashboard extends JFrame {
         Border hoverBorder = BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 5, 0, 0, LOGO_BG),
                 BorderFactory.createEmptyBorder(8, 0, 8, 12));
+        Border activeBorder = BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 5, 0, 0, LOGO_BG),
+                BorderFactory.createEmptyBorder(8, 0, 8, 12));
 
         btn.setBorder(normalBorder);
 
         btn.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
+                if (componentClass.equals(activeComponentClass)) {
+                    return;
+                }
                 btn.setBackground(SIDEBAR_HOVER);
                 btn.setBorder(hoverBorder);
             }
 
             @Override
             public void mouseExited(MouseEvent e) {
+                if (componentClass.equals(activeComponentClass)) {
+                    return;
+                }
                 btn.setBackground(SIDEBAR_BG);
                 btn.setBorder(normalBorder);
             }
         });
 
         btn.addActionListener(e -> showComponentPanel(componentClass, text));
+        menuButtons.put(componentClass, btn);
         return btn;
     }
 
     private void showComponentPanel(String componentClass, String title) {
+        if (!canLeaveCurrentPanel(componentClass)) {
+            return;
+        }
+
         lblTitle.setVisible(true);
         lblTitle.setText("Trang " + title);
 
@@ -360,6 +384,7 @@ public class AdminDashboard extends JFrame {
         }
 
         cardLayout.show(contentPanel, componentClass);
+        setActiveMenuButton(componentClass);
         JPanel currentPanel = panel;
         javax.swing.SwingUtilities.invokeLater(() -> {
             currentPanel.revalidate();
@@ -421,11 +446,82 @@ public class AdminDashboard extends JFrame {
     }
 
     private void showWelcomePanel() {
+        if (!canLeaveCurrentPanel("WELCOME")) {
+            return;
+        }
+
         lblTitle.setVisible(false);
         cardLayout.show(contentPanel, "WELCOME");
+        setActiveMenuButton(null);
+    }
+
+    private void setActiveMenuButton(String componentClass) {
+        activeComponentClass = componentClass;
+
+        Border normalBorder = BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 5, 0, 0, new Color(0, 0, 0, 0)),
+                BorderFactory.createEmptyBorder(8, 0, 8, 12));
+        Border activeBorder = BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 5, 0, 0, LOGO_BG),
+                BorderFactory.createEmptyBorder(8, 0, 8, 12));
+
+        for (Map.Entry<String, JButton> entry : menuButtons.entrySet()) {
+            boolean isActive = componentClass != null && componentClass.equals(entry.getKey());
+            JButton button = entry.getValue();
+            button.setBackground(isActive ? SIDEBAR_ACTIVE : SIDEBAR_BG);
+            button.setBorder(isActive ? activeBorder : normalBorder);
+        }
+    }
+
+    private boolean canLeaveCurrentPanel(String targetCard) {
+        for (java.awt.Component component : contentPanel.getComponents()) {
+            if (!component.isVisible()) {
+                continue;
+            }
+
+            String currentCard = getComponentName(component);
+            if (targetCard != null && targetCard.equals(currentCard)) {
+                return true;
+            }
+
+            NavigationGuard guard = findNavigationGuard(component);
+            if (guard != null) {
+                return guard.canNavigateAway();
+            }
+            break;
+        }
+        return true;
+    }
+
+    private String getComponentName(java.awt.Component component) {
+        for (java.util.Map.Entry<String, JPanel> entry : componentPanels.entrySet()) {
+            if (entry.getValue() == component) {
+                return entry.getKey();
+            }
+        }
+        return "WELCOME";
+    }
+
+    private NavigationGuard findNavigationGuard(java.awt.Component component) {
+        if (component instanceof NavigationGuard guard) {
+            return guard;
+        }
+        if (component instanceof java.awt.Container container) {
+            for (java.awt.Component child : container.getComponents()) {
+                NavigationGuard guard = findNavigationGuard(child);
+                if (guard != null) {
+                    return guard;
+                }
+            }
+        }
+        return null;
     }
 
     private void handleLogout() {
+        if (!canLeaveCurrentPanel(null)) {
+            return;
+        }
+
         int confirm = JOptionPane.showConfirmDialog(this,
                 "Bạn có chắc chắn muốn đăng xuất?",
                 "Xác nhận đăng xuất",

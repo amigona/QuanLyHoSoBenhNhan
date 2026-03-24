@@ -3,22 +3,22 @@ package com.mycompany.quanlyhosobenhnhan.Entity.billing;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-import com.mycompany.quanlyhosobenhnhan.enums.BillingRecordStatus;
+import com.mycompany.quanlyhosobenhnhan.enums.InvoiceStatus;
 
-public class BillingRecords {
+public class Invoice {
     private int id;
     private int medicalRecordId;
     private BigDecimal totalAmount;
     private BigDecimal paidAmount;
-    private BillingRecordStatus status;
+    private InvoiceStatus status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    public BillingRecords() {
+    public Invoice() {
     }
 
-    public BillingRecords(int id, int medicalRecordId, BigDecimal totalAmount, BigDecimal paidAmount,
-            BillingRecordStatus status, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public Invoice(int id, int medicalRecordId, BigDecimal totalAmount, BigDecimal paidAmount,
+            InvoiceStatus status, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.medicalRecordId = medicalRecordId;
         this.totalAmount = totalAmount;
@@ -60,11 +60,11 @@ public class BillingRecords {
         this.paidAmount = paidAmount;
     }
 
-    public BillingRecordStatus getStatus() {
+    public InvoiceStatus getStatus() {
         return status;
     }
 
-    public void setStatus(BillingRecordStatus status) {
+    public void setStatus(InvoiceStatus status) {
         this.status = status;
     }
 
