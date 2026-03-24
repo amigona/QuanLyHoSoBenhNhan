@@ -16,8 +16,8 @@ import javax.swing.table.DefaultTableModel;
 import com.mycompany.quanlyhosobenhnhan.BUS.pharmacy.SupplierBUS;
 import com.mycompany.quanlyhosobenhnhan.DTO.SupplierDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.Supplier;
-import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.DashboardContentPanel;
 import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
+import com.mycompany.quanlyhosobenhnhan.util.DashboardContentPanel;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
 import net.miginfocom.swing.MigLayout;

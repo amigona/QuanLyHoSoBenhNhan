@@ -23,10 +23,10 @@ import com.mycompany.quanlyhosobenhnhan.DTO.DepartmentDTO;
 import com.mycompany.quanlyhosobenhnhan.DTO.DoctorDTO;
 import com.mycompany.quanlyhosobenhnhan.DTO.SpecializationDTO;
 import com.mycompany.quanlyhosobenhnhan.DTO.UserDTO;
-import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.DashboardContentPanel;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Doctor;
 import com.mycompany.quanlyhosobenhnhan.enums.DoctorStatus;
 import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
+import com.mycompany.quanlyhosobenhnhan.util.DashboardContentPanel;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
 import net.miginfocom.swing.MigLayout;

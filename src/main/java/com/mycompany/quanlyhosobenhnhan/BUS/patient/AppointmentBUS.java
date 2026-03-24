@@ -31,7 +31,10 @@ public class AppointmentBUS {
 
     public static class AppointmentDisplayData {
         private final int id;
+        private final int patientId;
+        private final int doctorId;
         private final String patientName;
+        private final String patientPhone;
         private final String doctorName;
         private final LocalDateTime appointmentTime;
         private final LocalDate appointmentDate;
@@ -40,10 +43,14 @@ public class AppointmentBUS {
         private final AppointmentStatus status;
         private final String reason;
 
-        public AppointmentDisplayData(int id, String patientName, String doctorName, LocalDateTime appointmentTime,
-                LocalDate appointmentDate, WorkShift shift, int slotNumber, AppointmentStatus status, String reason) {
+        public AppointmentDisplayData(int id, int patientId, int doctorId, String patientName, String patientPhone,
+                String doctorName, LocalDateTime appointmentTime, LocalDate appointmentDate, WorkShift shift,
+                int slotNumber, AppointmentStatus status, String reason) {
             this.id = id;
+            this.patientId = patientId;
+            this.doctorId = doctorId;
             this.patientName = patientName;
+            this.patientPhone = patientPhone;
             this.doctorName = doctorName;
             this.appointmentTime = appointmentTime;
             this.appointmentDate = appointmentDate;
@@ -57,8 +64,20 @@ public class AppointmentBUS {
             return id;
         }
 
+        public int getPatientId() {
+            return patientId;
+        }
+
+        public int getDoctorId() {
+            return doctorId;
+        }
+
         public String getPatientName() {
             return patientName;
+        }
+
+        public String getPatientPhone() {
+            return patientPhone;
         }
 
         public String getDoctorName() {
@@ -206,6 +225,20 @@ public class AppointmentBUS {
         return convertToDisplayData(appointmentDAO.findByDoctorId(doctorId));
     }
 
+    public AppointmentDisplayData getAppointmentDetail(int appointmentId) {
+        if (appointmentId <= 0) {
+            return null;
+        }
+
+        Appointment appointment = appointmentDAO.findById(appointmentId);
+        if (appointment == null) {
+            return null;
+        }
+
+        List<AppointmentDisplayData> results = convertToDisplayData(List.of(appointment));
+        return results.isEmpty() ? null : results.getFirst();
+    }
+
     private List<AppointmentDisplayData> convertToDisplayData(List<Appointment> appointments) {
         return appointments.stream().map(app -> {
             Patient patient = patientDAO.findById(app.getPatientId());
@@ -213,11 +246,17 @@ public class AppointmentBUS {
             User doctorUser = doctor != null ? userDAO.findById(doctor.getUserId()) : null;
 
             String patientName = patient != null ? patient.getFullName() : "Không rõ bệnh nhân";
+            String patientPhone = patient != null && patient.getPhone() != null && !patient.getPhone().isBlank()
+                    ? patient.getPhone()
+                    : "-";
             String doctorName = doctorUser != null ? doctorUser.getFullName() : "Không rõ bác sĩ";
 
             return new AppointmentDisplayData(
                     app.getId(),
+                    app.getPatientId(),
+                    app.getDoctorId(),
                     patientName,
+                    patientPhone,
                     doctorName,
                     app.getAppointmentTime(),
                     app.getAppointmentDate(),

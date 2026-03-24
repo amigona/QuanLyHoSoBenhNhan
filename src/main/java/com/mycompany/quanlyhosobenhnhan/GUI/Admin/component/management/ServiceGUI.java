@@ -17,9 +17,9 @@ import javax.swing.table.DefaultTableModel;
 import com.mycompany.quanlyhosobenhnhan.BUS.billing.ServiceBUS;
 import com.mycompany.quanlyhosobenhnhan.DTO.ServiceDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.billing.Service;
-import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.DashboardContentPanel;
 import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
 import com.mycompany.quanlyhosobenhnhan.enums.ServiceStatus;
+import com.mycompany.quanlyhosobenhnhan.util.DashboardContentPanel;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
 import net.miginfocom.swing.MigLayout;

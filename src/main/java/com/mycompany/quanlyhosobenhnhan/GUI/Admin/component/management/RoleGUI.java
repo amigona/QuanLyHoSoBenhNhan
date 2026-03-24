@@ -16,8 +16,8 @@ import javax.swing.table.DefaultTableModel;
 import com.mycompany.quanlyhosobenhnhan.BUS.auth.RoleBUS;
 import com.mycompany.quanlyhosobenhnhan.DTO.RoleDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.auth.Role;
-import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.DashboardContentPanel;
 import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
+import com.mycompany.quanlyhosobenhnhan.util.DashboardContentPanel;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
 import net.miginfocom.swing.MigLayout;

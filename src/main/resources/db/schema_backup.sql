@@ -150,7 +150,7 @@ CREATE INDEX idx_medical_record_doctor ON medical_records(doctor_id);
 CREATE INDEX idx_symptom_record ON medical_record_symptoms(medical_record_id);
 CREATE INDEX idx_diagnosis_record ON medical_record_diagnoses(medical_record_id);
 -- =====================================================
--- MODULE BILLING
+-- MODULE INVOICE
 -- =====================================================
 CREATE TABLE services (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -162,7 +162,7 @@ CREATE TABLE services (
     updated_at DATETIME,
     deleted_at DATETIME
 );
-CREATE TABLE billing_records (
+CREATE TABLE invoices (
     id INT AUTO_INCREMENT PRIMARY KEY,
     medical_record_id INT UNIQUE NOT NULL,
     total_amount DECIMAL(12, 2) DEFAULT 0,
@@ -172,10 +172,10 @@ CREATE TABLE billing_records (
     updated_at DATETIME,
     FOREIGN KEY (medical_record_id) REFERENCES medical_records(id)
 );
-CREATE TABLE billing_items (
+CREATE TABLE invoice_items (
     id INT AUTO_INCREMENT PRIMARY KEY,
     service_id INT NOT NULL,
-    billing_record_id INT NOT NULL,
+    invoice_id INT NOT NULL,
     item_type INT NOT NULL,
     item_name VARCHAR(150) NOT NULL,
     price DECIMAL(12, 2) NOT NULL,
@@ -183,11 +183,11 @@ CREATE TABLE billing_items (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME,
     FOREIGN KEY (service_id) REFERENCES services(id),
-    FOREIGN KEY (billing_record_id) REFERENCES billing_records(id)
+    FOREIGN KEY (invoice_id) REFERENCES invoices(id)
 );
-CREATE INDEX idx_billing_items_service ON billing_items(service_id);
-CREATE INDEX idx_billing_record_medical ON billing_records(medical_record_id);
-CREATE INDEX idx_billing_items_record ON billing_items(billing_record_id);
+CREATE INDEX idx_invoice_items_service ON invoice_items(service_id);
+CREATE INDEX idx_invoice_medical_record ON invoices(medical_record_id);
+CREATE INDEX idx_invoice_items_invoice ON invoice_items(invoice_id);
 -- =====================================================
 -- MODULE MEDICINES
 -- =====================================================

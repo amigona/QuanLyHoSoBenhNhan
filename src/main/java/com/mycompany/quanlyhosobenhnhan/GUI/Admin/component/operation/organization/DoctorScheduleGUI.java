@@ -1,4 +1,4 @@
-package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.operation;
+package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.operation.organization;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -23,10 +23,10 @@ import com.mycompany.quanlyhosobenhnhan.BUS.organization.DoctorWorkScheduleBUS;
 import com.mycompany.quanlyhosobenhnhan.BUS.organization.DoctorWorkScheduleBUS.WeekSummary;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.Doctor;
 import com.mycompany.quanlyhosobenhnhan.Entity.organization.DoctorWorkSchedule;
-import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.DashboardContentPanel;
-import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.TableColumnUtils;
 import com.mycompany.quanlyhosobenhnhan.enums.WorkShift;
+import com.mycompany.quanlyhosobenhnhan.util.DashboardContentPanel;
 import com.mycompany.quanlyhosobenhnhan.util.SessionContext;
+import com.mycompany.quanlyhosobenhnhan.util.TableColumnUtils;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
 import net.miginfocom.swing.MigLayout;

@@ -1,9 +1,7 @@
-package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.operation;
+package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.operation.patient;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
 import java.beans.PropertyChangeEvent;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -28,7 +26,10 @@ import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 import javax.swing.UIManager;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableModel;
 
@@ -40,10 +41,10 @@ import com.mycompany.quanlyhosobenhnhan.DTO.DepartmentDTO;
 import com.mycompany.quanlyhosobenhnhan.DTO.DoctorDTO;
 import com.mycompany.quanlyhosobenhnhan.DTO.SpecializationDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.patient.Patient;
-import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.DashboardContentPanel;
-import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.TableColumnUtils;
 import com.mycompany.quanlyhosobenhnhan.enums.AppointmentStatus;
 import com.mycompany.quanlyhosobenhnhan.enums.WorkShift;
+import com.mycompany.quanlyhosobenhnhan.util.DashboardContentPanel;
+import com.mycompany.quanlyhosobenhnhan.util.TableColumnUtils;
 import com.toedter.calendar.JDateChooser;
 
 import net.miginfocom.swing.MigLayout;
@@ -69,11 +70,14 @@ public class AppointmentGUI extends DashboardContentPanel {
     private DefaultTableModel activeTableModel;
     private JTable historyTable;
     private DefaultTableModel historyTableModel;
+    private Timer patientSearchTimer;
+    private Timer searchPatientTimer;
 
     private List<SpecializationDTO> allSpecializations = new ArrayList<>();
 
     public AppointmentGUI() {
         initComponents();
+        initSearchTimers();
         loadInitialData();
     }
 
@@ -81,7 +85,7 @@ public class AppointmentGUI extends DashboardContentPanel {
         setLayout(new MigLayout("fillx, insets 10", "[grow 46, fill][grow 54, fill]", "[grow, fill]"));
 
         JPanel leftPanel = new JPanel(new MigLayout("fill, insets 0", "[fill]", "[grow][grow]"));
-        leftPanel.add(createBookingPanel(), "growx, wrap");
+        leftPanel.add(createBookingPanel(), "growx, wrap"); 
         leftPanel.add(createSearchPanel(), "growx");
         add(leftPanel, "grow");
 
@@ -506,6 +510,14 @@ public class AppointmentGUI extends DashboardContentPanel {
         }
     }
 
+    private void initSearchTimers() {
+        patientSearchTimer = new Timer(300, e -> searchPatients(cboPatient));
+        patientSearchTimer.setRepeats(false);
+
+        searchPatientTimer = new Timer(300, e -> searchPatients(cboSearchPatient));
+        searchPatientTimer.setRepeats(false);
+    }
+
     private DefaultListCellRenderer createRenderer(java.util.function.Function<Object, String> labelBuilder) {
         return new DefaultListCellRenderer() {
             @Override
@@ -524,11 +536,7 @@ public class AppointmentGUI extends DashboardContentPanel {
             public void popupMenuWillBecomeVisible(javax.swing.event.PopupMenuEvent e) {
                 JTextField editor = (JTextField) comboBox.getEditor().getEditorComponent();
                 if (editor.getText().trim().isEmpty()) {
-                    DefaultComboBoxModel<Patient> model = (DefaultComboBoxModel<Patient>) comboBox.getModel();
-                    model.removeAllElements();
-                    for (Patient patient : appointmentBUS.getAllPatients()) {
-                        model.addElement(patient);
-                    }
+                    updatePatientModel(comboBox, appointmentBUS.getAllPatients());
                 }
             }
 
@@ -543,38 +551,68 @@ public class AppointmentGUI extends DashboardContentPanel {
     }
 
     private void addLiveSearch(JComboBox<Patient> comboBox, JTextField editor) {
-        editor.addKeyListener(new KeyAdapter() {
+        editor.getDocument().addDocumentListener(new DocumentListener() {
             @Override
-            public void keyReleased(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_UP || e.getKeyCode() == KeyEvent.VK_DOWN
-                        || e.getKeyCode() == KeyEvent.VK_ENTER) {
-                    return;
-                }
+            public void insertUpdate(DocumentEvent e) {
+                debouncePatientSearch(comboBox);
+            }
 
-                SwingUtilities.invokeLater(() -> {
-                    String text = editor.getText();
-                    int caretPosition = editor.getCaretPosition();
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                debouncePatientSearch(comboBox);
+            }
 
-                    DefaultComboBoxModel<Patient> model = (DefaultComboBoxModel<Patient>) comboBox.getModel();
-                    model.removeAllElements();
-
-                    if (!text.trim().isEmpty()) {
-                        for (Patient patient : appointmentBUS.searchPatientsByName(text)) {
-                            model.addElement(patient);
-                        }
-                        editor.setText(text);
-                        editor.setCaretPosition(Math.min(caretPosition, text.length()));
-                        if (model.getSize() > 0) {
-                            comboBox.showPopup();
-                        } else {
-                            comboBox.hidePopup();
-                        }
-                    } else {
-                        comboBox.hidePopup();
-                    }
-                });
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                debouncePatientSearch(comboBox);
             }
         });
+    }
+
+    private void debouncePatientSearch(JComboBox<Patient> comboBox) {
+        Timer timer = comboBox == cboPatient ? patientSearchTimer : searchPatientTimer;
+        if (timer != null) {
+            timer.restart();
+        }
+    }
+
+    private void searchPatients(JComboBox<Patient> comboBox) {
+        if (!SwingUtilities.isEventDispatchThread()) {
+            SwingUtilities.invokeLater(() -> searchPatients(comboBox));
+            return;
+        }
+
+        JTextField editor = (JTextField) comboBox.getEditor().getEditorComponent();
+        String text = editor.getText();
+        if (text == null || text.trim().isEmpty()) {
+            comboBox.hidePopup();
+            return;
+        }
+
+        List<Patient> patients = appointmentBUS.searchPatientsByName(text);
+        updatePatientModel(comboBox, patients);
+
+        if (!patients.isEmpty()) {
+            comboBox.showPopup();
+        } else {
+            comboBox.hidePopup();
+        }
+    }
+
+    private void updatePatientModel(JComboBox<Patient> comboBox, List<Patient> patients) {
+        DefaultComboBoxModel<Patient> model;
+        if (comboBox.getModel() instanceof DefaultComboBoxModel<Patient> currentModel) {
+            model = currentModel;
+        } else {
+            model = new DefaultComboBoxModel<>();
+            comboBox.setModel(model);
+        }
+
+        model.removeAllElements();
+        for (Patient patient : patients) {
+            model.addElement(patient);
+        }
+        comboBox.setSelectedItem(null);
     }
 
     public static void main(String[] args) {

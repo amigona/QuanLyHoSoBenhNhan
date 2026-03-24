@@ -18,9 +18,9 @@ import com.mycompany.quanlyhosobenhnhan.BUS.pharmacy.MedicineBUS;
 import com.mycompany.quanlyhosobenhnhan.DTO.MedicineBatchDTO;
 import com.mycompany.quanlyhosobenhnhan.DTO.MedicineDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.Medicine;
-import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.DashboardContentPanel;
 import com.mycompany.quanlyhosobenhnhan.enums.FormMode;
 import com.mycompany.quanlyhosobenhnhan.enums.MedicineStatus;
+import com.mycompany.quanlyhosobenhnhan.util.DashboardContentPanel;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
 import net.miginfocom.swing.MigLayout;

@@ -1,7 +1,10 @@
 package com.mycompany.quanlyhosobenhnhan.BUS.billing;
 
 import java.math.BigDecimal;
+import java.text.Normalizer;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 
 import com.mycompany.quanlyhosobenhnhan.DAO.billing.ServiceDAO;
 import com.mycompany.quanlyhosobenhnhan.DTO.ServiceDTO;
@@ -20,6 +23,36 @@ public class ServiceBUS {
 
     public List<ServiceDTO> searchDTO(String keyword, ServiceStatus status) {
         return serviceDAO.searchDTO(keyword, status);
+    }
+
+    public List<Service> searchByKeyword(String keyword) {
+        String normalizedKeyword = keyword == null ? "" : keyword.trim();
+        if (normalizedKeyword.isEmpty()) {
+            return List.of();
+        }
+        if (normalizedKeyword.length() > 100) {
+            normalizedKeyword = normalizedKeyword.substring(0, 100);
+        }
+
+        List<Service> directMatches = serviceDAO.searchByKeyword(normalizedKeyword);
+        if (!directMatches.isEmpty()) {
+            return directMatches;
+        }
+
+        String foldedKeyword = foldText(normalizedKeyword);
+        List<String> tokens = java.util.Arrays.stream(foldedKeyword.split("\\s+"))
+                .map(String::trim)
+                .filter(token -> !token.isEmpty())
+                .toList();
+
+        return serviceDAO.findAll().stream()
+                .map(service -> new ServiceMatch(service, score(service, foldedKeyword, tokens)))
+                .filter(match -> match.score > 0)
+                .sorted((left, right) -> Integer.compare(right.score, left.score))
+                .map(match -> match.service)
+                .filter(Objects::nonNull)
+                .limit(10)
+                .toList();
     }
 
     public List<Service> getAll() {
@@ -44,7 +77,7 @@ public class ServiceBUS {
     }
 
     public boolean delete(int id) {
-        return serviceDAO.deleteById(id);
+        return serviceDAO.delete(id);
     }
 
     private void validateService(Service service, boolean isInsert) throws ValidationException {
@@ -75,6 +108,50 @@ public class ServiceBUS {
         Service exist = serviceDAO.findByServiceName(serviceName);
         if (exist != null && (isInsert || exist.getId() != service.getId())) {
             throw new ValidationException("Tên dịch vụ đã tồn tại");
+        }
+    }
+
+    private int score(Service service, String foldedKeyword, List<String> tokens) {
+        if (service == null || service.getServiceName() == null || service.getServiceName().isBlank()) {
+            return 0;
+        }
+
+        String foldedServiceName = foldText(service.getServiceName());
+        int score = 0;
+
+        if (foldedServiceName.contains(foldedKeyword)) {
+            score += 100;
+        }
+
+        for (String token : tokens) {
+            if (token.length() < 2) {
+                continue;
+            }
+            if (foldedServiceName.contains(token)) {
+                score += 10;
+            }
+        }
+
+        return score;
+    }
+
+    private String foldText(String value) {
+        String normalized = Normalizer.normalize(value == null ? "" : value, Normalizer.Form.NFD);
+        return normalized
+                .replaceAll("\\p{M}+", "")
+                .replace('đ', 'd')
+                .replace('Đ', 'D')
+                .toLowerCase(Locale.ROOT)
+                .trim();
+    }
+
+    private static class ServiceMatch {
+        private final Service service;
+        private final int score;
+
+        private ServiceMatch(Service service, int score) {
+            this.service = service;
+            this.score = score;
         }
     }
 }

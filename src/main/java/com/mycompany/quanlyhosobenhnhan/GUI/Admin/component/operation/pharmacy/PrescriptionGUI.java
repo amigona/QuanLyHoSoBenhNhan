@@ -1,4 +1,4 @@
-package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.operation;
+package com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.operation.pharmacy;
 
 import java.awt.Frame;
 import java.math.BigDecimal;
@@ -21,10 +21,10 @@ import javax.swing.table.DefaultTableModel;
 import com.mycompany.quanlyhosobenhnhan.BUS.pharmacy.PrescriptionBUS;
 import com.mycompany.quanlyhosobenhnhan.BUS.pharmacy.PrescriptionBUS.PrescriptionDetailData;
 import com.mycompany.quanlyhosobenhnhan.BUS.pharmacy.PrescriptionBUS.PrescriptionDisplayData;
-import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.DashboardContentPanel;
-import com.mycompany.quanlyhosobenhnhan.GUI.Admin.component.TableColumnUtils;
 import com.mycompany.quanlyhosobenhnhan.enums.PrescriptionStatus;
+import com.mycompany.quanlyhosobenhnhan.util.DashboardContentPanel;
 import com.mycompany.quanlyhosobenhnhan.util.SearchUtil;
+import com.mycompany.quanlyhosobenhnhan.util.TableColumnUtils;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
 import net.miginfocom.swing.MigLayout;
