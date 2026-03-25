@@ -26,10 +26,12 @@ import javax.swing.table.DefaultTableModel;
 import com.mycompany.quanlyhosobenhnhan.BUS.pharmacy.InventoryBUS;
 import com.mycompany.quanlyhosobenhnhan.BUS.pharmacy.MedicineBUS;
 import com.mycompany.quanlyhosobenhnhan.BUS.pharmacy.SupplierBUS;
+import com.mycompany.quanlyhosobenhnhan.DTO.MedicineBatchDTO;
 import com.mycompany.quanlyhosobenhnhan.DTO.MedicineDTO;
 import com.mycompany.quanlyhosobenhnhan.DTO.SupplierDTO;
 import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.ImportReceipt;
 import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.ImportReceiptDetail;
+import com.mycompany.quanlyhosobenhnhan.Entity.pharmacy.Medicine;
 import com.mycompany.quanlyhosobenhnhan.util.DashboardContentPanel;
 import com.mycompany.quanlyhosobenhnhan.util.ValidationException;
 
@@ -118,7 +120,10 @@ public class InventoryGUI extends DashboardContentPanel {
         panel.setBorder(BorderFactory.createTitledBorder("Thêm thuốc vào phiếu"));
 
         cbMedicine = new JComboBox<>();
-        cbMedicine.addActionListener(e -> generateBatchNumber());
+        cbMedicine.addActionListener(e -> {
+            generateBatchNumber();
+            autoFillImportPrice();
+        });
         txtBatchNumber = new JTextField();
         txtExpiryDate = new JTextField();
         txtQuantity = new JTextField();
@@ -307,10 +312,11 @@ public class InventoryGUI extends DashboardContentPanel {
         medicineIdToNameMap.clear();
         for (MedicineDTO m : medicineBUS.getAllDTO()) {
             String display = m.getMedicineName() + " (" + m.getUnit() + ")";
-            cbMedicine.addItem(display);
-            cbEditMedicine.addItem(display);
+            // Lưu vào map TRƯỚC KHI thêm vào ComboBox để tránh lỗi NullPointer khi sự kiện trigger
             medicineMap.put(display, m.getId());
             medicineIdToNameMap.put(m.getId(), display);
+            cbMedicine.addItem(display);
+            cbEditMedicine.addItem(display);
         }
     }
 
@@ -335,6 +341,32 @@ public class InventoryGUI extends DashboardContentPanel {
         } else {
             txtBatchNumber.setText("");
         }
+    }
+    
+    private void autoFillImportPrice() {
+        String selected = (String) cbMedicine.getSelectedItem();
+        if (selected != null && !selected.trim().isEmpty()) {
+            Integer medicineId = medicineMap.get(selected);
+            if (medicineId == null) return;
+            
+            // 1. Ưu tiên lấy giá nhập của lô gần nhất
+            List<MedicineBatchDTO> batches = medicineBUS.getBatchDTOByMedicineId(medicineId);
+            if (batches != null && !batches.isEmpty()) {
+                BigDecimal lastImportPrice = batches.get(0).getImportPrice();
+                if (lastImportPrice != null) {
+                    txtImportPrice.setText(lastImportPrice.stripTrailingZeros().toPlainString());
+                    return;
+                }
+            }
+            
+            // 2. Nếu chưa từng nhập, lấy giá hiện tại (current_price) làm gợi ý
+            Medicine medicine = medicineBUS.getById(medicineId);
+            if (medicine != null && medicine.getCurrentPrice() != null) {
+                txtImportPrice.setText(medicine.getCurrentPrice().stripTrailingZeros().toPlainString());
+                return;
+            }
+        }
+        txtImportPrice.setText("");
     }
 
     private void addMedicineToList() {
@@ -379,6 +411,7 @@ public class InventoryGUI extends DashboardContentPanel {
             cbMedicine.requestFocus();
             
             updateTotalAmount();
+            JOptionPane.showMessageDialog(this, "Nhập thông tin thành công!");
 
         } catch (DateTimeParseException ex) {
             JOptionPane.showMessageDialog(this, "Ngày tháng phải có định dạng dd/MM/yyyy");
@@ -458,6 +491,7 @@ public class InventoryGUI extends DashboardContentPanel {
             tableModel.setValueAt(total, row, 5);
 
             updateTotalAmount();
+            JOptionPane.showMessageDialog(this, "Cập nhật thông tin thành công!");
 
         } catch (DateTimeParseException ex) {
             JOptionPane.showMessageDialog(this, "Ngày tháng phải có định dạng dd/MM/yyyy");

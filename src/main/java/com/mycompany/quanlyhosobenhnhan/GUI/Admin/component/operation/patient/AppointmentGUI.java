@@ -72,6 +72,7 @@ public class AppointmentGUI extends DashboardContentPanel {
     private DefaultTableModel historyTableModel;
     private Timer patientSearchTimer;
     private Timer searchPatientTimer;
+    private boolean isUpdatingPatientModel = false;
 
     private List<SpecializationDTO> allSpecializations = new ArrayList<>();
 
@@ -570,6 +571,7 @@ public class AppointmentGUI extends DashboardContentPanel {
     }
 
     private void debouncePatientSearch(JComboBox<Patient> comboBox) {
+        if (isUpdatingPatientModel) return;
         Timer timer = comboBox == cboPatient ? patientSearchTimer : searchPatientTimer;
         if (timer != null) {
             timer.restart();
@@ -600,6 +602,12 @@ public class AppointmentGUI extends DashboardContentPanel {
     }
 
     private void updatePatientModel(JComboBox<Patient> comboBox, List<Patient> patients) {
+        JTextField editor = (JTextField) comboBox.getEditor().getEditorComponent();
+        String currentText = editor.getText();
+        int caretPos = editor.getCaretPosition();
+        
+        isUpdatingPatientModel = true;
+        
         DefaultComboBoxModel<Patient> model;
         if (comboBox.getModel() instanceof DefaultComboBoxModel<Patient> currentModel) {
             model = currentModel;
@@ -613,6 +621,11 @@ public class AppointmentGUI extends DashboardContentPanel {
             model.addElement(patient);
         }
         comboBox.setSelectedItem(null);
+        
+        editor.setText(currentText);
+        editor.setCaretPosition(Math.min(caretPos, currentText.length()));
+        
+        isUpdatingPatientModel = false;
     }
 
     public static void main(String[] args) {

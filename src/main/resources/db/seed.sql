@@ -413,15 +413,15 @@ VALUES (1, 2, 1, 'VN-BS-0001', 1),
     (5, 6, 5, 'VN-BS-0005', 1),
     (6, 7, 6, 'VN-BS-0006', 1);
 INSERT INTO doctor_work_schedules (id, doctor_id, work_date, shift, is_available)
-VALUES (1, 1, '2026-03-18', 'MORNING', 1),
-    (2, 1, '2026-03-18', 'AFTERNOON', 1),
-    (3, 1, '2026-03-19', 'MORNING', 1),
-    (4, 2, '2026-03-18', 'MORNING', 1),
-    (5, 2, '2026-03-19', 'AFTERNOON', 1),
-    (6, 3, '2026-03-20', 'AFTERNOON', 1),
-    (7, 4, '2026-03-18', 'MORNING', 1),
-    (8, 5, '2026-03-18', 'AFTERNOON', 1),
-    (9, 6, '2026-03-19', 'MORNING', 1);
+VALUES (1, 1, CURDATE(), 'MORNING', 1),
+    (2, 1, CURDATE(), 'AFTERNOON', 1),
+    (3, 1, DATE_ADD(CURDATE(), INTERVAL 1 DAY), 'MORNING', 1),
+    (4, 2, CURDATE(), 'MORNING', 1),
+    (5, 2, DATE_ADD(CURDATE(), INTERVAL 1 DAY), 'AFTERNOON', 1),
+    (6, 3, DATE_ADD(CURDATE(), INTERVAL 2 DAY), 'AFTERNOON', 1),
+    (7, 4, CURDATE(), 'MORNING', 1),
+    (8, 5, CURDATE(), 'AFTERNOON', 1),
+    (9, 6, DATE_ADD(CURDATE(), INTERVAL 1 DAY), 'MORNING', 1);
 INSERT INTO patients (
         id,
         full_name,
